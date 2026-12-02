@@ -10,6 +10,7 @@ import { Vehiclefrtoutstandingrptlistmodel} from 'src/app/models/vehiclefrtoutst
 import { FleetreportsService } from 'src/app/services/fleetreports.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { Responsemodel } from 'src/app/models/responsemodel';
+import { Requestmodel } from 'src/app/models/requestmodel';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -23,7 +24,7 @@ export class VehiclefrtoutstandingrptComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
-dashboard: string =""; 
+  dashboard: string =""; 
 
   vehicleList: Dropdownmodel[] = [];
  // sparesList: Dropdownmodel[] = [];
@@ -64,7 +65,7 @@ dashboard: string ="";
   constructor(private vehiclefrtoutstandingrptService: FleetreportsService, 
     private excelService: ExcelService,private toastrService:ToastrService,
     private formBuilder: FormBuilder,  private sharedService: SharedService,
-    private commonService: CommonService, 
+    private commonService: CommonService, private requestmodel: Requestmodel,
     private route: Router) {
     }
 
@@ -167,18 +168,18 @@ dashboard: string ="";
     //     this.sparesList = res;
     //   });
     // }
-     getPartyList(): void {
-       this.commonService.getPartyList().subscribe((res) => {
-         this.partyList = res;
-       });
-     }
+    getPartyList(): void {
+      this.requestmodel.strRequest = "K";
+      this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
+        this.partyList = res;
+      });
+    }
   
     
     get f() { return this.formFilter.controls; }
 
     rptchange(e:any){
-      if(e.target.value == 'A')
-      {
+      if(e.target.value == 'A'){
         this.rptType = true;
       }
       else
@@ -199,7 +200,7 @@ dashboard: string ="";
     }
   
     startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-      return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+      return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
     };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -257,7 +258,7 @@ dashboard: string ="";
             data: 'loadDate',
           },
           {
-            title: 'Challan No',
+            title: 'Challan/Memo No',
             data: 'challanNo',
           },
           {
@@ -314,8 +315,8 @@ dashboard: string ="";
       var selectedDataVal=this.formFilter.getRawValue();
       this.filter.fromDate    = selectedDataVal.fromDate;
       this.filter.toDate      = selectedDataVal.toDate;  
-       this.filter.filterStr  = selectedDataVal.vehicleMasterId?selectedDataVal.vehicleMasterId.dataId:"";
-       this.filter.filterStr1  = selectedDataVal.party?selectedDataVal.party.dataId:"";
+      this.filter.filterStr  = selectedDataVal.vehicleMasterId?selectedDataVal.vehicleMasterId.dataId:"";
+      this.filter.filterStr1  = selectedDataVal.party?selectedDataVal.party.dataId:"";
       this.filter.filterStr2  = selectedDataVal.rptType;     
     //  this.filter.filterStr  = selectedDataVal.origin?selectedDataVal.origin.dataId:"";
       

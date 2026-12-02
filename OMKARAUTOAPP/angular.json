@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "FCUBEAPP": {
+    "OmkarAutoAPP": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/fcubeapp",
+            "outputPath": "dist/OmkarAutoAPP",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": [
@@ -64,10 +64,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "FCUBEAPP:build:production"
+              "browserTarget": "OmkarAutoAPP:build:production"
             },
             "development": {
-              "browserTarget": "FCUBEAPP:build:development"
+              "browserTarget": "OmkarAutoAPP:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -75,7 +75,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "FCUBEAPP:build"
+            "browserTarget": "OmkarAutoAPP:build"
           }
         },
         "test": {

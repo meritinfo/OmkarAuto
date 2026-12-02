@@ -64,6 +64,8 @@ namespace Consignment.Models
         public string? ProductDesc              { get; set; }
         public string? HsnSac                   { get; set; }
         public string? NoPackages               { get; set; }
+        public string? Kot_Pkgs { get; set; }
+        
         public string? LooseFlag                { get; set; }
         public string? WeightType               { get; set; }
         public string? ActualWt                 { get; set; }
@@ -150,6 +152,7 @@ namespace Consignment.Models
         public string? WhatsappPOD1             { get; set; }
         public string? WhatsappPOD2             { get; set; }
         public string? YearId                   { get; set; }
+        public string? DelTypeId { get; set; }
         public string? GcSlNo { get; set; }
         public string? GcSeries { get; set; }
         public string? ContainerNo { get; set; }

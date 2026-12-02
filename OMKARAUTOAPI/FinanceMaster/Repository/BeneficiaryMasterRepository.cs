@@ -1,22 +1,27 @@
 ﻿using FinanceMaster.Models;
 using FinanceMasters.Models;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Shared.Models;
+using Shared.Repository;
 using SqlHelper.Models;
 using System.Data.SqlClient;
 using System.Net.Http.Headers;
-using Newtonsoft.Json;
+using System.Net.Http.Json;
 
 namespace FinanceMaster.Repository
 {
     public class BeneficiaryMasterRepository: IBeneficiaryMasterRepository
     {
         private readonly IOptions<DBModel> dbconnection;
+        private ISharedRepository sharedRepository;
 
-        public BeneficiaryMasterRepository(IOptions<DBModel> _dbconnection)
+        public BeneficiaryMasterRepository(IOptions<DBModel> _dbconnection, ISharedRepository _sharedRepository)
         {
             dbconnection = _dbconnection;
+            sharedRepository = _sharedRepository;
         }
+
         public async Task<ResponseModel> BeneficiaryMasterSave(BeneficiaryMasterModel beneficiaryMasterModel)
         {
             ResponseModel responseModel = new();
@@ -268,40 +273,38 @@ namespace FinanceMaster.Repository
             ResponseModel responseSave = new();
             try
             {
-                string baseUrl = "http://www.fcube.net/bankapi/api.php";
+                //string baseUrl = "http://www.fcube.net/bankapi/api.php";
 
-                string UrlParam = "?account=" + request.FilterStr1 +
-                                    "&ifsc=" + request.FilterStr2;
+                //string UrlParam = "?account=" + request.FilterStr1 + "&ifsc=" + request.FilterStr2;
 
-                HttpClient client = new HttpClient();
-                client.BaseAddress = new Uri(baseUrl);
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                //HttpClient client = new HttpClient();
+                //client.BaseAddress = new Uri(baseUrl);
+                //client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+                //HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+                var req = await sharedRepository.GetCompanyShortCode();
+                if (req != null)
+                {
+                    request.Search = req.Message;
+                }
+                var baseurl = await sharedRepository.GetMisApiUrl();
+                string URL = baseurl.Message + "/GetBenApiDetails";
+                using HttpClient client = new HttpClient();
+
+                HttpResponseMessage response = await client.PostAsJsonAsync(URL, request);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    responseSave = await APILogBenificiarySave(request);
+                   // responseSave = await APILogBenificiarySave(request);
 
                     var result = await response.Content.ReadAsStringAsync();
-                    dynamic data = JsonConvert.DeserializeObject(result);
-                    int statusCode = data.status;
-                    if (statusCode == 200)
-                    {
-                        var res = JsonConvert.DeserializeObject<BenBankResult>(result);
+                    var res = JsonConvert.DeserializeObject<BenBankResResult>(result);
 
-                        responseModel.Status = true;
-                        responseModel.Message = res.Name.ToString();
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        responseModel.Message = data;
-                    }
-
-
-                    client.Dispose();
+                    responseModel.Status = true;
+                    responseModel.Message = res.result.bankTransfer.beneName.ToString();
                 }
+
+                client.Dispose();
             }
             catch (Exception ex)
             {
@@ -420,11 +423,6 @@ namespace FinanceMaster.Repository
         public async Task<ResponseModel> CheckDuplicateBenAccountNo(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -433,25 +431,17 @@ namespace FinanceMaster.Repository
                         {
                             new SqlParameter("@BenBankAcNo", requestModel.strRequest),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CheckDuplicateBenAccNo", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckDuplicateBenAccNo", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }
@@ -460,10 +450,6 @@ namespace FinanceMaster.Repository
         {
             ResponseModel responseModel = new();
 
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -472,25 +458,17 @@ namespace FinanceMaster.Repository
                         {
                             new SqlParameter("@BenBankAcNo", requestModel.strRequest),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CheckDuplicateBenName", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckDuplicateBenName", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }

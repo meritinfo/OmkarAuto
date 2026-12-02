@@ -22,7 +22,11 @@ export class MrlistComponent {
     editStatus = false;
     deleteStatus = false;
     viewStatus = false; 
-dashboard: string ="";
+    dashboard: string ="";
+    mrfromDate: string ="";
+    mrtoDate: string ="";
+    mrpartyCode: string ="";
+    mrmrNo: string ="";
     partyList: Dropdownmodel[] = [];
     dtOptions: DataTables.Settings = {};
     @ViewChild(DataTableDirective)
@@ -37,11 +41,10 @@ dashboard: string ="";
       search: '',
       fromDate:'',
       toDate:'',
-     // strRequest:'',
-     filterStr:'',
-     filterStr1:'',
-     filterStr2:'',
-     filterStr3:'',
+      filterStr:'',
+      filterStr1:'',
+      filterStr2:'',
+      filterStr3:'',
     }
     
     keywordLocation = 'dataName';
@@ -64,7 +67,7 @@ dashboard: string ="";
       if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
         var privilegeData = JSON.parse(menuData);
         var menuTypeList = privilegeData.flatMap((item: { menuTypeList: any; }) => item.menuTypeList);
-      var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
+        var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
         .find((aa: { menuName: string; }) => aa.menuName === "Money Receipt (MR)");
         if (privilegeStatus) {
           this.createStatus = privilegeStatus.createYN.toLowerCase() === "y" ? true : false;
@@ -88,11 +91,33 @@ dashboard: string ="";
       
       this.fromDate = this.minDate ;
 
-
       var userbranchcode = sessionStorage.getItem('userBranch')?.toString();  
       if (typeof userbranchcode !== 'undefined' && userbranchcode !== null && userbranchcode !== '') {
         this.branchid = userbranchcode;
       } 
+      
+      var mrfromDate = sessionStorage.getItem('mrfromDate')?.toString();
+      if (typeof mrfromDate !== 'undefined' && mrfromDate !== null && mrfromDate !== '') {
+        this.mrfromDate = mrfromDate;
+      }
+      else{
+        this.mrfromDate = this.fromDate;
+      }
+      var mrtoDate = sessionStorage.getItem('mrtoDate')?.toString();
+      if (typeof mrtoDate !== 'undefined' && mrtoDate !== null && mrtoDate !== '') {
+        this.mrtoDate = mrtoDate;
+      }
+      else{
+        this.mrtoDate = this.loginDate;
+      }
+      var mrpartyCode = sessionStorage.getItem('mrpartyCode')?.toString();
+      if (typeof mrpartyCode !== 'undefined' && mrpartyCode !== null && mrpartyCode !== '') {
+        this.mrpartyCode = mrpartyCode;
+      }
+      var mrmrNo = sessionStorage.getItem('mrmrNo')?.toString();
+      if (typeof mrmrNo !== 'undefined' && mrmrNo !== null && mrmrNo !== '') {
+        this.mrmrNo = mrmrNo;
+      }
     
       this.mrService.clearMrDetails();    
 
@@ -101,13 +126,25 @@ dashboard: string ="";
         toDate: new FormControl(this.loginDate,),
         partyCode: new FormControl('',),
         mrNo: new FormControl('',),
-        strRequest: new FormControl('',),
       });
-    this.getBillingPartyList();
+      this.getBillingPartyList();
       this.sharedService.loading=true; 
-      this.filter.fromDate = this.fromDate;
-      this.filter.toDate = this.loginDate;
+
+      setTimeout(() => {      
+        this.formFilter.patchValue({
+          fromDate: this.mrfromDate,
+          toDate: this.mrtoDate,
+          partyCode: this.partyList.find(e => e.dataId == this.mrpartyCode),   
+          mrNo: this.mrmrNo,
+        })
+      }, 1000);
+
+      this.filter.fromDate = this.mrfromDate;
+      this.filter.toDate = this.mrtoDate;
       this.filter.filterStr = this.branchid;
+      this.filter.filterStr1 = this.mrmrNo;
+      this.filter.filterStr2 = this.mrpartyCode;
+      this.filter.filterStr3 = this.year;
       this.mrlist();
       this.sharedService.loading=false;      
     }
@@ -140,8 +177,12 @@ dashboard: string ="";
             callback({
               recordsTotal: resp.pageMetaData.totalCount,
               recordsFiltered: resp.pageMetaData.totalCount,
+              totalAmount: resp.pageMetaData.totalAmount,
               data: []
             });
+            $('#totalAmount').html(
+              Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+            );
           });
         },
            // Set column title and data field
@@ -187,6 +228,12 @@ dashboard: string ="";
     }    
      
     mrAdd(): void {
+      var selecteddata = this.formFilter.getRawValue();
+      sessionStorage.setItem("mrfromDate", selecteddata.fromDate);
+      sessionStorage.setItem("mrtoDate", selecteddata.toDate); 
+      sessionStorage.setItem("mrpartyCode", selecteddata.partyCode?selecteddata.partyCode.dataId:"");
+      sessionStorage.setItem("mrmrNo", selecteddata.mrNo);
+
       this.route.navigate(['/mrentryadd']);
     }
     onFocused(e: any) {
@@ -196,35 +243,43 @@ dashboard: string ="";
     startWithFilter (e:any) {
     
     };
+
     getBillingPartyList(): void {
       this.commonService.getBillingPartyList().subscribe((res) => {
         this.partyList = res;
       });
-    }
-  
+    }  
     
-    getMrDetails(mr: Mrmodel): void {
-      this.mrService.setMrDetails(mr);
+    getMrDetails(mr: Mrmodel): void {      
+      var selecteddata = this.formFilter.getRawValue();
+      sessionStorage.setItem("mrfromDate", selecteddata.fromDate);
+      sessionStorage.setItem("mrtoDate", selecteddata.toDate); 
+      sessionStorage.setItem("mrpartyCode", selecteddata.partyCode?selecteddata.partyCode.dataId:"");
+      sessionStorage.setItem("mrmrNo", selecteddata.mrNo);
+
+      this.mrService.setMrDetails(mr);       
       this.route.navigate(['/mrentryedit']);
     }
     
     search(): void {
-          var selectedDataVal=this.formFilter.getRawValue();
+      var selectedDataVal=this.formFilter.getRawValue();
 
-    let frmdt = new Date(selectedDataVal.fromDate);
-    let todt = new Date(selectedDataVal.toDate);
-    let maxdt = new Date(this.loginDate);
-    let mindt = new Date(this.minDate);
+      let frmdt = new Date(selectedDataVal.fromDate);
+      let todt = new Date(selectedDataVal.toDate);
+      let maxdt = new Date(this.loginDate);
+      let mindt = new Date(this.minDate);
 
-    if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
-      this.toastrService.warning("From Date and To Date should be with in Fin Year");
-      return;
-    }
-      this.filter.fromDate = this.formFilter.value.fromDate;
-      this.filter.toDate = this.formFilter.value.toDate;
+      if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
+        this.toastrService.warning("From Date and To Date should be with in Fin Year");
+        return;
+      }
+      var selecteddata = this.formFilter.getRawValue();
+
+      this.filter.fromDate = selecteddata.fromDate;
+      this.filter.toDate = selecteddata.toDate;
       this.filter.filterStr = this.branchid;
-      this.filter.filterStr1 = this.formFilter.value.mrNo;
-      this.filter.filterStr2 = this.formFilter.value.partyCode.dataId;
+      this.filter.filterStr1 = selecteddata.mrNo;
+      this.filter.filterStr2 = selecteddata.partyCode?selecteddata.partyCode.dataId:"";
       this.filter.filterStr3 = this.year;
       this.sharedService.loading = true;
       this.mrlist();       

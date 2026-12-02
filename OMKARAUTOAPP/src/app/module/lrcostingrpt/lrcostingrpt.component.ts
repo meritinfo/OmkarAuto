@@ -121,7 +121,7 @@ dashboard: string ="";
       party: new FormControl('',),  
       origin: new FormControl('',),  
       destination: new FormControl('',), 
-      varType: new FormControl('P',),
+      varType: new FormControl('B',),
       branch: new FormControl('',), 
     });
 
@@ -177,7 +177,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   lrcostingrptlist(){
@@ -279,10 +279,10 @@ dashboard: string ="";
     var selectedDataVal=this.formFilter.getRawValue();      
     this.filter.fromDate    = selectedDataVal.fromDate;
     this.filter.toDate      = selectedDataVal.toDate;      
-    this.filter.filterStr  = selectedDataVal.party?selectedDataVal.party.dataId:"";
+    this.filter.filterStr   = selectedDataVal.party?selectedDataVal.party.dataId:"";
     this.filter.filterStr1  = selectedDataVal.origin?selectedDataVal.origin.dataId:"";
     this.filter.filterStr2  = selectedDataVal.destination?selectedDataVal.destination.dataId:"";
-    this.filter.filterStr3   = selectedDataVal.varType;
+    this.filter.filterStr3  = selectedDataVal.varType;
     this.lrcostingrptService.getLrcostingrptExcel(this.filter).subscribe(resp => {    
       if(resp.status){      
         let link = document.createElement("a");

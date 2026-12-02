@@ -345,7 +345,7 @@ export class GeneratetempgclistComponent {
         let link = document.createElement("a");
         link.download = "LR_" + new Date().getTime() + '.pdf';
         link.href = "assets/reports/lrprint/" + resp.message;
-        link.click();
+        //link.click();
         window.open(link.href, "_blank");
       }
       else{        
@@ -369,7 +369,7 @@ export class GeneratetempgclistComponent {
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   gettempgcDetails(tempgc: Tempgcmodel): void {            

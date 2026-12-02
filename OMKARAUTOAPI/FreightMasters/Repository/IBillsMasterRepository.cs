@@ -24,6 +24,11 @@ namespace FreightMasters.Repository
         Task<BillsMasterModel> GetBillEnqDetails(RequestModel req);
         Task<BillsMasterModel> GetBillEnqInnerGridList(RequestModel request);
         Task<ResponseModel> GetBillLnTPdf(ReportRequestModel request);
+        Task<ResponseModel> GetBillJcPdf(ReportRequestModel request);
+        Task<ResponseModel> GetBillAmulPdf(ReportRequestModel request);
+        Task<ResponseModel> GetBillGenJcPdf(ReportRequestModel request);
+        Task<ResponseModel> GetLoadBillJcPdf(ReportRequestModel request);
+        Task<ResponseModel> GetLoadMemoPdf(ReportRequestModel request);
 
     }
 }

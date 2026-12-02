@@ -1,13 +1,14 @@
-﻿using FleetTrans.Models;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Spreadsheet;
+using FleetTrans.Models;
 using Microsoft.Extensions.Options;
-using SqlHelper.Models;
 using Shared.Models;
-using System.Numerics;
+using SqlHelper.Models;
 using System.Data;
 using System.Data.SqlClient;
-using DocumentFormat.OpenXml.Spreadsheet;
+using System.Numerics;
 using System.Transactions;
-using DocumentFormat.OpenXml.Bibliography;
 
 namespace FleetTrans.Repository
 {
@@ -292,6 +293,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                     {
                             new SqlParameter("@TransId", request.strRequest),
+                            new SqlParameter("@LoggedInUser", request.strRequest1),
                     };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_VendorPmtDelete", param);
 

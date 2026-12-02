@@ -51,6 +51,10 @@ namespace Consignment.Business
         {
             return await consignmentRepository.ChkMandatoryRequired(request);
         }
+        public async Task<ResponseModel> GetDefaultValues(RequestModel request)
+        {
+            return await consignmentRepository.GetDefaultValues(request);
+        }
         public async Task<ResponseModel> CheckVehicleNo(RequestModel request)
         {
             return await consignmentRepository.CheckVehicleNo(request);
@@ -179,19 +183,25 @@ namespace Consignment.Business
         public async Task<ResponseModel> GetVehicleApiDataYN()
         {
             return await consignmentRepository.GetVehicleApiDataYN();
-
         }
-
         public async Task<ResponseModel> GetPanValidationYn()
         {
             return await consignmentRepository.GetPanValidationYn();
-
         }
         public async Task<ResponseModel> GetTdsCalcYn()
         {
             return await consignmentRepository.GetTdsCalcYn();
-
         }
+        public async Task<ResponseModel> GetDefineRate(ReportRequestModel cn)
+        {
+            return await consignmentRepository.GetDefineRate(cn);
+        }
+        public async Task<List<DropDownListModel>> GetDeliveryType()
+        {
+            return await consignmentRepository.GetDeliveryType();
+        }
+
+
 
     }
 }

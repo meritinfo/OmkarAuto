@@ -15,13 +15,32 @@ namespace FreightMasters.Repository
         {
             dbconnection = _dbconnection;
         }
-        /// <summary>
-        /// Service method for 
-        /// 
-        /// product master details
-        /// </summary>
-        /// <param name="consigneeMasterModel"></param>
-        /// <returns>ResponseModel</returns>
+
+        public async Task<ResponseModel> CheckDuplicateCnorCneeName(RequestModel requestModel)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@CnorCneeName", requestModel.strRequest),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_ChkDuplicateCnorCneeName", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return responseModel;
+        }
         public async Task<ResponseModel> ConsigneeMasterSave(ConsigneeMasterModel consigneeMasterModel)
         {
             ResponseModel responseModel = new();

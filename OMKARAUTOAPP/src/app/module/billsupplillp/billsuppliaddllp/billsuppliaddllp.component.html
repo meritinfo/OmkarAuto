@@ -168,6 +168,7 @@
                                     <div class="overflow-x"  *ngIf="showButton">
                                         <table class="table table-bordered dt-responsive nowrap w-100 no-border-table full-grid-width">
                                             <tr>
+                                                <th><label for="formrow-inputCity"></label></th>
                                                 <th><label for="formrow-inputCity">Year</label></th>
                                                 <th><label for="formrow-inputZip">Booking Place </label></th>
                                                 <th><label for="formrow-inputCity">Cn No.</label></th>
@@ -177,16 +178,24 @@
                                                 <th><label for="formrow-inputZip">Freight</label></th>
                                                 <th><label for="formrow-inputZip">Others </label></th>
                                                 <th><label for="formrow-inputZip">Others Remarks </label></th>
-                                                <th><label for="formrow-inputZip">Others2 (Extra)</label></th>
-                                                <th><label for="formrow-inputZip">Others2 Remarks </label></th>
-                                                <th><label for="formrow-inputZip">Others3 (Non GST) </label></th>
-                                                <th><label for="formrow-inputZip">Others3 Remarks </label></th>
+                                                <th><label for="formrow-inputZip">Extras</label></th>
+                                                <th><label for="formrow-inputZip">Extra Remarks </label></th>
+                                                <th><label for="formrow-inputZip">Non GST </label></th>
+                                                <th><label for="formrow-inputZip">Non GST  Remarks </label></th>
                                                 <th><label for="formrow-inputZip">Supp Bill Det Remarks </label></th>                                            
-                                                <th><label for="formrow-inputZip">Grand Total</label></th>
+                                                <th><label for="formrow-inputZip">Sub Total</label></th>
                                             </tr>
                                             <tr formArrayName="arrayList"
                                                 *ngFor="let arrayData of formArray.controls; let i = index">
                                                 <div [formGroupName]="i" class="grid-table">
+                                                    <td>
+                                                        <div class="col-lg-4 details-button">
+                                                            <button *ngIf="(i === formArray.controls.length-1)" type="button"
+                                                                class="btn btn-add" (click)="addbillItem(i)"></button>
+                                                            <button *ngIf="(formArray.controls.length > 1)"
+                                                                (click)="removebillItem(i)" class="btn btn-delete"></button>
+                                                        </div>                                        
+                                                    </td>
                                                     <td>
                                                         <select class="form-control form-select ng-pristine ng-touched"
                                                         formControlName="gcYear"> 
@@ -283,16 +292,23 @@
                                         </div>
                                         <div class="col-lg-2">
                                             <div class="mb-3">
-                                                <label for="formrow-inputCity">Total Others1</label>
+                                                <label for="formrow-inputCity">Total Extras</label>
                                                 <input autoclose="false" type="text" class="form-control"
                                                     formControlName="totalExtras" (change)="pctChange()" >
                                             </div>
                                         </div>
                                         <div class="col-lg-2">
                                             <div class="mb-3">
-                                                <label for="formrow-inputCity">Total Others2</label>
+                                                <label for="formrow-inputCity">Total Non Gst</label>
                                                 <input autoclose="false" type="text" class="form-control"
                                                     formControlName="totalNonGstAmt1"  (change)="pctChange()">
+                                            </div>
+                                        </div> 
+                                         <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Sub Total</label>
+                                                <input autoclose="false" type="text" class="form-control"
+                                                    formControlName="totalSubTotal">
                                             </div>
                                         </div> 
                                         <div class="col-lg-2">
@@ -307,7 +323,10 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-lg-2">
+                                         
+                                    </div>
+                                    <div class="row">   
+                                         <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">GST Type</label><span style="color: red"> * </span>                                           
                                                 <select id="formrow-inputState" class="form-control"
@@ -318,9 +337,7 @@
                                                         <option value="IG">IGST</option>     
                                                 </select>
                                             </div>
-                                        </div>    
-                                    </div>
-                                    <div class="row">                              
+                                        </div>                             
                                         <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">SGST Pct</label>
@@ -356,15 +373,24 @@
                                                     formControlName="igstPct" (change)="pctChange()">
                                             </div>
                                         </div>          
-                                        <div class="col-lg-2">
+                                      
+                                    </div>
+                                    <div class="row">
+                                          <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">IGST Amt</label>
                                                 <input autoclose="false" type="text" class="form-control" 
                                                     formControlName="totalIgstAmt" >
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Round Off</label>
+                                                <input negdecimalonly autoclose="false" type="text" class="form-control"
+                                                    (change)="calculateTotal()"
+                                                    formControlName="roundOffAmt">
+                                            </div>
+                                        </div> 
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Grand Total</label><span style="color: red"> * </span>
@@ -437,7 +463,7 @@
                                                     <div class="card">
                                                         <div class="card-body">
                                                             <h4 class="card-title mb-4"></h4>
-                                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                                                 <tr>
                                                                     <td class="col-lg-2">
                                                                         <label for="formrow-inputZip">
@@ -462,6 +488,7 @@
                                                                                     (inputChanged)='onChangeSearch($event)'
                                                                                     (inputFocused)='onFocused($event)' 
                                                                                     [itemTemplate]="itemTemplate"
+                                                                                    [customFilter]="startWithFilter"
                                                                                     [notFoundTemplate]="notFoundTemplate" >
                                                                                 </ng-autocomplete>
 

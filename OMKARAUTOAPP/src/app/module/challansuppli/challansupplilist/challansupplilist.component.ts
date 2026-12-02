@@ -164,8 +164,12 @@ export class ChallansupplilistComponent {
           callback({
             recordsTotal: resp.pageMetaData.totalCount,
             recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
             data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
         });
       },
      // Set column title and data field
@@ -198,6 +202,10 @@ export class ChallansupplilistComponent {
           title: 'Vehicle No',
           data: 'truckNo',
         },  
+        {
+          title: 'Total Hire',
+          data: 'totalHire',
+        },   
       ],
     };
   }
@@ -225,7 +233,7 @@ export class ChallansupplilistComponent {
    
   
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   challanAdd(): void {

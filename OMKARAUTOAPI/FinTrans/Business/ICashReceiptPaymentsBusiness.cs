@@ -23,5 +23,9 @@ namespace FinTrans.Business
         Task<LedgerDetailList> GetCashBookDetailList(ReportRequestModel request);
         Task<LedgerDetailList> GetBankBookDetailList(ReportRequestModel request);
         Task<TrailBalList> GetTrailBalDetailList(ReportRequestModel request);
+        Task<ResponseModel> FinDocReIndexUpdate(CashReceiptPaymentsModel cashReceiptPaymentsModel);
+        Task<List<DropDownListModel>> GetFinDocSeries();
+        Task<List<DropDownListModel>> GetFinDocType();
+        Task<ResponseModel> GetReconTrialBalRptExcel(ReportRequestModel request);
     }
 }

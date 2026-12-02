@@ -76,7 +76,7 @@ export class UnbilledrptComponent {
       var privilegeData = JSON.parse(menuData);
       var menuTypeList = privilegeData.flatMap((item: { menuTypeList: any; }) => item.menuTypeList);
       var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
-      .find((aa: { menuName: string; }) => aa.menuName === "CN Not Dispatched");
+      .find((aa: { menuName: string; }) => aa.menuName === "UnBilled Consignment");
       if (privilegeStatus) {
         this.createStatus = privilegeStatus.createYN.toLowerCase() === "y" ? true : false;
         this.editStatus = privilegeStatus.editYN.toLowerCase() === "y" ? true : false;
@@ -183,7 +183,7 @@ export class UnbilledrptComponent {
     }
   
     startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-      return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+      return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
     };
 
     unbilledrptlist(){
@@ -331,6 +331,9 @@ export class UnbilledrptComponent {
     this.filter.filterStr1  = selectedDataVal.party?selectedDataVal.party.dataId:"";
     this.filter.filterStr2  = selectedDataVal.origin?selectedDataVal.origin.dataId:"";
     this.filter.filterStr3  = selectedDataVal.destination?selectedDataVal.destination.dataId:"";
+    this.filter.filterStr4  = selectedDataVal.asOnDate;
+    this.filter.filterStr5  = "";
+    this.filter.filterStr6  = "";
     this.sharedService.loading=true;
     this.unbilledrptlist();
     this.sharedService.loading=false;

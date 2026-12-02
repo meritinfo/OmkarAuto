@@ -37,6 +37,7 @@
         public string? SubTotal { get; set; }
         public string? RoundOff { get; set; }
         public string? NetAmount { get; set; }
+        public string? CashBackAmount { get; set; }
         public string? PmtType { get; set; }
         public string? CreditAc { get; set; }
         public string? NeftPmt { get; set; }

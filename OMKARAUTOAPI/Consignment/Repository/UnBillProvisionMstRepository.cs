@@ -1,4 +1,5 @@
 ﻿using Consignment.Models;
+using DocumentFormat.OpenXml.Drawing;
 using Microsoft.Extensions.Options;
 using Shared.Models;
 using SqlHelper.Models;
@@ -242,6 +243,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@Id", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser", requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_UnBillProvisionMstDelete", param);
 

@@ -106,20 +106,19 @@
                             </div>   
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary"   
+                                    <button class="btn btn-primary" id="searchBtn"   
                                     (click)="search()"><span>Search</span></button>
                                 </div>
+                            </div>
+                            <div class="col-lg-2 text-right" style="margin-top:25px">
+                                <button class="btn btn-primary buttons-html5" type="button"  *ngIf="createStatus" 
+                                (click)="consignmentAdd()"><span>New</span></button>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
-            <div class="row top-controls">
-                <div class="col-sm-12 col-md-12 text-right">
-                    <button class="btn btn-primary buttons-html5" type="button"  *ngIf="createStatus" 
-                    (click)="consignmentAdd()"><span>New</span></button>
-                </div>
-            </div>
+           
             <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="overflow-x">
                     <table datatable [dtOptions]="dtOptions" class="table table-bordered dt-responsive nowrap w-100">
@@ -162,6 +161,12 @@
                                 <td colspan="3" class="no-data-available">No data!</td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2">Total Amount:</th>
+                                <th id="totalAmount">0.00</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

@@ -12,6 +12,6 @@ namespace Consignment.Repository
         Task<ResponseModel> GetChallanPrintPdfLLP(RequestModel request);
         Task<CciInvoiceDtlModel> GetCCIInviceDetailLLP(RequestModel requestModel);
         Task<ResponseModel> ChkPanDeclaration(RequestModel requestModel);
-        Task<ChallanMasterModelLLP> GetBrokerPanDetails(RequestModel request);
+        Task<ChallanMasterModelLLP> GetBrokerPanDetailsllp(RequestModel request);
     }
 }

@@ -32,7 +32,7 @@
                                         <label for="formrow-inputState">Challan No. : </label>
                                         <span style="color: red">*</span>
                                         <input type="text" id="formrow-inputCity" class="form-control" 
-                                            formControlName="challanNo" maxlength="15" numbersonly
+                                            formControlName="challanNo" maxlength="15"
                                             (change)="chkChallanDuplicate()"
                                             [ngClass]="{ 'is-invalid': formSubmitted && (f['challanNo'].invalid) }">
                                     </div>

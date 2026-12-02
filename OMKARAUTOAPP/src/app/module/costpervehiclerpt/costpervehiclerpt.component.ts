@@ -1,12 +1,11 @@
 import { Component,ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Reportmodel } from 'src/app/models/reportmodel';
-import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonService } from 'src/app/services/common.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { DataTableDirective } from 'angular-datatables';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
-import { Challanregisterrptlistmodel} from 'src/app/models/challanregisterrptlistmodel';
 import { FleetreportsService } from 'src/app/services/fleetreports.service';
 import { Responsemodel } from 'src/app/models/responsemodel';
 import { ToastrService } from 'ngx-toastr';
@@ -24,8 +23,6 @@ export class CostpervehiclerptComponent {
   viewStatus = false; 
   dashboard: string =""; 
   brokerList: Dropdownmodel[] = [];
-
-  locationList: Dropdownmodel[] = [];
   branchList: Dropdownmodel[] = [];
   keywordLocation = 'dataName';
 
@@ -33,7 +30,6 @@ export class CostpervehiclerptComponent {
   @ViewChild(DataTableDirective)
   dtElement!: DataTableDirective;
   
-  allChallanregisterrptlist: Challanregisterrptlistmodel = new Challanregisterrptlistmodel();
   filter: Reportmodel = {
     pageNumber: 1,
     pageSize: 10,
@@ -82,7 +78,7 @@ export class CostpervehiclerptComponent {
     }
     
     this.sharedService.loggedInStatus = true;
-      var userData = sessionStorage.getItem('uid')?.toString();
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -127,8 +123,6 @@ export class CostpervehiclerptComponent {
     this.filter.filterStr   = "";
     this.filter.filterStr1  = "";
     this.filter.filterStr2  = "";
-    this.sharedService.loading=true;
-    this.sharedService.loading=false;
   }
 
   getBranchList(): void {
@@ -161,7 +155,7 @@ export class CostpervehiclerptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   exportExcel(): void {      
@@ -185,9 +179,9 @@ export class CostpervehiclerptComponent {
     this.fleetreportsService.getCostPerVehicleRptExcel(this.filter).subscribe(resp => {
       if(resp.status){      
         let link = document.createElement("a");
-        link.download = "Cost Per Vehicle" + "_" + new Date().getTime() + '.xlsx';
+        link.download = "CostPerVehicle" + "_" + new Date().getTime() + '.xlsx';
         link.href = "assets\\reports\\Download\\" + resp.message;
-        link.click();
+        link.click(); 
       }
       else{        
         this.toastrService.warning(resp.message);   

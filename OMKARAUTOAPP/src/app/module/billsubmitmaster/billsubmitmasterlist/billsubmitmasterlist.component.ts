@@ -238,7 +238,7 @@ export class BillsubmitmasterlistComponent {
         else{
           link.download = "BillSubmit_" + new Date().getTime() + '.pdf';
           link.href = "assets/reports/billsubmitprint/" + resp.message;
-          link.click();
+          //link.click();
           window.open(link.href, "_blank");
         } 
       }

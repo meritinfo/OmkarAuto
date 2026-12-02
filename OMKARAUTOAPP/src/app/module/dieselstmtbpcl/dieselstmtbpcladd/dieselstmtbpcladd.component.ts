@@ -26,7 +26,6 @@ export class DieselstmtbpcladdComponent {
   branch: string = '';
   vehicleList: Dropdownmodel[] = [];
   branchList: Dropdownmodel[] = [];
-  driverLists: Dropdownmodel[] = [];
   accountList:Dropdownmodel[] = [];
   formDieselStatement!: FormGroup;
   selectedDieselStmtDetails = new Dieselstatementmodel()
@@ -110,7 +109,6 @@ export class DieselstmtbpcladdComponent {
     this.sharedService.loading=true;   
  
     this.getBranchList();
-    this.getDriverList();
     this.getVehicleNoList();
     this.getAcountList();
 
@@ -179,11 +177,6 @@ export class DieselstmtbpcladdComponent {
       this.branchList = res;
     });
   }
-   getDriverList(): void {
-    this.commonService.getDriverList().subscribe((res) => {
-      this.driverLists = res;
-    });
-  }
   
   getVehicleNoList(): void {
     this.commonService.getVehicleIdList().subscribe((res) => {
@@ -209,7 +202,7 @@ export class DieselstmtbpcladdComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -382,7 +375,8 @@ export class DieselstmtbpcladdComponent {
     this.dieselStatementmodel.billStmtDate    = selectedDataVal.billStmtDate;
     this.dieselStatementmodel.fromDate        = selectedDataVal.fromDate;
     this.dieselStatementmodel.toDate          = selectedDataVal.toDate;
-    this.dieselStatementmodel.dfVendor        = '';
+    this.dieselStatementmodel.dfVendor        = "";
+    this.dieselStatementmodel.driverId        = selectedDataVal.vehicleNo?selectedDataVal.vehicleNo.dataId:"", 
     this.dieselStatementmodel.remarks         = selectedDataVal.remarks.toString().toUpperCase();
     this.dieselStatementmodel.totalDslLtrs    = selectedDataVal.totalDslLtrs;
     this.dieselStatementmodel.totalDslAmt     = selectedDataVal.totalDslAmt;

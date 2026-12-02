@@ -11,6 +11,7 @@ namespace FreightMasters.Business
     public interface IConsigneeMasterBusiness
     {
         Task<ResponseModel> ConsigneeMasterSave(ConsigneeMasterModel consigneeMasterModel);
+        Task<ResponseModel> CheckDuplicateCnorCneeName(RequestModel req);
         Task<ConsigneeCnorList> GetConsigneeCnorList(ReportRequestModel request);
         Task<ResponseModel> ConsigneeCnorMasterDelete(RequestModel requestModel);
     }

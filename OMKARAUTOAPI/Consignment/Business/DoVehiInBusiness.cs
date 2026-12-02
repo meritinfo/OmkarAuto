@@ -28,9 +28,9 @@ namespace Consignment.Business
         {
             return await doRepository.GetDoVehiPlacedDetails(request);
         }
-        public async Task<DoVehicleInModel> GetTruckDetails(RequestModel request)
+        public async Task<DoVehicleInModel> GetDoVehiDetailsApi(RequestModel request)
         {
-            return await doRepository.GetTruckDetails(request);
+            return await doRepository.GetDoVehiDetailsApi(request);
         }
     }
 }

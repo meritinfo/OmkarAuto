@@ -52,6 +52,7 @@ export class ChallanmasterlistComponent {
   deleteStatus = false;
   viewStatus = false; 
   dashboard: string ="";
+  brokerList: Dropdownmodel[] = [];
     
   year:string = ''; 
   @ViewChild(DataTableDirective)
@@ -59,8 +60,7 @@ export class ChallanmasterlistComponent {
 
   constructor(private formBuilder: FormBuilder,private toastrService : ToastrService,
     private challanmasterService: ChallanmasterService, private route: Router,
-                                      private sharedService : SharedService,
-    private commonService: CommonService,) {
+    private sharedService : SharedService, private commonService: CommonService,) {
   }
 
   ngOnInit(): void {   
@@ -85,10 +85,8 @@ export class ChallanmasterlistComponent {
     if(!this.viewStatus){      
       this.route.navigate([this.dashboard]);
     }
-
-    
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -115,22 +113,22 @@ export class ChallanmasterlistComponent {
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     
     this.fromDate = this.minDate ;
-    
-  
-
     this.challanmasterService.clearChallanDetails();
 
     this.formFilter = this.formBuilder.group({
       fromDate: new FormControl(this.fromDate,),
       toDate: new FormControl(this.loginDate,),
+      brokerId: new FormControl("",),
       vehicleNo: new FormControl("",),
       challanNo: new FormControl("",),
     });
     
     this.getBranchList();
     this.getVehicleNoList();
+    this.getBrokerList();
 
     var selectedDataVal = this.formFilter.getRawValue();
+    this.filter.search = selectedDataVal.brokerId?selectedDataVal.brokerId.dataId:"";
     this.filter.fromDate = selectedDataVal.fromDate;
     this.filter.toDate = selectedDataVal.toDate; 
     this.filter.filterStr = selectedDataVal.vehicleNo;
@@ -165,8 +163,12 @@ export class ChallanmasterlistComponent {
           callback({
             recordsTotal: resp.pageMetaData.totalCount,
             recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
             data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
         });
       },
      // Set column title and data field
@@ -203,6 +205,14 @@ export class ChallanmasterlistComponent {
           title: 'Vehicle No',
           data: 'truckNo',
         },  
+        {
+          title: 'Broker',
+          data: 'broker',
+        },  
+        {
+          title: 'Total Hire',
+          data: 'totalHire',
+        },  
       ],
     };
   }
@@ -218,6 +228,11 @@ export class ChallanmasterlistComponent {
       this.vehicleList = res;
     });
   }
+  getBrokerList(): void {
+    this.commonService.getBrokerList().subscribe((res) => {
+      this.brokerList = res;
+    });
+  }
 
   
   onFocused(e: any) {
@@ -230,7 +245,7 @@ export class ChallanmasterlistComponent {
    
   
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   challanAdd(): void {
@@ -251,7 +266,7 @@ export class ChallanmasterlistComponent {
         let link = document.createElement("a");
         link.download = "Challan_" + new Date().getTime() + '.pdf';
         link.href = "assets/reports/challanprint/" + resp.message;
-        link.click();
+        //link.click();
         window.open(link.href, "_blank");
       }
       else{        
@@ -270,6 +285,7 @@ export class ChallanmasterlistComponent {
       this.toastrService.warning("From Date and To Date should be with in Fin Year");
       return;
     }
+    this.filter.search = selectedDataVal.brokerId?selectedDataVal.brokerId.dataId:"";
     this.filter.fromDate = selectedDataVal.fromDate;
     this.filter.toDate = selectedDataVal.toDate;
     this.filter.filterStr = selectedDataVal.vehicleNo;

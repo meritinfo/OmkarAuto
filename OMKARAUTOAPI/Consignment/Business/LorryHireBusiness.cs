@@ -1,5 +1,6 @@
 ﻿using Consignment.Models;
 using Consignment.Repository;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using Shared.Models;
 
 namespace Consignment.Business
@@ -40,7 +41,7 @@ namespace Consignment.Business
         {
             return await lorryHireRepository.GetChallanLorryhireDetails(request);
         }
-        public async Task<LorryHireMasterModel> GetLHChallanDetails(RequestModel request)
+        public async Task<LhpmChallanViewModel> GetLHChallanDetails(RequestModel request)
         {
             return await lorryHireRepository.GetLHChallanDetails(request);
         }
@@ -55,6 +56,30 @@ namespace Consignment.Business
         public async Task<ResponseModel> GetLorryHirePrintPdf(RequestModel request)
         {
             return await lorryHireRepository.GetLorryHirePrintPdf(request);
+        }
+        public async Task<LorryHireMasterModel> GetLHVerifyDetails(ReportRequestModel request)
+        {
+            return await lorryHireRepository.GetLHVerifyDetails(request);
+        }
+        public async Task<ResponseModel> LHVerifySave(LorryHireMasterModel lorryHire)
+        {
+            return await lorryHireRepository.LHVerifySave(lorryHire);
+        }
+        public async Task<LorryHireMasterModel> GetLHApproveDetails(ReportRequestModel request)
+        {
+            return await lorryHireRepository.GetLHApproveDetails(request);
+        }
+        public async Task<ResponseModel> LHApproveSave(LorryHireMasterModel lorryHire)
+        {
+            return await lorryHireRepository.LHApproveSave(lorryHire);
+        }
+        public async Task<LorryHireMasterModel> GetLHBankStatusDetails(ReportRequestModel request)
+        {
+            return await lorryHireRepository.GetLHBankStatusDetails(request);
+        }
+        public async Task<ResponseModel> LHBankStatusSave(LorryHireMasterModel lorryHire)
+        {
+            return await lorryHireRepository.LHBankStatusSave(lorryHire);
         }
     }
 }

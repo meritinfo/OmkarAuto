@@ -5,7 +5,6 @@ import { Billsmasterlistmodel } from 'src/app/models/billsmasterlistmodel';
 import { Billsmastermodel } from 'src/app/models/billsmastermodel';
 import { FleetBillsMasterService } from 'src/app/services/fleetbillsmaster.service';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Pagerequestwithdatesmodel } from 'src/app/models/pagerequestwithdatesmodel';
 import { Reportmodel } from 'src/app/models/reportmodel';
 import { SharedService } from 'src/app/services/shared.service';
 import { CommonService } from 'src/app/services/common.service';
@@ -53,7 +52,7 @@ export class FleetBillsmasterlistComponent {
   fromDate: string = '';
   maxDate: string = '';
   minDate: string = '';
-    partyList: Dropdownmodel[] = [];
+  partyList: Dropdownmodel[] = [];
 
   constructor(private billsMasterService: FleetBillsMasterService, 
     private toasterService: ToastrService, private reportmodel :Reportmodel,
@@ -136,7 +135,7 @@ export class FleetBillsmasterlistComponent {
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   billsmasterList() {
@@ -159,13 +158,17 @@ export class FleetBillsmasterlistComponent {
           data: []
         });
         this.billsMasterService.getFleetBillsMasterList(this.filter).subscribe(resp => {
-            this.allBillsMaster = resp;
-            callback({
-              recordsTotal: resp.pageMetaData.totalCount,
-              recordsFiltered: resp.pageMetaData.totalCount,
-              data: []
-            });
+          this.allBillsMaster = resp;
+          callback({
+            recordsTotal: resp.pageMetaData.totalCount,
+            recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
+            data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
+        });
       },
       columns: [ 
         {
@@ -232,7 +235,21 @@ export class FleetBillsmasterlistComponent {
           let link = document.createElement("a");
           link.download = "Bill_" + new Date().getTime() + '.pdf';
           link.href = "assets/reports/billprint/" + resp.message;
-          link.click();
+         // link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toasterService.warning(resp.message);   
+        }
+      });      
+    }
+    else if(this.company=="JC"){
+      this.billsMasterService.getFleetBillJcPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+         // link.click();
           window.open(link.href, "_blank");
         }
         else{        
@@ -246,7 +263,7 @@ export class FleetBillsmasterlistComponent {
           let link = document.createElement("a");
           link.download = "Bill_" + new Date().getTime() + '.pdf';
           link.href = "assets/reports/billprint/" + resp.message;
-          link.click();
+          //link.click();
           window.open(link.href, "_blank");
         }
         else{        

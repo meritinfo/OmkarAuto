@@ -23,6 +23,8 @@ export class Usermodel {
     empbranch : string = "";
     outOfOffReqOTP: string = "";
     sameLrChallan: string = "";
+    canVerifyLHPMT: string = "";
+    canApproveLHPMT : string = "";
     
   //  imageData: [] = [];
 }

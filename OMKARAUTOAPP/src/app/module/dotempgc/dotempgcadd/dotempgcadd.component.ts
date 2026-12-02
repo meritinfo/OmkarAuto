@@ -42,7 +42,7 @@ dashboard: string ="";
   gstByList: Dropdownmodel[] = [];
   locationList: Dropdownmodel[] = [];
   empList: Dropdownmodel[] = [];
-  cnorCneeList: Dropdownmodel[] = [];
+  cneeList: Dropdownmodel[] = [];
   cnorList: Dropdownmodel[] = [];
   stateList: Dropdownmodel[] = [];
   classList: Dropdownmodel[] = [];
@@ -85,16 +85,15 @@ dashboard: string ="";
       }
     }
     var dashboard = sessionStorage.getItem('dashboard')?.toString();
-        if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
-          this.dashboard = dashboard;
-        }
-        if(!this.viewStatus){      
-          this.route.navigate([this.dashboard]);
-        }
-
+    if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
+      this.dashboard = dashboard;
+    }
+    if(!this.viewStatus){      
+      this.route.navigate([this.dashboard]);
+    }
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -133,10 +132,7 @@ dashboard: string ="";
     this.getContentList();
     this.getPartyList();
     this.getEmpList();
-    this.getCnorCneeList();
-    this.getCnorList();
     this.getFcmRcmConfig();
-
 
     this.formUser = this.formBuilder.group({
       bookingPlace  : new FormControl('',[Validators.required]),
@@ -215,29 +211,34 @@ dashboard: string ="";
     this.formUser.controls['vehOwnerMobile'].disable(); 
 
     this.selectedTempgcDetails = this.generatetempgcService.getTempgcDetails();
+
+    if (this.selectedTempgcDetails.doId != '') {
+      this.getCnorList(this.selectedTempgcDetails.fromPlace);
+      this.getCneeList(this.selectedTempgcDetails.toPlace);
+    }
     
     setTimeout(() => {
-        this.formUser.patchValue(this.selectedTempgcDetails);  
-        this.formUser.patchValue({
-          bookingDate: this.loginDate,
-          ewayBillDate : this.commonService.formatDate(this.selectedTempgcDetails.ewayBillDate),
-          ewayBillExpDate : this.commonService.formatDate(this.selectedTempgcDetails.ewayBillExpDate),
-          invoiceDt : this.commonService.formatDate(this.selectedTempgcDetails.invoiceDt),          
-          vehicleInDt:  this.commonService.formatDate(this.selectedTempgcDetails.vehicleInDt),           
-          vehicleOutDt:  this.commonService.formatDate(this.selectedTempgcDetails.vehicleOutDt),   
-          fromPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.fromPlace),
-          toPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.toPlace),        
-          cnorId: this.cnorList.find(e => e.dataId == this.selectedTempgcDetails.cnorId),
-          cneeId: this.cnorCneeList.find(e => e.dataId == this.selectedTempgcDetails.cneeId),                  
-        });  
-        if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){        
-          this.getTempGcInnerGridList();
-          this.createdBy = this.selectedTempgcDetails.createdBy + " " + this.selectedTempgcDetails.createdDate;
-          this.modifiedBy = this.selectedTempgcDetails.modifiedBy + " " + this.selectedTempgcDetails.modifiedDate;     
-          this.formUser.controls['ewayBillNo'].disable(); 
-          this.formUser.controls['gcNoteNo'].disable(); 
-          this.searchEnable=false;
-        }
+      this.formUser.patchValue(this.selectedTempgcDetails);  
+      this.formUser.patchValue({
+        bookingDate: this.loginDate,
+        ewayBillDate : this.commonService.formatDate(this.selectedTempgcDetails.ewayBillDate),
+        ewayBillExpDate : this.commonService.formatDate(this.selectedTempgcDetails.ewayBillExpDate),
+        invoiceDt : this.commonService.formatDate(this.selectedTempgcDetails.invoiceDt),          
+        vehicleInDt:  this.commonService.formatDate(this.selectedTempgcDetails.vehicleInDt),           
+        vehicleOutDt:  this.commonService.formatDate(this.selectedTempgcDetails.vehicleOutDt),   
+        fromPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.fromPlace),
+        toPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.toPlace),        
+        cnorId: this.cnorList.find(e => e.dataId == this.selectedTempgcDetails.cnorId),
+        cneeId: this.cneeList.find(e => e.dataId == this.selectedTempgcDetails.cneeId),                  
+      });  
+      if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){        
+        this.getTempGcInnerGridList();
+        this.createdBy = this.selectedTempgcDetails.createdBy + " " + this.selectedTempgcDetails.createdDate;
+        this.modifiedBy = this.selectedTempgcDetails.modifiedBy + " " + this.selectedTempgcDetails.modifiedDate;     
+        this.formUser.controls['ewayBillNo'].disable(); 
+        this.formUser.controls['gcNoteNo'].disable(); 
+        this.searchEnable=false;
+      }
     }, 2000);
 
     this.sharedService.loading=false;
@@ -317,7 +318,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   // convenience getter for easy access to contact form fields
@@ -511,21 +512,31 @@ dashboard: string ="";
       this.empList = res;
     });
   }
-  getCnorCneeList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.cnorCneeList = res;
-    });
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
   }
-  getCnorList(): void {
-    this.commonService.GetCnorList().subscribe((res) => {
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
+
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
       this.cnorList = res;
     });
   }
-  
+
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
+    });
+  }  
 
   addItem(index: number): void {
     var selectedDataVal= this.formUser.getRawValue();
-
     if (this.formArray.value[index].invNo != "" && this.formArray.value[index].invDate != "" 
     && this.formArray.value[index].invValue != "") {
       this.formArray.push(this.createInitialArray()); 
@@ -544,6 +555,7 @@ dashboard: string ="";
   deletetempgcDetailsForm(): void {
     if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){   
       this.requestmodel.strRequest = this.selectedTempgcDetails.tempGcId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {   
         this.sharedService.loading=true;
         this.generatetempgcService.tempgcDelete(this.requestmodel).subscribe((res: Responsemodel) => {

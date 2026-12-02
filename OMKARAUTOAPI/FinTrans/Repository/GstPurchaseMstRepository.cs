@@ -64,6 +64,7 @@ namespace FinTrans.Repository
                         new SqlParameter("@AttatchFile1",   gstPurchaseMstModel.AttatchFile1),
                         new SqlParameter("@AttatchFile2",   gstPurchaseMstModel.AttatchFile2),
                         new SqlParameter("@ModifyRemarks",  gstPurchaseMstModel.ModifyRemarks),
+                        new SqlParameter("@DebitAc",        gstPurchaseMstModel.GstPurchaseDetailsList[0].DebitAc),
                         new SqlParameter("@LoggedInUser",   gstPurchaseMstModel.LoggedInUser)
                     };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_GstPurchaseMstSave", param);
@@ -134,52 +135,6 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
-
-        //public async Task<ResponseModel> GstPurchaseDtlSave(SqlTransaction transaction,GstPurchaseDtlModel gstPurchaseDtlModel)
-        //{
-        //    ResponseModel responseModel = new();
-        //    try
-        //    {
-        //        if (dbconnection != null)
-        //        {
-        //            SqlParameter[] param =
-        //            {
-        //                    new SqlParameter("@Masterid",   gstPurchaseDtlModel.Masterid),
-        //                    new SqlParameter("@DebitAc",    gstPurchaseDtlModel.DebitAc),
-        //                    new SqlParameter("@Narration",  gstPurchaseDtlModel.Narration),
-        //                    new SqlParameter("@SacHsnCode", gstPurchaseDtlModel.SacHsnCode),
-        //                    new SqlParameter("@SubLedger",  gstPurchaseDtlModel.SubLedger),
-        //                    new SqlParameter("@ItemAmt",    gstPurchaseDtlModel.ItemAmt),
-        //                    new SqlParameter("@SgstPct",    gstPurchaseDtlModel.SgstPct),
-        //                    new SqlParameter("@SgstAmt",    gstPurchaseDtlModel.SgstAmt),
-        //                    new SqlParameter("@CgstPct",    gstPurchaseDtlModel.CgstPct),
-        //                    new SqlParameter("@CgstAmt",    gstPurchaseDtlModel.CgstAmt),
-        //                    new SqlParameter("@IgstPct",    gstPurchaseDtlModel.IgstPct),
-        //                    new SqlParameter("@IgstAmt",    gstPurchaseDtlModel.IgstAmt),
-        //                    new SqlParameter("@TotAmount",  gstPurchaseDtlModel.TotAmount),
-        //                    new SqlParameter("@RefDocNo",   gstPurchaseDtlModel.RefDocNo),
-
-        //            };
-        //            var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_GstPurchaseDtlsSave", param);
-
-        //            if (statusData != null && statusData.Tables[0].Rows.Count > 0)
-        //            {
-        //                responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
-        //                responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-        //            }
-        //            else
-        //            {
-        //                responseModel.Status = false;
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        transaction.Rollback();
-        //    }
-        //    return responseModel;
-        //}
-
         public async Task<ResponseModel> GstPurchageDelete(RequestModel request)
         {
             ResponseModel responseModel = new();
@@ -195,6 +150,7 @@ namespace FinTrans.Repository
                     SqlParameter[] param =
                     {
                             new SqlParameter("@Masterid", request.strRequest),
+                            new SqlParameter("@LoggedInUser", request.strRequest1),
                     };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_GstPurchaseMstDelete", param);
 

@@ -67,11 +67,6 @@ namespace FleetMasters.Repository
         public async Task<ResponseModel> CheckDuplicateVehTypeName(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -79,38 +74,24 @@ namespace FleetMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@VehicleTypeGroupName", requestModel.strRequest),
-                          //  new SqlParameter("@ClassDesc", requestModel.strRequest1),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CheckDuplicateVehicleTypeGroupName", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckDuplicateVehicleTypeGroupName", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }
         public async Task<ResponseModel> CheckDuplicateVehTypeCode(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -118,27 +99,18 @@ namespace FleetMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@VehicleTypeGroupCode", requestModel.strRequest),
-                          //  new SqlParameter("@ClassDesc", requestModel.strRequest1),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CheckDuplicateVehicleTypeGroupCode", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckDuplicateVehicleTypeGroupCode", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }

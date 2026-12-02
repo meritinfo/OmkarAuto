@@ -62,8 +62,14 @@ export class FreightreportsService {
   getOutstandingDetailLRRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetOutstandingDetailLRRptExcel', filter, this.httpOptions);
   }  
+  getOutstandingDetailLocLRRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetOutstandingDetailLocLRRptExcel', filter, this.httpOptions);
+  }  
   getOutStandingDetailPartyRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetOutstandingDetailPartyRptExcel', filter, this.httpOptions);
+  }
+  getOutstandingSummPartySubmitLocExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetOutstandingSummPartySubmitLocExcel', filter, this.httpOptions);
   }
   getOutStandingDetailPartyRptList(filter: Reportmodel): Observable<Billoutstandingdetailrptlistmodel> {
     return this.httpClient.post<Billoutstandingdetailrptlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetOutstandingDetailPartyRptList', filter, this.httpOptions);
@@ -192,8 +198,14 @@ export class FreightreportsService {
   getUnbilledrptList(filter: Repreqmodel): Observable<Unbilledrptlistmodel> {
     return this.httpClient.post<Unbilledrptlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetUnBilledRptList', filter, this.httpOptions);
   }  
+  getUnbilledloadmemorptList(filter: Repreqmodel): Observable<Unbilledrptlistmodel> {
+    return this.httpClient.post<Unbilledrptlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetUnBilledLoadMemoRptList', filter, this.httpOptions);
+  }  
   getUnbilledrptExcel(filter: Repreqmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetUnBilledRptExcel', filter, this.httpOptions);
+  }  
+  getUnbilledloadmemorptExcel(filter: Repreqmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetUnBilledLoadMemoRptExcel', filter, this.httpOptions);
   }    
 
   getPendingDelvAckRptExcel(filter: Reportmodel): Observable<Responsemodel> {
@@ -256,4 +268,12 @@ export class FreightreportsService {
   getCountOfDocEnteredRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetCountOfDocEnteredRptExcel', filter, this.httpOptions);
   }   
+  getPeriodicalBusinessRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetPeriodicalBusinessRptExcel', filter, this.httpOptions);
+  } 
+  
+    getDeletedDocRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetDeletedDocRptExcel', filter, this.httpOptions);
+  } 
+
 }

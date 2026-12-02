@@ -5,7 +5,7 @@
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                        <h4 class="mb-sm-0 font-size-18"> Vehicle Advance/Balance Receipts BRPL</h4>
+                        <h4 class="mb-sm-0 font-size-18"> Advance/Balance Receipts</h4>
                     </div>
                 </div>
             </div>
@@ -124,6 +124,10 @@
                                                 <th>Deduction</th>
                                                 <th>TDS</th>
                                                 <th>Extras</th>
+                                                <th>Cash Disc</th>
+                                                <th>Other Ded</th>
+                                                <th>Extras1</th>
+                                                <th>Extras2</th>
                                                 <th>Remarks</th>  
                                             </tr>
                                             <tr formArrayName="arrayList"
@@ -186,6 +190,22 @@
                                                     <td class="col-lg-2"> 
                                                         <input autoclose="false" class="form-control"
                                                         formControlName="extras" decimalonly autocomplete="off" (change)="onAmtChange(i,'extras')"> 
+                                                    </td>
+                                                    <td> 
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="cashDisc" decimalonly autocomplete="off" (change)="onAmtChange(i,'cashDisc')"> 
+                                                    </td>
+                                                    <td> 
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="otherDed" decimalonly autocomplete="off" (change)="onAmtChange(i,'otherDed')"> 
+                                                    </td>
+                                                    <td> 
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="extras1" decimalonly autocomplete="off" (change)="onAmtChange(i,'extras1')"> 
+                                                    </td>
+                                                    <td>  
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="extras2" decimalonly autocomplete="off" (change)="onAmtChange(i,'extras2')"> 
                                                     </td>
                                                     <td class="col-lg-2"> 
                                                         <input autoclose="false" class="form-control"
@@ -272,7 +292,7 @@
                         </div>                
                         <div class="col-lg-1">
                             <div class="form-check">
-                                <input type="checkbox"  formControlName="neftYN" 
+                                <input type="checkbox"  formControlName="neftYN" (change)="onneftChange($event)"
                                 class="form-check-input" value="Y" >
                                 <label for="neft" class="form-check-label" 
                                 style="color: green;"> Neft</label>

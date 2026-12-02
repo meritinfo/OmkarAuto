@@ -31,6 +31,7 @@ export class Docrenewalentrymodel {
     subTotal: string = "";
     roundOff: string = "";
     netAmount: string = "";
+    cashBackAmount: string = "";
     pmtType: string = "";
     creditAc: string = "";
     neftPmt: string = "";

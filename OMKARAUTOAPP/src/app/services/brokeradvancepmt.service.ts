@@ -16,6 +16,14 @@ export class BrokerAdvancePmtService {
 
   httpOptions = {
     headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+
+  
+  httpformOptions = {
+    headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
   }
@@ -34,7 +42,7 @@ export class BrokerAdvancePmtService {
   }
   
   brokerAdvanceDetailsSubmitted(user: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/BrokerAdvancePmtSave', user, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/BrokerAdvancePmtSave', user, this.httpformOptions);
   }
   getBrokerAdvanceList(filter: Reportmodel): Observable<Brokeradvancepmtlistmodel> {
     return this.httpClient.post<Brokeradvancepmtlistmodel>(Constants.API_ENDPOINT + 'Consignment/GetBrokerAdvancePmtList', filter, this.httpOptions);

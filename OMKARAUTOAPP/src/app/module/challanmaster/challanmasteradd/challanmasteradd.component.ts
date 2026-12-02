@@ -7,14 +7,11 @@ import { CommonService } from 'src/app/services/common.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { Challanmastermodel } from 'src/app/models/challanmastermodel';
 import { ChallanmasterService } from 'src/app/services/challanmaster.service';
-import { ConsignmentService } from 'src/app/services/consignment.service';
 import { ToastrService } from 'ngx-toastr';
 import { Requestmodel } from 'src/app/models/requestmodel';
 import { Reportmodel } from 'src/app/models/reportmodel';
 import { Constants } from 'src/app/common/constants';
 import { Panvalidapiresultmodel } from 'src/app/models/panvalidapiresultmodel';
-import { DprvehiplacedService } from 'src/app/services/dprvehiplaced.service';
-import { TruckMasterService } from 'src/app/services/truckmaster.service';
 
 @Component({
   selector: 'app-challanmasteradd',
@@ -32,7 +29,7 @@ export class ChallanmasteraddComponent {
   minDate: string = '';
   seriesDoc: string = "";
   declMand : string = "";
-
+  declarationYN: string = "";
 
   formSubmitted = false;
   editMode = false;
@@ -83,10 +80,9 @@ export class ChallanmasteraddComponent {
     static: true
   }) truckDriverImageInput: any;
 
-  constructor(private route: Router, private formBuilder: FormBuilder, private dprvehiplacedService: DprvehiplacedService,
+  constructor(private route: Router, private formBuilder: FormBuilder, 
     private challanmodel: Challanmastermodel, private challanmasterService: ChallanmasterService,
-    private commonService: CommonService,  private sharedService: SharedService, private truckMasterService: TruckMasterService,
-    private lrentryService: ConsignmentService,
+    private commonService: CommonService,  private sharedService: SharedService,
     private toastrService: ToastrService, private requestmodel: Requestmodel) {
     this.challanmodel = new Challanmastermodel();
   }
@@ -265,7 +261,7 @@ export class ChallanmasteraddComponent {
     this.formUser.controls['mainChallanBranch'].disable();
     this.formUser.controls['mainChallanNo'].disable();
 
-    
+    this.checkMandatoryRequired("expArrivalDate");
     if (this.selectedChallanDetails.challanId == ''){
       this.onBranchChange();
     }
@@ -301,7 +297,7 @@ export class ChallanmasteraddComponent {
         var aadharLinked = this.selectedChallanDetails.aadharLinked=="Y"?"Y":"";
         var itFiled = this.selectedChallanDetails.itFiled=="Y"?"Y":"";
         var permitValid = this.selectedChallanDetails.permitValid=="Y"?"Y":"";
-        var declarationYN = this.selectedChallanDetails.declarationYN=="Y"?"Y":"";
+        this.declarationYN = this.selectedChallanDetails.declarationYN=="Y"?"Y":"";
               
         this.formUser.patchValue({
           ownTruckYN: ownTruckYN,
@@ -309,7 +305,7 @@ export class ChallanmasteraddComponent {
           aadharLinked: aadharLinked, 
           itFiled: itFiled,
           permitValid: permitValid,
-          declarationYN: declarationYN,
+          declarationYN: this.declarationYN,
         })   
         if (this.selectedChallanDetails.chStatus == "I") {
           this.formUser.controls['mainChallanBranch'].setValidators([Validators.required]);
@@ -469,29 +465,46 @@ export class ChallanmasteraddComponent {
       }
     });
   }
-
+  checkMandatoryRequired(clm: string){
+    this.requestmodel.strRequest = "challanadd";
+    this.requestmodel.strRequest1 = clm;
+    this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
+      if(res.status){
+        if(res.message=="Y"){
+          this.formUser.controls[clm].setValidators([Validators.required]);
+        }
+        else{
+          this.formUser.controls[clm].clearValidators(); 
+        }
+        this.formUser.controls[clm].updateValueAndValidity(); 
+        if(res.message=="H"){
+          this.formUser.controls[clm].disable();
+        }
+      };
+    });
+  }
 
   getTruckMasterMandatoryYN(): void {
-    this.lrentryService.getTruckMasterMandatoryYN().subscribe((res) => {
+    this.commonService.getTruckMasterMandatoryYN().subscribe((res) => {
       this.truckMasterMandatoryYN = res.message;
     });
   }
 
   getPanValidationYn(): void {
-    this.lrentryService.getPanValidationYn().subscribe((res) => {
+    this.commonService.getPanValidationYn().subscribe((res) => {
       this.panValidationYn = res.message;
     });
   }
 
   getTdsCalcYn(): void {
-    this.lrentryService.getTdsCalcYn().subscribe((res) => {
+    this.commonService.getTdsCalcYn().subscribe((res) => {
       this.tdsCalcYn = res.message;
     });
   }
 
 
   getVehicleApiDataYN(): void {
-      this.lrentryService.getVehicleApiDataYN().subscribe((res) => {
+      this.commonService.getVehicleApiDataYN().subscribe((res) => {
       this.vehicleApiDataYN = res.message;
     });
   }
@@ -654,9 +667,6 @@ export class ChallanmasteraddComponent {
     this.challanmasterService.checkChallanPrepForLr(this.requestmodel).subscribe((res: Responsemodel) => {
       this.responseDetails = res;
       if (this.responseDetails.status) {
-        this.requestmodel.strRequest =  selectedData.arrayList[i].gcYear;
-        this.requestmodel.strRequest1 = selectedData.arrayList[i].gcBook;
-        this.requestmodel.strRequest2 =  selectedData.arrayList[i].gcNoteNo;
     
         this.challanmasterService.getConsignmentId(this.requestmodel).subscribe((res: Challanmastermodel) => {
           if (res?.challanDtls.length>0) { 
@@ -726,16 +736,22 @@ export class ChallanmasteraddComponent {
 
   onOwnerPanChange() {
     var selectedData = this.formUser.getRawValue();
-    var pan = selectedData.vehicleOwnerPanNo ;
+    var pan = selectedData.vehicleOwnerPanNo.toString().toUpperCase() ;
     var regexp = new RegExp('^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$')
     var test = regexp.test(pan);
     var tdsPct = 0;
 
     if(pan == "PANNOTREQD"){
       tdsPct = 0;
+      this.formUser.patchValue({           
+        tdsPct: 0
+      });
     }
     else if(pan == "NOVALIDPAN"){
       tdsPct = 20;
+      this.formUser.patchValue({           
+        tdsPct: 20
+      });
     }
     else if(pan.length!=10){
       this.toastrService.warning("PAN No should be 10 characters...!");
@@ -781,19 +797,24 @@ export class ChallanmasteraddComponent {
                            
               this.requestmodel.strRequest = pan;
               this.requestmodel.strRequest1 = this.loggedInUserID;
+              this.requestmodel.strRequest2 = this.year;
               
               this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res: Panvalidapiresultmodel) => {
                 this.panDetails = res;
-                var panValid = "N";
-                var aadharLinked = "N";
+                var panValid = "";
+                var aadharLinked = ""; 
+                this.declarationYN = this.panDetails.result.panStatusCode;
+                if(this.declarationYN != 'Y'){
+                  this.declarationYN = "";
+                }
+       
                 if (this.panDetails.result.number!="") { 
                   if(this.panDetails.result.isValid){
                     panValid= "Y";
                   }
                   if(this.panDetails.result.aadhaarSeedingStatusCode=="Y"){
                     aadharLinked="Y";
-                  }             
-                  tdsPct = 20;
+                  }          
 
                   this.requestmodel.strRequest = pan.substring(3, 4) ;
                   this.requestmodel.strRequest1 = selectedData.challanDateTime;
@@ -806,29 +827,28 @@ export class ChallanmasteraddComponent {
                         tdsPct = 20;
                       }
                     }
-                    else{                
-                      tdsPct = 20;
+                    else {
+                      tdsPct = 0;
                     }
                     if(res.filterStr2=='Y'){  
                       this.formUser.controls["declarationYN"].enable();   
                     }
-                     if(this.tdsCalcYn=="Y")
-                     {
-                       this.formUser.patchValue({           
-                         tdsPct: tdsPct
-                       });
-                     }
-                     else{
-                       this.formUser.patchValue({           
-                         tdsPct: "0"
-                       });
-                     }
+                    if(this.tdsCalcYn=="Y" && this.declarationYN != 'Y')
+                    {                      
+                      this.formUser.patchValue({           
+                        tdsPct: tdsPct
+                      });
+                    }
+                    else{
+                      this.formUser.patchValue({           
+                        tdsPct: "0"
+                      });
+                    }
                     this.formUser.patchValue({
                       panValid: panValid,
                       aadharLinked: aadharLinked,
                       vehicleOwnerName: this.panDetails.result.name,
-                      tdsPct: tdsPct,
-                      declarationYN: "",
+                      declarationYN: this.declarationYN,
                     });   
                   });  
                 }
@@ -923,6 +943,7 @@ export class ChallanmasteraddComponent {
     this.formUser.controls['totalHire'].updateValueAndValidity();
     this.formUser.controls['balancePayAt'].updateValueAndValidity();
   }
+  
   chkTruck(e: any) {
     if(e.target.checked){
       var selectedData = this.formUser.getRawValue();
@@ -932,7 +953,7 @@ export class ChallanmasteraddComponent {
       }
       else{
         this.requestmodel.strRequest = selectedData.truckNo;
-        this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+        this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
           if (this.responseDetails.status) {
             //ignore
@@ -957,7 +978,7 @@ export class ChallanmasteraddComponent {
     if(selectedData.ownTruckYN)
     {
       this.requestmodel.strRequest = selectedData.truckNo.toString().toUpperCase();
-      this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
         if (this.responseDetails.status) {
           //ignore
@@ -973,10 +994,10 @@ export class ChallanmasteraddComponent {
     if(this.truckMasterMandatoryYN=="Y")
     {
       this.requestmodel.strRequest = selectedData.truckNo.toString().toUpperCase();
-      this.lrentryService.checkTruckNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.commonService.checkTruckNo(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
         if (this.responseDetails.status) {
-          this.truckMasterService.getTruckMstDetails(this.requestmodel).subscribe((res) => {
+          this.commonService.getTruckMstDetails(this.requestmodel).subscribe((res) => {
             var chlDate = new Date(selectedData.challanDateTime);
             this.formUser.controls["truckNo"].disable();  
             var panValid = res.panValidYN=="Y"?"Y":"";
@@ -986,17 +1007,17 @@ export class ChallanmasteraddComponent {
             var clrpermitDate=permitDate.setHours(0, 0, 0, 0);
             var permitValid = clrchlDate<clrpermitDate ? "Y" : "";
             this.formUser.patchValue({
-              vehicleOwnerName : res.ownerName.toString(),
-              vehicleOwnerPanNo: res.panNo.toString(),
-              vehicleOwnerAdd1 : res.address1.toString(),
-              vehicleOwnerAdd2 : res.address2.toString(),
-              vehicleOwnerMblNo: res.mobileNo.toString(),
+              vehicleOwnerName : res.ownerName,
+              vehicleOwnerPanNo: res.panNo,
+              vehicleOwnerAdd1 : res.address1,
+              vehicleOwnerAdd2 : res.address2,
+              vehicleOwnerMblNo: res.mobileNo,
               permitValid      : permitValid,
               panValid         : panValid,
               aadharLinked     : aadharLinked,
-              vehicleModel     : res.model.toString(),
-              engineNo         : res.engineNo.toString(),
-              chassisNo        : res.chasisNo.toString(),
+              vehicleModel     : res.model,
+              engineNo         : res.engineNo,
+              chassisNo        : res.chasisNo,
             });            
           });
         }
@@ -1014,28 +1035,27 @@ export class ChallanmasteraddComponent {
       this.requestmodel.strRequest = selectedData.truckNo;
       this.requestmodel.strRequest1 = this.loggedInUserID;
       this.formUser.controls["truckNo"].disable();  
-      this.dprvehiplacedService.getVehicleDetails(this.requestmodel).subscribe((res) => {
-       if(res.vehOwnerName && res.vehOwnerName !== "")
+      this.commonService.getVehicleDetails(this.requestmodel).subscribe((res) => {
+        if(res.vehOwnerName && res.vehOwnerName !== "")
         {
-           this.formUser.patchValue({
-            vehicleOwnerName  : res.vehOwnerName.toString(),
-            vehicleOwnerPanNo: res.ownerPan.toString(),
-            vehicleOwnerAdd1 : res.vehAdd1.toString(),
-            vehicleOwnerAdd2 : res.vehAdd2.toString(),
-            vehicleOwnerMblNo: res.vehOwnerMobile.toString(),
-        });  
+          this.formUser.patchValue({
+            engineNo: res.engineNo,
+            chasisNo : res.chasisNo,
+            vehicleOwnerName  : res.vehOwnerName,
+            vehicleOwnerPanNo: res.ownerPan,
+            vehicleOwnerAdd1 : res.vehAdd1,
+            vehicleOwnerAdd2 : res.vehAdd2,
+            vehicleOwnerMblNo: res.vehOwnerMobile,
+          });  
         }
         else{
-          this.toastrService.warning("Entered Truck No Does not Exists in Truck Master");
+          this.toastrService.warning("Invalid Truck No");
           this.formUser.patchValue({
             truckNo:"",
           });  
-        }
-              
-      });
-      
-    }
-    
+        }              
+      });      
+    }   
       
   }
 
@@ -1081,6 +1101,15 @@ export class ChallanmasteraddComponent {
 
     if(totalAdvance> lorryHire){
       this.toastrService.warning("Total Advance Should not be greater than Lorry Hire");
+       this.formUser.patchValue({
+        subTotal: subTotal.toFixed(2),
+        tdsAmt: tdsAmt.toFixed(2),
+        totalHire: totalHire.toFixed(2),
+        cashAdvance:0,
+        cardAdvance:0,
+        totalAdvance: 0,
+        balance: totalHire.toFixed(2),
+      });
       return;
     }
     else{
@@ -1095,17 +1124,45 @@ export class ChallanmasteraddComponent {
   }  
    
 
+  selectEvent(item: any) {
+    this.getBrokerDetails(item.dataId);
+  }
+    
   onChangeSearch(search: string) {
     // do something with selected item
   }
-
   onFocused(e: any) {
     // do something
   }
-
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
+  
+  getBrokerDetails(broker:string){    
+    this.formUser.patchValue({
+        brokerMblNo: "",
+        vehicleOwnerName:"",
+        vehicleOwnerPanNo:"",
+    });
+    this.requestmodel.strRequest = broker;
+    this.requestmodel.strRequest1 = this.year;
+    this.challanmasterService.getBrokerPanDetails(this.requestmodel).subscribe((res:Challanmastermodel) => {
+      this.declarationYN = res.declarationYN;
+      this.formUser.patchValue({
+        brokerMblNo: res.brokerMblNo,
+        vehicleOwnerName:res.vehicleOwnerName,
+        vehicleOwnerPanNo:res.vehicleOwnerPanNo,
+        declarationYN: res.declarationYN,
+      });
+      if(res.vehicleOwnerPanNo==""){
+        //igonre
+      }
+      else{
+        this.formUser.controls["brokerId"].disable(); 
+        this.onOwnerPanChange();
+      }
+    });
+  }  
 
   getDetails(){
     var selectedData = this.formUser.getRawValue();    
@@ -1242,8 +1299,9 @@ export class ChallanmasteraddComponent {
 
 
   addItem(index: number): void {
-    if (this.formArray.value[index].consignmentId != "" && this.formArray.value[index].challanPkgs != "" 
-      && this.formArray.value[index].challanWT != "") {
+      var selectedDataValue = this.formUser.getRawValue();
+    if (selectedDataValue.arrayList[index].consignmentId != "" && selectedDataValue.arrayList[index].challanPkgs != "" 
+      && selectedDataValue.arrayList[index].challanWT != "") {
       this.formArray.push(this.createInitialArray());     
       this.formArray.controls[index + 1].get("consignmentId")?.disable();
       this.formArray.controls[index + 1].get("fplace")?.disable();
@@ -1268,6 +1326,7 @@ export class ChallanmasteraddComponent {
     if(this.selectedChallanDetails.challanId != '' ){      
       this.sharedService.loading = true;
       this.requestmodel.strRequest =this.selectedChallanDetails.challanId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.challanmasterService.challanDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -1328,7 +1387,8 @@ export class ChallanmasteraddComponent {
     }
     if(selectedDataValue.declarationYN && this.declMand == "Y"){
       if(this.photo1Input.nativeElement.files[0]?this.photo1Input.nativeElement.files[0]:""!="" || 
-        this.selectedChallanDetails.photo1?this.selectedChallanDetails.photo1:""!=""){
+        this.selectedChallanDetails.photo1?this.selectedChallanDetails.photo1:""!=""||
+        this.declarationYN=="Y"){
         //ignore
       }
       else{

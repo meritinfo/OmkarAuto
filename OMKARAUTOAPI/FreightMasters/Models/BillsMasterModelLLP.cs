@@ -41,6 +41,7 @@ namespace FreightMasters.Models
         public string? TotalIgstAmt { get; set; }
         public string? TotalNonGstAmt1 { get; set; }
         public string? TotalNonGstAmt2 { get; set; }
+        public string? RoundOffAmt { get; set; }        
         public string? TotalGtotal { get; set; }
         public string? BillRemarks { get; set; }
         public string? EnlcosedDocs { get; set; }

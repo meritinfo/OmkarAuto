@@ -168,8 +168,10 @@
                                         <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Bill Type </label>
-                                                <input uppercaseonly autocomplete="off" autoclose="false" class="form-control"
-                                                    formControlName="billType" >
+                                                <input type="hidden" autocomplete="off" autoclose="false" class="form-control"
+                                                    formControlName="billType" > 
+                                                <input autocomplete="off" autoclose="false" class="form-control"
+                                                    formControlName="blTp" >
                                             </div>
                                         </div>  
                                     </div>
@@ -282,6 +284,14 @@
                                                 formControlName="cnIgstAmt" decimalonly (change)="calTotal()" >
                                         </div>
                                     </div>
+                                    <div class="col-lg-2">
+                                        <div class="mb-3">
+                                            <label for="formrow-inputCity">Round Off</label>
+                                            <input negdecimalonly autoclose="false" type="text" 
+                                            class="form-control" (change)="calTotal()"
+                                                formControlName="roundOffAmt">
+                                        </div>
+                                    </div> 
                                     <div class="col-lg-2">
                                         <div class="mb-3">
                                             <label for="formrow-inputCity">Total Credit Amt </label>

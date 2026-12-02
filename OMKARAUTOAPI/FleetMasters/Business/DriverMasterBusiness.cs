@@ -29,9 +29,13 @@ namespace FleetMasters.Business
         {
             return await driverMasterRepository.DriverMasterDetailsDelete(req);
         }
-        public async Task<ResponseModel> ChkDriverDuplicate(RequestModel req)
+        public async Task<ResponseModel> ChkDuplicateDriver(RequestModel req)
         {
-            return await driverMasterRepository.ChkDriverDuplicate(req);
+            return await driverMasterRepository.ChkDuplicateDriver(req);
+        }
+        public async Task<ResponseModel> ChkDuplicateDriverCode(RequestModel req)
+        {
+            return await driverMasterRepository.ChkDuplicateDriverCode(req);
         }
 
     }

@@ -491,6 +491,13 @@
                                         </div>  
                                     </div>
                                     <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Round Off</label>
+                                                <input negdecimalonly autoclose="false" type="text" class="form-control"
+                                                    (change)="calculateTotal()" formControlName="roundOffAmt">
+                                            </div>
+                                        </div> 
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Grand Total</label><span style="color: red"> * </span>

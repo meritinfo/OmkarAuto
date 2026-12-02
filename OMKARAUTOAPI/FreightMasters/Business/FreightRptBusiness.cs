@@ -46,6 +46,10 @@ namespace FreightMasters.Business
         {
             return await freightRptRepository.GetOutstandingDetailPartyRptExcel(request);
         }
+        public async Task<ResponseModel> GetOutstandingSummPartySubmitLocExcel(ReportAgeModel request)
+        {
+            return await freightRptRepository.GetOutstandingSummPartySubmitLocExcel(request);
+        }
         public async Task<BillOutstandingRptListModel> GetOutstandingDetailPartyRptList(ReportAgeModel request)
         {
             return await freightRptRepository.GetOutstandingDetailPartyRptList(request);
@@ -53,6 +57,10 @@ namespace FreightMasters.Business
         public async Task<ResponseModel> GetOutstandingDetailLRRptExcel(ReportAgeModel request)
         {
             return await freightRptRepository.GetOutstandingDetailLRRptExcel(request);
+        }
+        public async Task<ResponseModel> GetOutstandingDetailLocLRRptExcel(ReportAgeModel request)
+        {
+            return await freightRptRepository.GetOutstandingDetailLocLRRptExcel(request);
         }
         public async Task<ResponseModel> GetBillSubmittedSummRptExcel(ReportAgeModel request)
         {
@@ -304,5 +312,25 @@ namespace FreightMasters.Business
         {
             return await freightRptRepository.GetGstSalesRptExcel(request);
         }
+        public async Task<ResponseModel> GetPeriodicalBusinessRptExcel(ReportRequestModel request)
+        {
+            return await freightRptRepository.GetPeriodicalBusinessRptExcel(request);
+        }
+        public async Task<ResponseModel> GetUnBilledLoadMemoRptExcel(RepReqModel request)
+        {
+            return await freightRptRepository.GetUnBilledLoadMemoRptExcel(request);
+        }
+        public async Task<UnBilledRptListModel> GetUnBilledLoadMemoRptList(RepReqModel request)
+        {
+            return await freightRptRepository.GetUnBilledLoadMemoRptList(request);
+        }
+
+        public async Task<ResponseModel> GetDeletedDocRptExcel(ReportRequestModel request)
+        {
+            return await freightRptRepository.GetDeletedDocRptExcel(request);
+        }
+
+
+       
     }
 }

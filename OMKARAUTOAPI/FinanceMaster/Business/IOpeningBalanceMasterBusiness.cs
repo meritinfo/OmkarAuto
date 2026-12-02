@@ -17,6 +17,7 @@ namespace FinanceMasters.Business
         Task<ConsolidatedOpenBalListModel> GetConsolidateOpeningBalList(RequestModel req);
         Task<ResponseModel> GetConsolidateOpeningBalExcel(RequestModel req);
         Task<ResponseModel> OpeningBalUpdate(RequestModel req);
+        Task<ResponseModel> GetLockOpBal(RequestModel req);
     }
 
 }

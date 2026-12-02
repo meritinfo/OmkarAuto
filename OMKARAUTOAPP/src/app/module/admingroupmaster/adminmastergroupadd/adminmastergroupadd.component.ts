@@ -104,6 +104,7 @@ ngOnInit(): void {
  // this.getVehicleNoList();
  // this.getLocationList();
   
+  this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
   this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
   console.log(this.maxDate);
 

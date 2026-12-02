@@ -121,6 +121,7 @@ export class CreditnoteentryaddComponent {
       billSlNo: new FormControl('',[Validators.required]),
       billDate: new FormControl(''),
       billType: new FormControl(''),
+      blTp: new FormControl(''),
       billsMasterId: new FormControl(''),
       billGstBy: new FormControl(''),
       billGstType: new FormControl(''),
@@ -136,6 +137,7 @@ export class CreditnoteentryaddComponent {
       cnSgstAmt: new FormControl('0'),
       cnCgstAmt: new FormControl('0'),
       cnIgstAmt: new FormControl('0'),
+      roundOffAmt: new FormControl('0'),
       totalCreditAmt: new FormControl('0',[Validators.required]),
       creditNoteRemarks: new FormControl(''),
       debitAc: new FormControl('',[Validators.required]),
@@ -143,7 +145,7 @@ export class CreditnoteentryaddComponent {
 
     this.formUser.controls["cnBranch"].disable();
     this.formUser.controls["billDate"].disable();
-    this.formUser.controls["billType"].disable();
+    this.formUser.controls["blTp"].disable();
     this.formUser.controls["billGstBy"].disable();
     this.formUser.controls["billGstType"].disable();
     this.formUser.controls["billGstPct"].disable();
@@ -154,6 +156,9 @@ export class CreditnoteentryaddComponent {
     this.formUser.controls["totalBillAmount"].disable();
     this.formUser.controls["totalCreditAmt"].disable();    
     this.getSlNo();
+    if(this.selectedCreditDetails.cnId!=''){
+      this.getSeriesList(this.selectedCreditDetails.billingStation);
+    }
 
     setTimeout(() => {
       if (this.selectedCreditDetails.cnId != '') {
@@ -197,7 +202,7 @@ export class CreditnoteentryaddComponent {
       this.formUser.patchValue({
         billingStation: this.branch
       });
-     this.getSeriesList(this.branch);
+      this.getSeriesList(this.branch);
     });
   }
   
@@ -231,7 +236,7 @@ export class CreditnoteentryaddComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getYearList(): void {
@@ -271,6 +276,7 @@ export class CreditnoteentryaddComponent {
         this.formUser.patchValue({
           billDate: this.commonService.formatDate(this.creditmodel.billDate) ,
           billType: this.creditmodel.billType,
+          blTp: this.creditmodel.blTp,
           billsMasterId: this.creditmodel.billsMasterId,
           billGstType: this.creditmodel.billGstType,
           billGstBy: this.creditmodel.billGstBy,
@@ -300,7 +306,14 @@ export class CreditnoteentryaddComponent {
     var cnSgstAmt = selectedData.cnSgstAmt? parseFloat(selectedData.cnSgstAmt):0;
     var cnCgstAmt = selectedData.cnCgstAmt? parseFloat(selectedData.cnCgstAmt):0;
     var cnIgstAmt = selectedData.cnIgstAmt? parseFloat(selectedData.cnIgstAmt):0;
-    var totalCreditAmt = cnCreditAmt + cnSgstAmt + cnCgstAmt + cnIgstAmt;
+    var roundOffAmt = selectedData.roundOffAmt? parseFloat(selectedData.roundOffAmt):0;
+    
+    if(Math.abs(roundOffAmt)>=1){
+      roundOffAmt = 0;
+      this.toastrService.warning("Round Off Amt Should be between -1 and 1");
+    }
+    
+    var totalCreditAmt = cnCreditAmt + roundOffAmt + cnSgstAmt + cnCgstAmt + cnIgstAmt;
 
     this.formUser.patchValue({
       totalCreditAmt  : totalCreditAmt.toString()
@@ -384,6 +397,7 @@ export class CreditnoteentryaddComponent {
     if (this.selectedCreditDetails.cnId != '') {
       this.sharedService.loading = true;
       this.requestmodel.strRequest = this.selectedCreditDetails.cnId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
         this.creditNoteService.creditNoteDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -464,6 +478,7 @@ export class CreditnoteentryaddComponent {
     this.creditmodel.cnSgstAmt = selectedDataValue.cnSgstAmt ? selectedDataValue.cnSgstAmt.toString() : "0";
     this.creditmodel.cnCgstAmt = selectedDataValue.cnCgstAmt ? selectedDataValue.cnCgstAmt.toString() : "0";
     this.creditmodel.cnIgstAmt = selectedDataValue.cnIgstAmt ? selectedDataValue.cnIgstAmt.toString() : "0";
+    this.creditmodel.roundOffAmt = selectedDataValue.roundOffAmt?  selectedDataValue.roundOffAmt.toString() : "0";
     this.creditmodel.totalCreditAmt = selectedDataValue.totalCreditAmt ? selectedDataValue.totalCreditAmt.toString() : "0";
     this.creditmodel.creditNoteRemarks = selectedDataValue.creditNoteRemarks.toString().toUpperCase();
     this.creditmodel.debitAc = selectedDataValue.debitAc.dataId;

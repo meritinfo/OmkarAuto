@@ -7,7 +7,6 @@ import { SharedService } from 'src/app/services/shared.service';
 import { DataTableDirective } from 'angular-datatables';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
 import { Vehiclerepairsrptlistmodel} from 'src/app/models/vehiclerepairsrptlistmodel';
-import { Vehiclerepairsrptmodel } from 'src/app/models/vehiclerepairsrptmodel';
 import { VehiclerepairsrptService } from 'src/app/services/vehiclerepairsrpt.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { Responsemodel } from 'src/app/models/responsemodel';
@@ -19,7 +18,6 @@ import { ToastrService } from 'ngx-toastr';
   styleUrls: ['./vehiclerepairsrpt.component.css']
 })
 export class VehiclerepairsrptComponent {
-
   loggedInUserID: string = '';
   createStatus = false;
   editStatus = false;
@@ -196,7 +194,7 @@ export class VehiclerepairsrptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 

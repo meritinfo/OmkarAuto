@@ -58,6 +58,10 @@ namespace FleetTrans.Repository
                                 AmtDed = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtDed"]),
                                 AmtTDS = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtTDS"]),
                                 AmtExtras = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtExtras"]),
+                                AmtCashDisc = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtCashDisc"]),
+                                AmtOtherDed = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtOtherDed"]),
+                                AmtExtras1 = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtExtras1"]),
+                                AmtExtras2 = Convert.ToString(dataSet.Tables[0].Rows[i]["AmtExtras2"]),
                                 TotalAmtRecd = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalAmtRecd"]),
                                 Remarks = Convert.ToString(dataSet.Tables[0].Rows[i]["Remarks"]),
                                 ReceiptType = Convert.ToString(dataSet.Tables[0].Rows[i]["ReceiptType"]),
@@ -132,6 +136,10 @@ namespace FleetTrans.Repository
                                 Deduction = Convert.ToString(resultData.Tables[0].Rows[i]["Deduction"]),
                                 TDS = Convert.ToString(resultData.Tables[0].Rows[i]["TDS"]),
                                 Extras = Convert.ToString(resultData.Tables[0].Rows[i]["Extras"]),
+                                CashDisc = Convert.ToString(resultData.Tables[0].Rows[i]["CashDisc"]),
+                                OtherDed = Convert.ToString(resultData.Tables[0].Rows[i]["OtherDed"]),
+                                Extras1 = Convert.ToString(resultData.Tables[0].Rows[i]["Extras1"]),
+                                Extras2 = Convert.ToString(resultData.Tables[0].Rows[i]["Extras2"]),
                                 DtlRemarks = Convert.ToString(resultData.Tables[0].Rows[i]["DtlRemarks"]),
                             });
                         }
@@ -184,6 +192,10 @@ namespace FleetTrans.Repository
                                 Deduction = Convert.ToString(resultData.Tables[0].Rows[i]["Deduction"]),
                                 TDS = Convert.ToString(resultData.Tables[0].Rows[i]["TDS"]),
                                 Extras = Convert.ToString(resultData.Tables[0].Rows[i]["Extras"]),
+                                CashDisc = Convert.ToString(resultData.Tables[0].Rows[i]["CashDisc"]),
+                                OtherDed = Convert.ToString(resultData.Tables[0].Rows[i]["OtherDed"]),
+                                Extras1 = Convert.ToString(resultData.Tables[0].Rows[i]["Extras1"]),
+                                Extras2 = Convert.ToString(resultData.Tables[0].Rows[i]["Extras2"]),
                                 DtlRemarks = Convert.ToString(resultData.Tables[0].Rows[i]["DtlRemarks"]),
                             });
                         }
@@ -223,6 +235,10 @@ namespace FleetTrans.Repository
                              new SqlParameter("@AmtDed" , vehicleAdvBalReceiptMstModel.AmtDed),
                              new SqlParameter("@AmtTDS" , vehicleAdvBalReceiptMstModel.AmtTDS),
                              new SqlParameter("@AmtExtras" , vehicleAdvBalReceiptMstModel.AmtExtras ),
+                             new SqlParameter("@AmtCashDisc" , vehicleAdvBalReceiptMstModel.AmtCashDisc ),
+                             new SqlParameter("@AmtOtherDed" , vehicleAdvBalReceiptMstModel.AmtOtherDed ),
+                             new SqlParameter("@AmtExtras1" , vehicleAdvBalReceiptMstModel.AmtExtras1 ),
+                             new SqlParameter("@AmtExtras2" , vehicleAdvBalReceiptMstModel.AmtExtras2 ),
                              new SqlParameter("@TotalAmtRecd" , vehicleAdvBalReceiptMstModel.TotalAmtRecd),
                              new SqlParameter("@Remarks" , vehicleAdvBalReceiptMstModel.Remarks),
                              new SqlParameter("@ReceiptType" , vehicleAdvBalReceiptMstModel.ReceiptType),
@@ -256,6 +272,10 @@ namespace FleetTrans.Repository
                                         new SqlParameter("@Deduction",      dtllist[i].Deduction),
                                         new SqlParameter("@TDS",            dtllist[i].TDS),
                                         new SqlParameter("@Extras",         dtllist[i].Extras),
+                                        new SqlParameter("@CashDisc",       dtllist[i].CashDisc),
+                                        new SqlParameter("@OtherDed",       dtllist[i].OtherDed),
+                                        new SqlParameter("@Extras1",        dtllist[i].Extras1),
+                                        new SqlParameter("@Extras2",        dtllist[i].Extras2),
                                         new SqlParameter("@DtlRemarks",     dtllist[i].DtlRemarks),
                                     };
 
@@ -306,6 +326,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@TransId", req.strRequest),
+                            new SqlParameter("@LoggedInUser", req.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_VehicleAdvBalReceiptDeleteBrpl", param);
 

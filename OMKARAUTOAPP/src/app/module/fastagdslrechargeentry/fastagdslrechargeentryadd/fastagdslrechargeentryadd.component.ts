@@ -224,7 +224,7 @@ dashboard: string ="";
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 

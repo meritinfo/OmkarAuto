@@ -149,7 +149,7 @@ export class SubledgermasteraddComponent {
 
   addItem(i: number): void {    
     var selectedDate = this.formUser.getRawValue();
-    if (this.formSubArray.value[i].subLedgerDesc != ""  ) {
+    if (selectedDate.arrayList[i].subLedgerDesc != ""  ) {
       this.formSubArray.push(this.createSubArray());
     
     } 

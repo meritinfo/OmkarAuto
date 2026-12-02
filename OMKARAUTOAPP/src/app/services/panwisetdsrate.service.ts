@@ -14,8 +14,14 @@ import { Filtermodel } from '../models/filtermodel';
   providedIn: 'root'
 })
 export class PanwisetdsrateService {
-
-  httpOptions = {
+httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
     headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
@@ -35,7 +41,7 @@ export class PanwisetdsrateService {
   }
   
   PanwisetdsrateSubmitted(user: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/PanWiseTdsRateSave', user, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/PanWiseTdsRateSave', user, this.httpformOptions);
   }
   getPanwisetdsrateList(filter: Filtermodel): Observable<Panwisetdsratelistmodel> {
     return this.httpClient.post<Panwisetdsratelistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetPanWiseTdsRateList', filter, this.httpOptions);

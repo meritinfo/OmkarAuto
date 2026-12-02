@@ -21,14 +21,14 @@
                                     min="{{minDate}}" max="{{maxDate}}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="mb-3">
                                     <label for="formrow-inputState">To Date</label>
                                     <input type="date" class="form-control" formControlName="toDate" 
                                     min="{{minDate}}" max="{{maxDate}}">
                                 </div>
                             </div>
-                            <div class="col-lg-2">
+                            <div class="col-lg-3">
                                 <div class="mb-3">
                                     <label for="formrow-inputCity">Branch</label>
                                     <select class="form-control form-select ng-pristine ng-touched"formControlName="branch" [ngClass]="">
@@ -39,6 +39,8 @@
                                     </select>
                                 </div>
                             </div>
+                        </div>
+                        <div class="row">
                             <div class="col-lg-2">
                                 <div class="mb-3">
                                     <label for="formrow-inputZip">Vehicle No</label>
@@ -61,23 +63,42 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-lg-4">
+                                <div class="mb-4">
+                                    <label for="formrow-inputState">Driver</label>   
+                                    <div class="ng-autocomplete">
+                                        <ng-autocomplete [data]="driverLists"
+                                            [searchKeyword]="keywordLocation" 
+                                            formControlName="driverMasterID"
+                                            [itemTemplate]="itemTemplate"
+                                            [notFoundTemplate]="notFoundTemplate"
+                                            [customFilter]="startWithFilter" >
+                                        </ng-autocomplete>
+                                        <ng-template #itemTemplate let-item>
+                                            <a [innerHTML]="item.dataName"></a>
+                                        </ng-template>
+                                        <ng-template #notFoundTemplate let-notFound>
+                                            <div [innerHTML]="notFound"></div>
+                                        </ng-template>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="col-lg-1">
                                 <div class="mt-2">
-                                    <button class="btn btn-primary"  
+                                    <button class="btn btn-primary" id="searchBtn" 
                                         (click)="search()"><span>Search</span></button>
                                         
                                 </div>
                             </div>
                             <div class="col-lg-1">
                                 <div class="mt-2">
-                                    <button class="btn btn-primary buttons-html5" type="button"
+                                    <button class="btn btn-primary buttons-html5" type="button"  id="searchBtn" 
                                     (click)="tripsheetAdd()"><span>New</span></button>
                                 </div>
                             </div>
                         </div>
                     </form>
-                </div>
-              
+                </div>              
             </div>
             <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="overflow-x">
@@ -92,6 +113,7 @@
                                 <th>expectedReportingDt </th>
                                 <th>DriverMasterID </th>
                                 <th>lastTripCloseDate </th>
+                                <th>lastTripCloseDate </th>
                                 <th>tripLinkYN </th>
                                 <th>Action</th>
                                 <th>Action</th>
@@ -102,7 +124,12 @@
                                 <td>
                                     <button type="button" class="btn btn-edit"
                                         (click)="gettripSheetDetails(trip)"></button>
-
+                                </td>                               
+                                <td>  
+                                    <button type="button" class="btn btn-primary btn-floating"  
+                                    (click)="download(trip)" >
+                                        <i class="fas fa-download"></i>
+                                    </button>  
                                 </td>
                                 <td>{{ trip.tripBr }}</td>
                                 <td>{{ trip.vehicleNo }}</td>
@@ -111,15 +138,9 @@
                                 <td>{{ trip.deptDate }}</td>
                                 <td>{{ trip.endDate }}</td>
                                 <td>{{ trip.drName }}</td>
+                                <td>{{ trip.netTripBalance }}</td>
                                 <td>{{ trip.tripCloseDt }}</td>
-                                <td>{{ trip.tripLinkYN }}</td>                                
-                                <td>  
-                                    <button type="button" class="btn btn-primary btn-floating"  
-                                    (click)="download(trip)" >
-                                        <i class="fas fa-download"></i>
-                                    </button>  
-                                </td>
-                              
+                                <td>{{ trip.tripLinkYN }}</td>                               
                             </tr>
                         </tbody>
                         <tbody *ngIf="allTripSheetTypes.tripSheetList?.length == 0">

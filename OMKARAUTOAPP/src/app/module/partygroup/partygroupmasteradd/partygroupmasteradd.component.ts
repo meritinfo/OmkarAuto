@@ -141,7 +141,7 @@ ngOnInit(): void {
 
   
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   createInitialArray() {

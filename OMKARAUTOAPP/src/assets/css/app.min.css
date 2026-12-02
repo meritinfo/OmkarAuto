@@ -5750,16 +5750,25 @@ div.dataTables_wrapper div.dataTables_info {
     width: auto !important;
 }
 
+.ng-autocomplete input {
+    width: 100%;
+    min-height: 38px;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+  }
+.ng-autocomplete.is-invalid .autocomplete-container .input-container input {
+    border-color: #f46a6a !important;
+}
 .autocomplete-container .suggestions-container ul li a {
     font-size: 12px !important;
     padding: 4px 8px !important;
 }
-
 .autocomplete-container .suggestions-container ul li a:hover {
     background-color: #556ee6 !important;
     color: #ffffff !important;
 }
-
 .autocomplete-container .input-container input {
     display: block !important;
     width: 100% !important;
@@ -5804,9 +5813,6 @@ div.dataTables_wrapper div.dataTables_info {
     margin-bottom: 3px;
 }
 
-.ng-autocomplete.is-invalid .autocomplete-container .input-container input {
-    border-color: #f46a6a !important;
-}
 
 table td label {
     font-size: 10px;
@@ -5895,7 +5901,12 @@ background-color: #fbff00 !important
 .full-width{
     width: 1600px !important;
 }
-.full-width tr td {
+.full-width tr td,
+.full-width tr td span,
+.full-width tr td a,
+.full-width tr td input,
+.full-width tr td select {
+    font-size: 12px !important;
     width: fit-content;
 }
 .narration-input{
@@ -5905,50 +5916,75 @@ background-color: #fbff00 !important
 .full-grid-width{
     width: 3500px !important;
 }
-.full-grid-width tr td {
-    width: fit-content;
+.full-grid-width tr td,
+.full-grid-width tr td span,
+.full-grid-width tr td a,
+.full-grid-width tr td input,
+.full-grid-width tr td select {
+    font-size: 12px !important;
 }
 
 .half-width{
     width: 1400px !important;
 }
-.half-width tr td {
-    width: 175px;
+.half-width tr td ,
+.half-width tr td span,
+.half-width tr td a,
+.half-width tr td input,
+.half-width tr td select {
+    font-size: 14px !important;
 }
 
 .full-m-width{
     width: 1800px !important;
 }
-.full-m-width tr td {
-    width: 175px;
+.full-m-width tr td,
+.full-m-width tr td span,
+.full-m-width tr td a,
+.full-m-width tr td input,
+.full-m-width tr td select {
+    font-size: 12px !important;
 }
 
-.mini-width{
-    width: 1100px !important;
-}
-.mini-width tr td {
-    width: 175px;
+.mini-width tr td,
+.mini-width tr td span,
+.mini-width tr td a,
+.mini-width tr td input,
+.mini-width tr td select {
+    font-size: 12px !important;
 }
 
 .full-tyre-width{
     width: 2500px !important;
 }
-.full-tyre-width tr td {
-    width: fit-content;
+.full-tyre-width tr td ,
+.full-tyre-width tr td span,
+.full-tyre-width tr td a,
+.full-tyre-width tr td input,
+.full-tyre-width tr td select {
+    font-size: 12px !important;
 }
 
 .full-mr-width{
     width: 3000px !important;
 }
-.full-mr-width tr td {
-    width: fit-content;
+.full-mr-width tr td,
+.full-mr-width tr td span,
+.full-mr-width tr td a,
+.full-mr-width tr td input,
+.full-mr-width tr td select {
+    font-size: 12px !important;
 }
 
 .full-grid-rpt-width{
     width: 6000px !important;
 }
-.full-grid-rpt-width tr td {
-    width: fit-content;
+.full-grid-rpt-width tr td,
+.full-grid-rpt-width tr td span,
+.full-grid-rpt-width tr td a,
+.full-grid-rpt-width tr td input,
+.full-grid-rpt-width tr td select {
+    font-size: 12px !important;
 }
 
 .table-container {
@@ -5978,3 +6014,13 @@ th, td {
     word-break: break-word;    /* ensure no overflow */
     max-width: 250px;          /* adjust as needed */
 }
+
+#searchBtn{
+    margin-top:10px !important;
+}
+
+#newBtn{
+    margin-top: 20px !important;
+}
+
+

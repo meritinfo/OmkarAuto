@@ -20,6 +20,10 @@ namespace FleetTrans.Models
         public string? AmtDed { get; set; }
         public string? AmtTDS { get; set; }
         public string? AmtExtras { get; set; }
+        public string? AmtCashDisc { get; set; }
+        public string? AmtOtherDed { get; set; }
+        public string? AmtExtras1 { get; set; }
+        public string? AmtExtras2 { get; set; }
         public string? TotalAmtRecd { get; set; }
         public string? Remarks { get; set; }
         public string? ReceiptType { get; set; }
@@ -55,6 +59,10 @@ namespace FleetTrans.Models
         public string? Deduction { get; set; }
         public string? TDS { get; set; }
         public string? Extras { get; set; }
+        public string? CashDisc { get; set; }
+        public string? OtherDed { get; set; }
+        public string? Extras1 { get; set; }
+        public string? Extras2 { get; set; }
         public string? DtlRemarks { get; set; }
 
     }

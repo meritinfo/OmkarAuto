@@ -155,7 +155,7 @@ export class ExpensebudgetsaddComponent {
 
   addItem(i: number): void {    
     var selectedDate = this.formUser.getRawValue();
-    if (this.formTyreArray.value[i].accountId != "" && this.formTyreArray.value[i].budgetRs!="" ) {
+    if (selectedDate.arrayList[i].accountId != "" && selectedDate.arrayList[i].budgetRs!="" ) {
       this.formTyreArray.push(this.createTyreArray());
     }  
     else{

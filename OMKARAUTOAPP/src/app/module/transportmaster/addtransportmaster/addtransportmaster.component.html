@@ -5,7 +5,7 @@
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                        <h4 class="mb-sm-0 font-size-18">Create/Edit Transport/Brokers</h4>
+                        <h4 class="mb-sm-0 font-size-18">Transport/Broker Master</h4>
                     </div>
                 </div>
             </div>
@@ -138,9 +138,10 @@
                                     </div> 
                                     <div class="col-sm-2">
                                         <div class="mb-3">
-                                            <label>Pan No: </label>
+                                            <label>Pan No: </label><span style="color: red">*</span> 
                                             <input  type="text" class="form-control" uppercaseonly
-                                            formControlName="panNo" (change)="onOwnerPanChange()">
+                                            formControlName="panNo" (change)="onOwnerPanChange()"
+                                            [ngClass]="{ 'is-invalid': formSubmitted && (f['panNo'].invalid) }">
                                         </div>
                                     </div> 
                                     <div class="col-sm-2">
@@ -157,7 +158,27 @@
                                             formControlName="aadharNo" >
                                         </div>
                                     </div>  
-                                </div> 
+                                </div>  
+                                <div class="row">                    
+                                    <div class="col-lg-2">
+                                        <div class="mb-3">
+                                            <input type="checkbox"  formControlName="panValid" class="form-check-input" >
+                                            <label for="neft" class="form-check-label">PAN Valid </label>                                    
+                                        </div>
+                                    </div>                          
+                                    <div class="col-lg-2">
+                                        <div class="mb-3">
+                                            <input type="checkbox"  formControlName="aadharLinked" class="form-check-input" >
+                                            <label for="neft" class="form-check-label">Aadhar Linked </label>                                    
+                                        </div>
+                                    </div>                           
+                                    <div class="col-lg-2">
+                                        <div class="mb-3">
+                                            <input type="checkbox"  formControlName="itFiled" class="form-check-input" >
+                                            <label for="neft" class="form-check-label">IT Filed </label>                                    
+                                        </div>
+                                    </div>     
+                                </div>      
                                 <div class="row">
                                     <div class="col-sm-2">
                                         <div class="mb-3">
@@ -215,17 +236,15 @@
                                     </div>   
                                     <div class="col-sm-2">
                                         <div class="mb-3">
-                                            <label>Bank Ac Type</label>
-                                           
-
-                                        <select id="formrow-inputState" 
-                                        class="form-control form-select ng-pristine ng-touched"
-                                            formControlName="bankAcType" 
-                                            [ngClass]="{ 'is-invalid': formSubmitted && (f['bankAcType'].invalid) }">
-                                            <option value="S">Savings</option>
-                                            <option value="C">Current</option>                                                                                          
-                                        </select>
-                                    </div>
+                                            <label>Bank Ac Type</label>    
+                                            <select id="formrow-inputState" 
+                                            class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="bankAcType" 
+                                                [ngClass]="{ 'is-invalid': formSubmitted && (f['bankAcType'].invalid) }">
+                                                <option value="S">Savings</option>
+                                                <option value="C">Current</option>                                                                                          
+                                            </select>
+                                        </div>
                                     </div>  
                                 </div> 
                                 <div class="row"> 
@@ -275,7 +294,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title mb-4" style="color: red;">Transport BidLocations</h4>
-                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                     <tr>                                   
                                         <div class="col-lg-5">
                                             <label for="formrow-inputZip">
@@ -311,7 +330,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title mb-4" style="color: red;">Transport States</h4>
-                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                     <tr>
                                         <div class="row">
                                             <div class="col-lg-5">
@@ -350,7 +369,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title mb-4" style="color: red;">Vehicle Type</h4>
-                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                     <tr>
                                         <div class="row">
                                             <div class="col-lg-5">

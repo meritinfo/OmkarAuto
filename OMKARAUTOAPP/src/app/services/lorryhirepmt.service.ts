@@ -6,8 +6,9 @@ import { Responsemodel } from '../models/responsemodel';
 import { Observable } from 'rxjs';
 import { Reportmodel } from '../models/reportmodel';
 import { Constants } from '../common/constants';
-import { Dropdownmodel } from '../models/dropdownmodel';
+import { Directlhpmtfinlinkmst } from '../models/directlhpmtfinlinkmstmodel';
 import { Requestmodel } from '../models/requestmodel';
+import { Lhpmchallanviewmodel } from '../models/lhpmchallanviewmodel';
 
 @Injectable({
   providedIn: 'root'
@@ -50,8 +51,8 @@ export class LorryhirepmtService {
   getChallanLorryhireDetails(request: Reportmodel): Observable<Lorryhiremastermodel> {
     return this.httpClient.post<Lorryhiremastermodel>(Constants.API_ENDPOINT + 'Consignment/GetChallanLorryhireDetails', request, this.httpOptions);
   }   
-  getLHChallanDetails(request: Requestmodel): Observable<Lorryhiremastermodel> {
-    return this.httpClient.post<Lorryhiremastermodel>(Constants.API_ENDPOINT + 'Consignment/GetLHChallanDetails', request, this.httpOptions);
+  getLHChallanDetails(request: Requestmodel): Observable<Lhpmchallanviewmodel> {
+    return this.httpClient.post<Lhpmchallanviewmodel>(Constants.API_ENDPOINT + 'Consignment/GetLHChallanDetails', request, this.httpOptions);
   } 
   checkChallanNoExists(request: Requestmodel ):  Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckChallanNoExists', request, this.httpOptions);
@@ -75,5 +76,28 @@ export class LorryhirepmtService {
   getLorryHirePrintPdf(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetLorryHirePrintPdf', req, this.httpOptions);
   }
-  
+  getLHVerifyDetails(request: Reportmodel): Observable<Lorryhiremastermodel> {
+    return this.httpClient.post<Lorryhiremastermodel>(Constants.API_ENDPOINT + 'Consignment/GetLHVerifyDetails', request, this.httpOptions);
+  }   
+  lhVerifySubmitted(Lorryhiremaster: Lorryhiremastermodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/LHVerifySave', Lorryhiremaster, this.httpOptions);
+  }
+  getLHApproveDetails(request: Reportmodel): Observable<Lorryhiremastermodel> {
+    return this.httpClient.post<Lorryhiremastermodel>(Constants.API_ENDPOINT + 'Consignment/GetLHApproveDetails', request, this.httpOptions);
+  }   
+  lhApproveSubmitted(Lorryhiremaster: Lorryhiremastermodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/LHApproveSave', Lorryhiremaster, this.httpOptions);
+  }
+  getLHBankStatusDetails(request: Reportmodel): Observable<Lorryhiremastermodel> {
+    return this.httpClient.post<Lorryhiremastermodel>(Constants.API_ENDPOINT + 'Consignment/GetLHBankStatusDetails', request, this.httpOptions);
+  }   
+  lhBankStatusSubmitted(Lorryhiremaster: Lorryhiremastermodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/LHBankStatusSave', Lorryhiremaster, this.httpOptions);
+  }
+  getLHFinLinkDetails(request: Reportmodel): Observable<Directlhpmtfinlinkmst> {
+    return this.httpClient.post<Directlhpmtfinlinkmst>(Constants.API_ENDPOINT + 'Consignment/GetDirectLhpmtFinLinkDetails', request, this.httpOptions);
+  }   
+  lhFinLinkSubmitted(Lorryhiremaster: Directlhpmtfinlinkmst): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/DirectLhpmtFinLinkSave', Lorryhiremaster, this.httpOptions);
+  }
 }

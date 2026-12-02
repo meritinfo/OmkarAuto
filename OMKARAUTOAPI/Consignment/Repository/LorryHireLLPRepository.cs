@@ -283,8 +283,7 @@ namespace Consignment.Repository
         }
         public async Task<LhpmChallanViewModel> GetLorryHireChallanDetailViewLLP(ReportRequestModel request)
         {
-            LhpmChallanViewModel lorryHire = new();
-            
+            LhpmChallanViewModel lorryHire = new();           
 
             try
             {
@@ -311,7 +310,6 @@ namespace Consignment.Repository
                         lorryHire.BalPaid = Convert.ToString(dataSet.Tables[0].Rows[0]["BalPaid"]);
                         lorryHire.AdvDed = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvDed"]);
                         lorryHire.BalDed = Convert.ToString(dataSet.Tables[0].Rows[0]["BalDed"]);
-
 
                     }
                     else

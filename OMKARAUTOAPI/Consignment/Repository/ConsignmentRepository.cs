@@ -1,13 +1,10 @@
 ﻿using Consignment.Models;
-using DocumentFormat.OpenXml.Drawing;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.Models;
 using SqlHelper.Models;
-using System;
 using System.Data.SqlClient;
 using System.Net.Http.Headers;
-using System.Threading.Tasks;
 
 namespace Consignment.Repository
 {
@@ -49,6 +46,7 @@ namespace Consignment.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             consignmentList.Add(new ConsignmentModel
@@ -102,11 +100,14 @@ namespace Consignment.Repository
                                 ShipmentDt        = Convert.ToString(dataSet.Tables[0].Rows[i]["ShipmentDt"]),
                                 PoNo              = Convert.ToString(dataSet.Tables[0].Rows[i]["PoNo"]),
                                 PoDt              = Convert.ToString(dataSet.Tables[0].Rows[i]["PoDt"]),
+                                DeliveryNo        = Convert.ToString(dataSet.Tables[0].Rows[i]["DeliveryNo"]),
+                                DeliveryDt        = Convert.ToString(dataSet.Tables[0].Rows[i]["DeliveryDt"]),
                                 PrivateMark       = Convert.ToString(dataSet.Tables[0].Rows[i]["PrivateMark"]),
                                 ProductId         = Convert.ToString(dataSet.Tables[0].Rows[i]["ProductId"]),
                                 ProductDesc       = Convert.ToString(dataSet.Tables[0].Rows[i]["ProductDesc"]),
                                 ClassId           = Convert.ToString(dataSet.Tables[0].Rows[i]["ClassId"]),
                                 NoPackages        = Convert.ToString(dataSet.Tables[0].Rows[i]["NoPackages"]),
+                                Kot_Pkgs          = Convert.ToString(dataSet.Tables[0].Rows[i]["Kot_Pkgs"]),
                                 WeightType        = Convert.ToString(dataSet.Tables[0].Rows[i]["WeightType"]),
                                 ActualWt          = Convert.ToString(dataSet.Tables[0].Rows[i]["ActualWt"]),
                                 SenderWt          = Convert.ToString(dataSet.Tables[0].Rows[i]["SenderWt"]),
@@ -153,6 +154,7 @@ namespace Consignment.Repository
                                 WorkPeriod        = Convert.ToString(dataSet.Tables[0].Rows[i]["WorkPeriod"]),
                                 UnloadingAddress = Convert.ToString(dataSet.Tables[0].Rows[i]["UnloadingAddress"]),
                                 AdvanceRs        = Convert.ToString(dataSet.Tables[0].Rows[i]["AdvanceRs"]),
+                                DelTypeId        = Convert.ToString(dataSet.Tables[0].Rows[i]["DelTypeId"]),
                                 CreatedBy         = Convert.ToString(dataSet.Tables[0].Rows[i]["CreatedBy"]),
                                 CreatedDate       = Convert.ToString(dataSet.Tables[0].Rows[i]["CreatedDate"]),
                                 ModifiedBy        = Convert.ToString(dataSet.Tables[0].Rows[i]["ModifiedBy"]),
@@ -164,6 +166,7 @@ namespace Consignment.Repository
 
                         cnList.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -254,6 +257,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@ConsignmentID", req.strRequest),
+                            new SqlParameter("@LoggedInUser",  req.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ConsignmentDelete", param);
 
@@ -342,12 +346,15 @@ namespace Consignment.Repository
                             new SqlParameter("@ShipmentDt",          cn.ShipmentDt              ),
                             new SqlParameter("@PoNo",                cn.PoNo              ),
                             new SqlParameter("@PoDt",                cn.PoDt              ),
+                            new SqlParameter("@DeliveryNo",          cn.DeliveryNo              ),
+                            new SqlParameter("@DeliveryDt",          cn.DeliveryDt              ),                            
                             new SqlParameter("@PrivateMark",         cn.PrivateMark              ),
                             new SqlParameter("@ClassId",             cn.ClassId                   ),
                             new SqlParameter("@ProductId",           cn.ProductId                 ),
                             new SqlParameter("@ProductDesc",         cn.ProductDesc               ),
                             new SqlParameter("@HsnSac",              cn.HsnSac                    ),
                             new SqlParameter("@NoPackages",          cn.NoPackages                ),
+                            new SqlParameter("@Kot_Pkgs",          cn.Kot_Pkgs                ),
                             new SqlParameter("@LooseFlag",           cn.LooseFlag                 ),
                             new SqlParameter("@WeightType",          cn.WeightType                ),
                             new SqlParameter("@ActualWt",            cn.ActualWt                  ),
@@ -394,12 +401,14 @@ namespace Consignment.Repository
                             new SqlParameter("@DespatchDateTime",    cn.DespatchDateTime),
                             new SqlParameter("@Attachedfile",        cn.Attachedfile),
                             new SqlParameter("@GcSlNo",              cn.GcSlNo),
-                            new SqlParameter("@GcSeries",              cn.GcSeries),
-                            new SqlParameter("@ContainerNo",              cn.ContainerNo),
+                            new SqlParameter("@GcSeries",            cn.GcSeries),
+                            new SqlParameter("@ContainerNo",         cn.ContainerNo),
                             new SqlParameter("@WorkPeriod",          cn.WorkPeriod),
                             new SqlParameter("@UnloadingAddress",    cn.UnloadingAddress),
-                            new SqlParameter("@AdvanceRs",          cn.AdvanceRs),
+                            new SqlParameter("@AdvanceRs",           cn.AdvanceRs),
+                            new SqlParameter("@GeneralRemarks",      cn.GeneralRemarks),
                             new SqlParameter("@YearId",              cn.YearId),
+                            new SqlParameter("@DelTypeId",           cn.DelTypeId),
                             new SqlParameter("@LoggedInUser",        cn.LoggedInUser),
                         };
 
@@ -456,8 +465,6 @@ namespace Consignment.Repository
         }
         public async Task<ResponseModel> InvDtlSave(SqlTransaction transaction, ConsignmentInvModel invModel)
         {
-
-
             ResponseModel responseModel = new();
             try
             {
@@ -654,11 +661,14 @@ namespace Consignment.Repository
                         lrmodel.BillingParty = Convert.ToString(dataSet.Tables[0].Rows[0]["BillingParty"]);
                         lrmodel.FromPlace = Convert.ToString(dataSet.Tables[0].Rows[0]["FromPlace"]);
                         lrmodel.ToPlace = Convert.ToString(dataSet.Tables[0].Rows[0]["ToPlace"]);
+                        lrmodel.ContainerNo = Convert.ToString(dataSet.Tables[0].Rows[0]["ContainerNo"]);
                         lrmodel.ProductId = Convert.ToString(dataSet.Tables[0].Rows[0]["ProductId"]);
                         lrmodel.ShipmentNo = Convert.ToString(dataSet.Tables[0].Rows[0]["ShipmentNo"]);
                         lrmodel.ShipmentDt = Convert.ToString(dataSet.Tables[0].Rows[0]["ShipmentDt"]);
                         lrmodel.PoNo = Convert.ToString(dataSet.Tables[0].Rows[0]["PoNo"]);
                         lrmodel.PoDt = Convert.ToString(dataSet.Tables[0].Rows[0]["PoDt"]);
+                        lrmodel.DeliveryNo = Convert.ToString(dataSet.Tables[0].Rows[0]["DeliveryNo"]);
+                        lrmodel.DeliveryDt = Convert.ToString(dataSet.Tables[0].Rows[0]["DeliveryDt"]);
                         lrmodel.PrivateMark = Convert.ToString(dataSet.Tables[0].Rows[0]["PrivateMark"]);
                         lrmodel.CnorName = Convert.ToString(dataSet.Tables[0].Rows[0]["CnorName"]);
                         lrmodel.CneeName = Convert.ToString(dataSet.Tables[0].Rows[0]["CneeName"]);
@@ -719,6 +729,8 @@ namespace Consignment.Repository
                         lrmodel.ProductDesc = Convert.ToString(dataSet.Tables[0].Rows[0]["ProductDesc"]);
                         lrmodel.ModifiedBy = Convert.ToString(dataSet.Tables[0].Rows[0]["ModifiedBy"]);
                         lrmodel.YearId = Convert.ToString(dataSet.Tables[0].Rows[0]["YearId"]);
+                        lrmodel.WhatsappPOD1 = Convert.ToString(dataSet.Tables[0].Rows[0]["WhatsappPOD1"]);
+                        lrmodel.WhatsappPOD2 = Convert.ToString(dataSet.Tables[0].Rows[0]["WhatsappPOD2"]);
                     }
                 }
             }
@@ -1057,6 +1069,37 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetDefaultValues(RequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FormName",     request.strRequest),
+                            new SqlParameter("@ObjectName",   request.strRequest1),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDefaultValues", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                responseModel.Status = false;
+            }
+            return responseModel;
+        }
         public async Task<ResponseModel> CheckVehicleNo(RequestModel request)
         {
             ResponseModel responseModel = new();
@@ -1087,7 +1130,6 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> CheckTruckNo(RequestModel request)
         {
             ResponseModel responseModel = new();
@@ -1118,7 +1160,6 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetTruckMasterMandatoryYN()
         {
             ResponseModel responseModel = new();
@@ -1145,7 +1186,6 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetPanValidationYn()
         {
             ResponseModel responseModel = new();
@@ -1234,6 +1274,36 @@ namespace Consignment.Repository
 
 
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "ContentList_Select", null);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            contentList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return contentList;
+        }
+        public async Task<List<DropDownListModel>> GetDeliveryType()
+        {
+            List<DropDownListModel> contentList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+
+
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDeliveryTypeList", null);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
@@ -1451,7 +1521,6 @@ namespace Consignment.Repository
             }
             return vehicleList;
         }
-
         public async Task<ConsignmentModel> GetCnEnqDetails(RequestModel req)
         {
             ConsignmentModel lrmodel = new();
@@ -1597,6 +1666,7 @@ namespace Consignment.Repository
             }
             return lrmodel;
         }
+       
         public async Task<CnEnqDocModel> GetCnEnqDoc(RequestModel req)
         {
             CnEnqDocModel lrmodel = new();
@@ -1636,7 +1706,6 @@ namespace Consignment.Repository
             }
             return lrmodel;
         }
-
         public async Task<ConsignmentModel> GetCnEnqInnerGridList(RequestModel request)
         {
             ConsignmentModel consignment = new()
@@ -1822,7 +1891,7 @@ namespace Consignment.Repository
             }
             return consignment;
         }
-
+     
         public async Task<List<DropDownListModel>> GetGstByList()
         {
             List<DropDownListModel> contentList = new();
@@ -1919,7 +1988,6 @@ namespace Consignment.Repository
             }
             return contentList;
         }
-
         public async Task<ConsignmentGstModel> GetFreightGstDetails(RequestModel request)
         {
             ConsignmentGstModel gst = new();
@@ -1982,7 +2050,6 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetFcmRcmConfig()
         {
             ResponseModel responseModel = new();
@@ -2068,7 +2135,6 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetDocAutoGenNo(RequestModel req)
         {
             ResponseModel response = new();
@@ -2136,7 +2202,37 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetDefineRate(ReportRequestModel cn)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@PartyId",        cn.FilterStr),
+                            new SqlParameter("@RateTypeId",     cn.FilterStr1),
+                            new SqlParameter("@BookingDate",    cn.FilterStr2),
+                            new SqlParameter("@FromPlace",      cn.FilterStr3),
+                            new SqlParameter("@Destination",    cn.Search),
+                            new SqlParameter("@ProductId",      cn.SortColumn)
+                        };
 
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDefinedRate", param);
+                   
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return responseModel;
+        }
 
     }
 }

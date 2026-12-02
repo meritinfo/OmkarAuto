@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, OnInit } from '@angular/core';
 import { Consignmentmodel } from '../models/consignmentmodel';
+import { Fleetloadentrymodel } from 'src/app/models/fleetloadentrymodel';
 import { Consignmentupdatemodel } from '../models/consignmentupdatemodel';
 import { Responsemodel } from '../models/responsemodel';
 import { Observable } from 'rxjs';
@@ -47,7 +48,7 @@ export class ConsignmentService {
   }
   consignmentUpdateSubmitted(user: FormData): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/ConsignmentUpdate', user, this.httpformOptions);
-  }
+  } 
   consignmentTripDetailsSubmitted(user: Consignmentmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/ConsignmentTripSave', user, this.httpOptions);
   }
@@ -72,27 +73,6 @@ export class ConsignmentService {
   genLrNo(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GenerateLrNo', req, this.httpOptions);
   }
-  checkVehicleNo(req: Requestmodel): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckVehicleNo', req, this.httpOptions);
-  }
-    checkTruckNo(req: Requestmodel): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckTruckNo', req, this.httpOptions);
-  }
-
-
-  getTruckMasterMandatoryYN(): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetTruckMasterMandatoryYN', null, this.httpOptions);
-  } 
-  getPanValidationYn(): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetPanValidationYn', null, this.httpOptions);
-  } 
-
-  getTdsCalcYn(): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetTdsCalcYn', null, this.httpOptions);
-  }
-  getVehicleApiDataYN(): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetVehicleApiDataYN', null, this.httpOptions);
-  } 
   getLrInnerGridList(req: Requestmodel): Observable<Consignmentmodel> {
     return this.httpClient.post<Consignmentmodel>(Constants.API_ENDPOINT + 'Consignment/GetLrInnerGridList', req, this.httpOptions);
   }
@@ -123,5 +103,6 @@ export class ConsignmentService {
   getFreightGstDetails(req: Requestmodel): Observable<Consignmentgstmodel> {
     return this.httpClient.post<Consignmentgstmodel>(Constants.API_ENDPOINT + 'Consignment/GetFreightGstDetails', req, this.httpOptions);
   }
+ 
   
 }

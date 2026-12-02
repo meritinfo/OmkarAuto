@@ -231,7 +231,7 @@ export class AddjournalentryComponent{
     this.cashreceiptentryService.checkSubLedgerExists(this.requestmodel).subscribe((res) => {
       if(res.status)
       {
-        this.formArray.controls[i].get("subLedger")?.setValue("Y");
+        this.formArray.controls[i].get("subLedger")?.setValue(res.message);
       }
       else{
         this.formArray.controls[i].get("subLedger")?.setValue("N");
@@ -245,7 +245,7 @@ export class AddjournalentryComponent{
     this.cashreceiptentryService.checkSubLedgerExists(this.requestmodel).subscribe((res) => {
       if(res.status)
       {
-        this.formArray.controls[i].get("cnLedger")?.setValue("Y");
+        this.formArray.controls[i].get("cnLedger")?.setValue(res.message);
       }
       else{
         this.formArray.controls[i].get("cnLedger")?.setValue("N");
@@ -255,7 +255,7 @@ export class AddjournalentryComponent{
   
   checkLrExists(e: any,i: number){
     this.requestmodel.strRequest = this.year;
-    this.requestmodel.strRequest1 = this.branchname;
+    this.requestmodel.strRequest1 = "0";
     this.requestmodel.strRequest2 = e.target.value;
 
     this.commonService.checkLrExits(this.requestmodel).subscribe((res: Responsemodel) => {
@@ -287,7 +287,7 @@ export class AddjournalentryComponent{
   
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   get formArray() {
@@ -298,8 +298,9 @@ export class AddjournalentryComponent{
   get f() { return this.formJournalEntry.controls; }
 
   addItem(i: number): void { 
-    if (this.formArray.value[i].accountID.dataId != "" && this.formArray.value[i].typeSign != "" && 
-    this.formArray.value[i].amount != "" && this.formArray.value[i].narration != "" ) {
+    var selectedDataValue = this.formJournalEntry.getRawValue();
+    if (selectedDataValue.arrayList[i].accountID.dataId != "" && selectedDataValue.arrayList[i].typeSign != "" && 
+      selectedDataValue.arrayList[i].amount != "" && selectedDataValue.arrayList[i].narration != "" ) {
       this.formArray.push(this.createInitialArray());
     } 
     else {
@@ -363,7 +364,8 @@ export class AddjournalentryComponent{
   deleteJournalEntryForm(): void {
     if(this.selectedJournalEntryDetails.ftmID != '' ){
       this.sharedService.loading = true;
-     this.requestmodel.strRequest =this.selectedJournalEntryDetails.ftmID
+     this.requestmodel.strRequest =this.selectedJournalEntryDetails.ftmID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.cashreceiptentryService.cashReceiptPaymentsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

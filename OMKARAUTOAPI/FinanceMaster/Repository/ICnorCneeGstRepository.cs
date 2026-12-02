@@ -16,6 +16,7 @@ namespace FinanceMaster.Repository
         Task<ResponseModel> CnorCneeGstSave(CnorCneeGstModel cnorCneeGstModel);
         Task<List<DropDownListModel>> GetCneeCnorList();
         Task<List<DropDownListModel>> GetCnorList();
+        Task<List<DropDownListModel>> GetCnorCneeList(RequestModel request);
         Task<CnorCneeGstModel> GetCnorCneeDtlList(RequestModel request);
 
 

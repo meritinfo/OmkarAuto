@@ -161,11 +161,12 @@ dashboard: string ="";
   }
 
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   addItem(index: number): void {
-    if (this.formArray.value[index].toLocation != "" && this.formArray.value[index].kms != "") {
+     var selectedDataValue = this.formDistanceMasterTrip.getRawValue();
+    if (selectedDataValue.arrayList[index].toLocation != "" && selectedDataValue.arrayList[index].kms != "") {
       this.formArray.push(this.createInitialArray());
     } else {
       this.toasterService.warning("Please select one To Location, enterKM");

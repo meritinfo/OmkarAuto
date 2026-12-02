@@ -268,7 +268,7 @@ ngOnInit(): void {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
  
@@ -276,6 +276,7 @@ ngOnInit(): void {
     if(this.selectedChallanDetails.challanId != '' ){      
       this.sharedService.loading = true;
       this.requestmodel.strRequest =this.selectedChallanDetails.challanId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.challanmasterService.challanDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

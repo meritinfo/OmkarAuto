@@ -7,11 +7,9 @@ import { CommonService } from 'src/app/services/common.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { ChallanmastermodelllP } from 'src/app/models/challanmastermodelllp';
 import { ChallanmasterServiceLLP } from 'src/app/services/challanmasterllp.service';
-import { ConsignmentService } from 'src/app/services/consignment.service';
 import { Ccinvdtlmodel } from 'src/app/models/cciInvmstmodel';
 import { ToastrService } from 'ngx-toastr';
 import { Requestmodel } from 'src/app/models/requestmodel';
-import { Reportmodel } from 'src/app/models/reportmodel';
 import { Constants } from 'src/app/common/constants';
 
 @Component({
@@ -76,7 +74,6 @@ export class ChallanmasterllpaddComponent {
                                    private challanmodel: ChallanmastermodelllP,
     private challanmasterService: ChallanmasterServiceLLP,
     private commonService: CommonService,  private sharedService: SharedService,
-    private lrentryService: ConsignmentService,
     private toastrService: ToastrService, private requestmodel: Requestmodel) {
     this.challanmodel = new ChallanmastermodelllP();
 
@@ -778,7 +775,7 @@ export class ChallanmasterllpaddComponent {
       }
       else{
         this.requestmodel.strRequest = selectedData.truckNo;
-        this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+        this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
           if (this.responseDetails.status) {
             //ignore
@@ -803,7 +800,7 @@ export class ChallanmasterllpaddComponent {
     if(selectedData.ownTruckYN)
     {
       this.requestmodel.strRequest = selectedData.truckNo;
-      this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
         if (this.responseDetails.status) {
           //ignore
@@ -879,18 +876,18 @@ export class ChallanmasterllpaddComponent {
     // do something
   }
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
   
-  getBrokerDetails(broker:string){
-    var selectedData = this.formUser.getRawValue();       
+  getBrokerDetails(broker:string){    
     this.formUser.patchValue({
         brokerMblNo: "",
         vehicleOwnerName:"",
         vehicleOwnerPanNo:"",
     });
     this.requestmodel.strRequest = broker;
-    this.challanmasterService.getBrokerPanDetails(this.requestmodel).subscribe((res:ChallanmastermodelllP) => {
+    this.requestmodel.strRequest1 = this.year;
+    this.challanmasterService.getBrokerPanDetailsllp(this.requestmodel).subscribe((res:ChallanmastermodelllP) => {
       this.formUser.patchValue({
         brokerMblNo: res.brokerMblNo,
         vehicleOwnerName:res.vehicleOwnerName,
@@ -908,8 +905,9 @@ export class ChallanmasterllpaddComponent {
   }  
   
   addItem(index: number): void {
-    if (this.formArray.value[index].consignmentId != "" && this.formArray.value[index].challanPkgs != "" 
-      && this.formArray.value[index].challanWT != "") {
+     var selectedDataValue = this.formUser.getRawValue();
+    if (selectedDataValue.arrayList[index].consignmentId != "" && selectedDataValue.arrayList[index].challanPkgs != "" 
+      && selectedDataValue.arrayList[index].challanWT != "") {
       this.formArray.push(this.createInitialArray());     
       this.formArray.controls[index + 1].get("consignmentId")?.disable();
       this.formArray.controls[index + 1].get("fplace")?.disable();
@@ -934,6 +932,7 @@ export class ChallanmasterllpaddComponent {
     if(this.selectedChallanDetails.challanId != '' ){      
       this.sharedService.loading = true;
       this.requestmodel.strRequest =this.selectedChallanDetails.challanId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.challanmasterService.challanDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

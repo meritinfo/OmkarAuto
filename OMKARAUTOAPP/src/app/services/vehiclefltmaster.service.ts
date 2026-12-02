@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, OnInit } from '@angular/core';
 import { Vehiclefltmastermodel } from '../models/vehiclefltmastermodel';
+import { Vehiclestatusupdatemodel } from '../models/vehiclestatusupdatemodel';
 import { Responsemodel } from '../models/responsemodel';
 import { Observable } from 'rxjs';
 import { Filtermodel } from '../models/filtermodel';
@@ -14,8 +15,14 @@ import { Dropdownmodel } from '../models/dropdownmodel';
   providedIn: 'root'
 })
 export class VehicleFltMasterService {
-
-  httpOptions = {
+httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
     headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
@@ -35,7 +42,7 @@ export class VehicleFltMasterService {
     this.selectedVehicleFltMaster= new Vehiclefltmastermodel();
   }
   vehicleFltmasterDetailsSubmitted(user: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetMasters/VehicleFltMasterSave', user, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetMasters/VehicleFltMasterSave', user, this.httpformOptions);
   }
   getVehicleFltMasterList(filter: Filtermodel): Observable<Vehiclefltmasterlistmodel> {
     return this.httpClient.post<Vehiclefltmasterlistmodel>(Constants.API_ENDPOINT + 'FleetMasters/GetVehicleFltMasterList', filter, this.httpOptions);

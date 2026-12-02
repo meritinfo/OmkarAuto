@@ -12,10 +12,10 @@ namespace FreightMasters.Business
             consigneeMasterRepository = _ConsigneeMasterRepository;
         }
 
-        /// <summary>
-        /// Business method for save product group master details
-        /// </summary>
-        /// <param name="consigneeMasterModel"></param>
+        public async Task<ResponseModel> CheckDuplicateCnorCneeName(RequestModel requestModel)
+        {
+            return await consigneeMasterRepository.CheckDuplicateCnorCneeName(requestModel);
+        }
         public async Task<ResponseModel> ConsigneeMasterSave(ConsigneeMasterModel consigneeMasterModel)
         {
             return await consigneeMasterRepository.ConsigneeMasterSave(consigneeMasterModel);

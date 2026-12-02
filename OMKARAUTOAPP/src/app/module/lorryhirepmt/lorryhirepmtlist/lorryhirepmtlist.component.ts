@@ -126,9 +126,9 @@ export class LorryhirepmtlistComponent {
       serverSide: true,
       processing: true,
       searching:false,   
-        language: {
-          zeroRecords: ''
-        }, 
+      language: {
+        zeroRecords: ''
+      }, 
       ajax: (dataTablesParameters: any, callback) => {
         // Filter setting
         this.filter.pageNumber = (dataTablesParameters.start / dataTablesParameters.length) + 1;
@@ -146,8 +146,12 @@ export class LorryhirepmtlistComponent {
           callback({
             recordsTotal: resp.pageMetaData.totalCount,
             recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
             data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
         });
       },
       columns: [

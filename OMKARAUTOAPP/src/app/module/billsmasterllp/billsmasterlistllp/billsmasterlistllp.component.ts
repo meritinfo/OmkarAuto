@@ -134,7 +134,7 @@ export class BillsmasterlistllpComponent {
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   billsmasterList() {

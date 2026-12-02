@@ -15,6 +15,13 @@ import { Tempgcmodel } from 'src/app/models/tempgcmodel';
 export class GeneratetempgcService {
   httpOptions = {
     headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
+    headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
   }
@@ -50,7 +57,7 @@ export class GeneratetempgcService {
   }
 
   tempgcSubmitted(tempgc: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/TempgcSave', tempgc, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/TempgcSave', tempgc, this.httpformOptions);
   }
     
   tempgcDelete(request: Requestmodel ):  Observable<Responsemodel> {

@@ -1,0 +1,43 @@
+export class Gdmmastermodel {
+  
+    gdmMasterID: string = "";
+    gdmBranch: string = "";
+    gdmSlNo: string = "";
+    alpha: string = "";
+    gdmNo: string = "";
+    gdmDate: string = "";
+    gdmFromPlace: string = "";
+    gdmToPlace: string = "";
+    gdmStatus: string = "";
+    truckNo: string = "";
+    totalGdmPkgs: string = "";
+    totalGdmWt: string = "";
+    deliveryRemarks: string = "";
+    remarks: string = "";
+    yearID: string = "";
+    branch: string = "";
+    fplace: string = "";
+    tplace: string = "";
+    ownerName: string = "";
+    ownerPan: string = "";
+    engineNo: string = "";
+    chasisNo: string = "";
+     licenseNo: string = "";
+    licValidUpto: string = "";
+    driverName: string = "";
+    driverPhone: string = "";
+    loggedInUser: string = "";
+    gdmMasterListData: GdmMasterDtlModel[] = [];
+}
+export class GdmMasterDtlModel {
+    gdmMasterID: string = "";
+    gcYear: string = "";
+    gcBook: string = "";
+    gcNoteNo: string = "";
+    consignmentID: string = "";
+    cnPkgs: string = "";
+    cnActWt: string = "";
+    gdmPkgs: string = "";
+    gdmWt: string = "";
+    remarks: string = "";
+}

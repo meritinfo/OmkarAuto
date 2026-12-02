@@ -8,32 +8,34 @@ namespace FleetMasters.Models
 {
     public class TransportMasterModel
     {
-        public string?TptCode { get; set; }
-        public string?TptName { get; set; }
-
-        public string?Address1 { get; set; }
+        public string? TptCode { get; set; }
+        public string? TptName { get; set; }
+        public string? Address1 { get; set; }
         public string? Address2 { get; set; }
         public string? Address3 { get; set; }
         public string? Address4 { get; set; }
-        public string?StateCode { get; set; }
-        public string?PinCode { get; set; }
-        public string?Phone { get; set; }
-        public string?Email { get; set; }
-        public string?ContactPerson1 { get; set; }
-        public string?Mobile1 { get; set; }
-        public string?ContactPerson2 { get; set; }
-        public string?Mobile2 { get; set; }
-        public string?PanNo { get; set; }
-        public string?GSTNo { get; set; }
-        public string?AadharNo { get; set; }
-        public string?CancelChq { get; set; }
-        public string?AddrProof { get; set; }
-        public string?EligibleForBid { get; set; }
-        public string?WhatsappMblNo { get; set; }
+        public string? StateCode { get; set; }
+        public string? PinCode { get; set; }
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
+        public string? ContactPerson1 { get; set; }
+        public string? Mobile1 { get; set; }
+        public string? ContactPerson2 { get; set; }
+        public string? Mobile2 { get; set; }
+        public string? PanNo { get; set; }
+        public string? GSTNo { get; set; }
+        public string? AadharNo { get; set; }
+        public string? CancelChq { get; set; }
+        public string? AddrProof { get; set; }
+        public string? EligibleForBid { get; set; }
+        public string? WhatsappMblNo { get; set; }
         public string? BranchCode { get; set; }
-        public string?Remarks{ get; set; }
-        public string?IsActive { get; set; }
-        public string?InActiveDate { get; set; }
+        public string? Remarks{ get; set; }
+        public string? PanValid { get; set; }
+        public string? AadharLinked { get; set; }
+        public string? ItFiled { get; set; }
+        public string? IsActive { get; set; }
+        public string? InActiveDate { get; set; }
         public string? BankAcName { get; set; }
         public string? BankAcType { get; set; }
         public string? BankName { get; set; }

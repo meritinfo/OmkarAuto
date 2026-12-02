@@ -99,8 +99,6 @@ namespace FinanceMasters.Repository
             }
             return responseModel;
         }
-
-
         public async Task<OpeningBalanceMasterList> GetOpeningBalMasterList(PageRequest request)
         {
             OpeningBalanceMasterList openingBalanceMasterList = new();
@@ -157,7 +155,6 @@ namespace FinanceMasters.Repository
             }
             return openingBalanceMasterList;
         }
-
         public async Task<OpeningBalanceMasterModel> GetOpeningBalDetailList(OpeningBalanceRequest req)
         {
             OpeningBalanceMasterModel openingBalanceMaster = new()
@@ -205,7 +202,6 @@ namespace FinanceMasters.Repository
             }
             return openingBalanceMaster;
         }
-
         public async Task<List<DropDownListModel>> GetAccountList()
         {
             List<DropDownListModel> AccountList = new();
@@ -234,7 +230,6 @@ namespace FinanceMasters.Repository
             }
             return AccountList;
         }
-
         public async Task<ResponseModel> OpeningBalanceDelete(OpeningBalanceRequest req)
         {        
             ResponseModel responseModel = new();
@@ -278,7 +273,6 @@ namespace FinanceMasters.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> ConsolidateOpeningBalUpdate(RequestModel req)
         {
             ResponseModel responseModel = new();
@@ -367,10 +361,40 @@ namespace FinanceMasters.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetLockOpBal(RequestModel req)
+        {
+            ResponseModel responseModel = new();
+            
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                        new SqlParameter("@YearID" , req.strRequest),
+                    };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLockOpBal", param);
 
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
 
-
-
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                responseModel.Status = false;
+                responseModel.Message = ex.Message;
+            }
+            return responseModel;
+        }
         public async Task<ConsolidatedOpenBalListModel> GetConsolidateOpeningBalList(RequestModel req)
         {
             ConsolidatedOpenBalListModel consolidatedOpenBal = new()
@@ -408,7 +432,6 @@ namespace FinanceMasters.Repository
             }
             return consolidatedOpenBal;
         }
-
         public async Task<ResponseModel> GetConsolidateOpeningBalExcel(RequestModel req)
         {
             ResponseModel responseModel = new();

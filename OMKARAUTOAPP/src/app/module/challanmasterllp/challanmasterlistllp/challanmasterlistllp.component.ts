@@ -202,6 +202,10 @@ export class ChallanmasterlistllpComponent {
           title: 'Vehicle No',
           data: 'truckNo',
         }, 
+        {
+          title: 'Sub Total',
+          data: 'subTotal',
+        }, 
       ],
     };
   }
@@ -229,7 +233,7 @@ export class ChallanmasterlistllpComponent {
    
   
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   challanAdd(): void {
@@ -250,7 +254,7 @@ export class ChallanmasterlistllpComponent {
         let link = document.createElement("a");
         link.download = "Challan_" + new Date().getTime() + '.pdf';
         link.href = "assets/reports/challanprint/" + resp.message;
-        link.click();
+        //link.click();
         window.open(link.href, "_blank");
       }
       else{        

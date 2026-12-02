@@ -108,7 +108,7 @@ ngOnInit(): void {
  // this.getBranchList();   
  // this.getVehicleNoList();
   this.getBankAcList();
-  
+  this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
   this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
   console.log(this.maxDate);
 
@@ -159,7 +159,7 @@ ngOnInit(): void {
   }
 
     startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
    getBankAcList(): void {

@@ -202,7 +202,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   searchStatement(): void { 
@@ -296,8 +296,9 @@ dashboard: string ="";
 
   deleteDieselStatementForm(): void {
     if(this.selectedDieselStmtDetails.masterID != '' ){      
-    this.sharedService.loading=true;
-     this.requestmodel.strRequest =this.selectedDieselStmtDetails.masterID
+      this.sharedService.loading=true;
+      this.requestmodel.strRequest =this.selectedDieselStmtDetails.masterID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.dieselstatementService.dieselStatementDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

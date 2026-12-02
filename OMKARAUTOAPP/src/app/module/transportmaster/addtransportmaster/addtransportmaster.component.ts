@@ -26,6 +26,7 @@ export class AddtransportmasterComponent {
   keywordLocation = 'dataName';
   branchname: string = '';
   year: string = '';
+  branch: string = '';
   loginDate: string = '';
   responseDetails = new Responsemodel();
   stateList: Dropdownmodel[] = [];
@@ -80,8 +81,8 @@ export class AddtransportmasterComponent {
     }
 
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -91,6 +92,10 @@ export class AddtransportmasterComponent {
     var userData2 = sessionStorage.getItem('yearID')?.toString();
     if (typeof userData2 !== 'undefined' && userData2!== null && userData2 !== '') {
       this.year = userData2;
+    }
+    var userData3 = sessionStorage.getItem('userBranch')?.toString();
+    if (typeof userData3 !== 'undefined' && userData3 !== null && userData3 !== '') {
+      this.branch = userData3;
     }
     var loginDate = sessionStorage.getItem('loginDate')?.toString();
     if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
@@ -124,7 +129,7 @@ export class AddtransportmasterComponent {
       mobile1: new FormControl('',),
       contactPerson2: new FormControl('',),
       mobile2: new FormControl('',),
-      panNo: new FormControl('',),
+      panNo: new FormControl('',[Validators.required]),
       gstNo: new FormControl('',),
       aadharNo: new FormControl('',),
       ContactPerson2: new FormControl('',),
@@ -136,6 +141,9 @@ export class AddtransportmasterComponent {
       whatsappMblNo: new FormControl('',),
       branchCode: new FormControl('',[Validators.required]),
       remarks: new FormControl('',),
+      panValid : new FormControl('',),
+      aadharLinked : new FormControl('',),
+      itFiled :new FormControl('',),
       isActive: new FormControl('Y',),
       inActiveDate: new FormControl('',),
       bankAcName : new FormControl('',),
@@ -152,14 +160,23 @@ export class AddtransportmasterComponent {
     this.chkMandatoryRequired();
 
     this.formUser.controls["inActiveDate"].disable();
+    this.formUser.controls["panValid"].disable();  
+    this.formUser.controls["aadharLinked"].disable(); 
+    this.formUser.controls["itFiled"].disable();   
 
     if (this.selectedTransportMasterDetail.tptCode != '') {
       setTimeout(() => {
         this.uploadedcancelChq = Constants.UploadFolderPath + 'transport/cancelChq/' + this.selectedTransportMasterDetail.cancelChq;
         this.uploadedaddrProof = Constants.UploadFolderPath + 'transport/addrProof/' + this.selectedTransportMasterDetail.addrProof;
+        var panValid = this.selectedTransportMasterDetail.panValid=="Y"?"Y":"";
+        var aadharLinked = this.selectedTransportMasterDetail.aadharLinked=="Y"?"Y":"";
+        var itFiled = this.selectedTransportMasterDetail.itFiled=="Y"?"Y":"";
         this.formUser.patchValue(this.selectedTransportMasterDetail);
         this.formUser.patchValue({
           inActiveDate: this.commonService.formatDate(this.selectedTransportMasterDetail.inActiveDate),
+          panValid : panValid,
+          aadharLinked: aadharLinked,
+          itFiled: itFiled,
         })
         if(this.selectedTransportMasterDetail.isActive=="N"){          
           this.formUser.controls["inActiveDate"].enable();
@@ -215,6 +232,9 @@ export class AddtransportmasterComponent {
           this.formUser.controls['panNo'].clearValidators(); 
         }
         this.formUser.controls['panNo'].updateValueAndValidity(); 
+        if(res.message=="H"){
+          this.formUser.controls['panNo'].disable();
+        }
       };
     });
   }
@@ -235,22 +255,38 @@ export class AddtransportmasterComponent {
     }
     else
     {
-      this.requestmodel.strRequest = pan;
-      this.requestmodel.strRequest1 = this.loggedInUserID;
-        
-      this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res:any) => {
-        var panValid = "N";
-        if (res.result!= null) { 
-          if(res.result.isValid){
-            panValid= "Y";
-          }  
-        }        
-        if(panValid= "N"){          
-          this.toastrService.warning("Invalid PAN No...!");
-          this.formUser.patchValue({
-            panNo: "",          
+      this.requestmodel.strRequest = this.branch;      
+      this.challanmasterService.getBranchPanApiUse(this.requestmodel).subscribe((res: Responsemodel) => {
+        if(res.status){
+          this.requestmodel.strRequest = pan;
+          this.requestmodel.strRequest1 = this.loggedInUserID;
+          this.requestmodel.strRequest2 = this.year;
+            
+          this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res:any) => {
+            var panValid = "N";
+            if (res.result!= null) { 
+              if(res.result.isValid){
+                panValid= "Y";
+                this.formUser.patchValue({
+                  contactPerson2: res.result.name,        
+                  panValid : panValid,
+                  aadharLinked : res.result.aadhaarSeedingStatusCode,
+                  itFiled : "Y",
+                });                 
+              }  
+            }        
+            if(panValid== "N"){          
+              this.toastrService.warning("Invalid PAN No...!");
+              this.formUser.patchValue({
+                panNo: "",  
+                contactPerson2:"" ,         
+                panValid : "" ,   
+                aadharLinked :"" ,   
+                itFiled : "" ,     
+              });  
+              return;
+            }        
           });  
-          return;
         }        
       }); 
     }
@@ -377,22 +413,22 @@ export class AddtransportmasterComponent {
   }
 
   submitTransportMasterForm(): void {
-if (this.formUser.invalid) {
-  this.toastrService.warning("Please enter mandatory fields");
+    if (this.formUser.invalid) {
+      this.toastrService.warning("Please enter mandatory fields");
 
-  const controls = this.formUser.controls;
-  for (const name in controls) {
-    if (controls[name].invalid) {
-      // Convert camelCase key to readable format
-      const readableName = name.replace(/([A-Z])/g, ' $1');
-      const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
+      const controls = this.formUser.controls;
+      for (const name in controls) {
+        if (controls[name].invalid) {
+          // Convert camelCase key to readable format
+          const readableName = name.replace(/([A-Z])/g, ' $1');
+          const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
 
-      this.toastrService.warning(titleCaseName + " field is invalid");
+          this.toastrService.warning(titleCaseName + " field is invalid");
+        }
+      }
+
+      return;
     }
-  }
-
-  return;
-}
     var selectedData = this.formUser.getRawValue();
     this.formSubmitted = true;
 
@@ -418,6 +454,9 @@ if (this.formUser.invalid) {
     this.transportMasterModel.whatsappMblNo = selectedData.whatsappMblNo;
     this.transportMasterModel.branchCode = selectedData.branchCode;
     this.transportMasterModel.remarks = selectedData.remarks.toString().toUpperCase();
+    this.transportMasterModel.panValid = selectedData.panValid?"Y":"N";
+    this.transportMasterModel.aadharLinked = selectedData.aadharLinked?"Y":"N";
+    this.transportMasterModel.itFiled = selectedData.itFiled?"Y":"N";
     this.transportMasterModel.isActive = selectedData.isActive;
     this.transportMasterModel.inActiveDate = selectedData.inActiveDate;
     this.transportMasterModel.bankAcName  = selectedData.bankAcName.toString().toUpperCase();

@@ -1,10 +1,11 @@
-﻿using Microsoft.Extensions.Options;
-using SqlHelper.Models;
-using System.Data.SqlClient;
-using FinTrans.Models;
+﻿using FinTrans.Models;
+using Microsoft.Extensions.Options;
+using Org.BouncyCastle.Ocsp;
 using Shared.Models;
-using System.Data;
 using Shared.Repository;
+using SqlHelper.Models;
+using System.Data;
+using System.Data.SqlClient;
 
 namespace FinTrans.Repository
 {
@@ -139,6 +140,7 @@ namespace FinTrans.Repository
                     SqlParameter[] param =
                     {
                         new SqlParameter("@FtmID", request.strRequest),
+                        new SqlParameter("@LoggedInUser",  request.strRequest1),
                     };
 
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CashReceiptPaymentsDelete", param);
@@ -482,6 +484,7 @@ namespace FinTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@AccountID", request.strRequest),
+                            new SqlParameter("@LdgType", request.strRequest1),
                         };
 
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckSubLedgerExists", param);
@@ -760,12 +763,147 @@ namespace FinTrans.Repository
             }
             return trailList;
         }
+        public async Task<ResponseModel> FinDocReIndexUpdate(CashReceiptPaymentsModel cashReceiptPaymentsModel)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@DocType"   , cashReceiptPaymentsModel.DocType),
+                            new SqlParameter("@DocSeries" , cashReceiptPaymentsModel.DocSeries),
+                            new SqlParameter("@YearID"    , cashReceiptPaymentsModel.YearID),
+                            new SqlParameter("@BranchCode", cashReceiptPaymentsModel.BranchCode),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_FinDocReIndexUpdate", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        if (responseModel.Status) { transaction.Commit(); }
+                        else { transaction.Rollback(); }
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<List<DropDownListModel>> GetFinDocSeries()
+        {
+            List<DropDownListModel> accountList = new();
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = { };
+
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFinDocSeries", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            accountList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return accountList;
+        }
+        public async Task<List<DropDownListModel>> GetFinDocType()
+        {
+            List<DropDownListModel> accountList = new();
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = { };
+
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFinDocType", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            accountList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return accountList;
+        }
+
+        public async Task<ResponseModel> GetReconTrialBalRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                        new SqlParameter("@FromDate",       request.FromDate),
+                        new SqlParameter("@ToDate",         request.ToDate),
+                        new SqlParameter("@Branch",   request.FilterStr1),
+                        new SqlParameter("@RptType",   request.FilterStr2),
+                    };
 
 
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getReconTrialBalRptExcel", param);
 
-
-
-
+                    if (dataSet != null  && dataSet.Tables.Count>0)
+                    {
+                        var filter = "Reconcile Trial Balance From " + request.FromDate + " To " + request.ToDate;
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Reconcile Trial Balance Report", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
     }
 
 

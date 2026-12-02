@@ -13,7 +13,7 @@ import { Keepalive } from '@ng-idle/keepalive';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit {
-  title = 'FCUBEAPP';
+  title = 'OmkarAutoAPP';
   lastActivity = Date.now();
 
   showModalBox: boolean = false;
@@ -140,7 +140,7 @@ export class AppComponent implements OnInit {
       this.route.navigate(['/docallotlist']);
     }
   }
-  //Shortcut key for Transport list -> Ctrl + R
+  //Shortcut key for MR list -> Ctrl + R
   @HostListener('window:keydown.control.r', ['$event'])
   mrFont(event:  Event) {
     const kEvent = event as KeyboardEvent;
@@ -166,7 +166,7 @@ export class AppComponent implements OnInit {
       this.route.navigate(['/consignmentlist']);
     }
   }
-   //Shortcut key for Consignment list -> Ctrl + I
+   //Shortcut key for CCInvoice list -> Ctrl + I
   @HostListener('window:keydown.control.i', ['$event'])
   ccinvFont(event:  Event) {
     const kEvent = event as KeyboardEvent;
@@ -176,7 +176,7 @@ export class AppComponent implements OnInit {
     }
   }
   
-  //Shortcut key for Consignment list -> Ctrl + u
+  //Shortcut key for Update Cn list -> Ctrl + u
   @HostListener('window:keydown.control.u', ['$event'])  
   updatecnbillFont(event: Event) {
     const kEvent = event as KeyboardEvent;
@@ -238,7 +238,7 @@ export class AppComponent implements OnInit {
     kEvent.preventDefault();
     this.route.navigate(['/cnenquiry']);
   }
-  //Shortcut key for Consignment Enquiry -> Ctrl + A
+  //Shortcut key for Fin Accounts -> Ctrl + A
   @HostListener('window:keydown.control.a', ['$event'])
   accountFont(event:  Event) {
     const kEvent = event as KeyboardEvent;

@@ -42,6 +42,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@PartyCode",          billsModel.PartyCode),
                             new SqlParameter("@PartyGstLocation",   billsModel.PartyGstLocation),
                             new SqlParameter("@CollBranch",         billsModel.CollBranch),
+                            new SqlParameter("@PartySubmitLoc",     billsModel.PartySubmitLoc),                            
                             new SqlParameter("@GstType",            billsModel.GstType),
                             new SqlParameter("@GstBy",              billsModel.GstBy),                            
                             new SqlParameter("@TotalFreight",       billsModel.TotalFreight),
@@ -66,6 +67,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@TotalIgstAmt",       billsModel.TotalIgstAmt),
                             new SqlParameter("@TotalNonGstAmt1",    billsModel.TotalNonGstAmt1),
                             new SqlParameter("@TotalNonGstAmt2",    billsModel.TotalNonGstAmt2),
+                            new SqlParameter("@RoundOffAmt",        billsModel.RoundOffAmt),
                             new SqlParameter("@TotalGtotal",        billsModel.TotalGtotal),
                             new SqlParameter("@BillRemarks",        billsModel.BillRemarks),
                             new SqlParameter("@SuppParticulars",    billsModel.SuppParticulars),
@@ -191,6 +193,7 @@ namespace FreightMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@BillingParty",   request.strRequest),
+                            new SqlParameter("@StateCode",   request.strRequest1),
                         };
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillsMasterSearchList", param);
 
@@ -223,6 +226,7 @@ namespace FreightMasters.Repository
                                 OthersRs = Convert.ToString(dataSet.Tables[0].Rows[i]["OthersRs"]),
                                 SubTotalRs = Convert.ToString(dataSet.Tables[0].Rows[i]["SubTotalRs"]),
                                 GstType = Convert.ToString(dataSet.Tables[0].Rows[i]["GstType"]),
+                                GstBy = Convert.ToString(dataSet.Tables[0].Rows[i]["GstBy"]),
                                 CgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["CgstAmt"]),
                                 IgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["IgstAmt"]),
                                 SgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["SgstAmt"]),
@@ -319,6 +323,7 @@ namespace FreightMasters.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             billsList.Add(new BillsMasterModel
@@ -335,6 +340,7 @@ namespace FreightMasters.Repository
                                 PartyCode = Convert.ToString(dataSet.Tables[0].Rows[i]["PartyCode"]),
                                 PartyGstLocation = Convert.ToString(dataSet.Tables[0].Rows[i]["PartyGstLocation"]),
                                 CollBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["CollBranch"]),
+                                PartySubmitLoc = Convert.ToString(dataSet.Tables[0].Rows[i]["PartySubmitLoc"]),
                                 GstType = Convert.ToString(dataSet.Tables[0].Rows[i]["GstType"]),
                                 GstBy  = Convert.ToString(dataSet.Tables[0].Rows[i]["GstBy"]),
                                 TotalFreight = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalFreight"]),
@@ -359,6 +365,7 @@ namespace FreightMasters.Repository
                                 TotalIgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalIgstAmt"]),
                                 TotalNonGstAmt1 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt1"]),
                                 TotalNonGstAmt2 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt2"]),
+                                RoundOffAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["RoundOffAmt"]),
                                 TotalGtotal = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalGtotal"]),
                                 BillRemarks = Convert.ToString(dataSet.Tables[0].Rows[i]["BillRemarks"]),
                                 EnlcosedDocs = Convert.ToString(dataSet.Tables[0].Rows[i]["EnlcosedDocs"]),
@@ -400,6 +407,7 @@ namespace FreightMasters.Repository
 
                         billsMasterList.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -507,7 +515,6 @@ namespace FreightMasters.Repository
                 BillsEnqListData = new List<BillsMasterSearchModel>(),
                 BillSubmitList = new List<BillSubmitMasterModel>(),
                 MrList = new List<MrList>(),
-
 
             };
             try
@@ -734,6 +741,7 @@ namespace FreightMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@BillsMasterId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_BillsMstDelete", param);
 
@@ -907,7 +915,7 @@ namespace FreightMasters.Repository
                 string baseUrl = "";
                 if (request.Search == "S")
                 {
-                    baseUrl = dbconnection.Value.apiPath + "api/BillSupply/";
+                    baseUrl = dbconnection.Value.apiPath + "api/BillGsrSupply/";
                 }
                 else
                 {
@@ -950,7 +958,6 @@ namespace FreightMasters.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetBillLnTPdf(ReportRequestModel request)
         {
             ResponseModel responseModel = new();
@@ -960,6 +967,225 @@ namespace FreightMasters.Repository
 
                 string UrlParam = "?BillingStn=" + request.FilterStr +
                                     "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetBillJcPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = "";
+                if (request.Search == "S")
+                {
+                    baseUrl = dbconnection.Value.apiPath + "api/BillJcSupply/";
+                }
+                else
+                {
+                    baseUrl = dbconnection.Value.apiPath + "api/BillJc/";
+                }
+
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetBillAmulPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/BillAmul/";
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetBillGenJcPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/BillGenJc/";
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetLoadBillJcPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/LoadBillJc/";
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetLoadMemoPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/LoadMemo/";
+
+                string UrlParam = "?LoadBranch=" + request.FilterStr +
+                                    "&MemoNo=" + request.FilterStr1 +
                                     "&YearId=" + request.FilterStr2;
 
                 HttpClient client = new HttpClient();

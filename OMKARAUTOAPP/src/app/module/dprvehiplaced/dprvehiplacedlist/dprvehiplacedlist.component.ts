@@ -7,7 +7,6 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Dprvehiplacedmodel } from 'src/app/models/dprvehiplacedmodel';
 import { DprvehiplacedService } from 'src/app/services/dprvehiplaced.service';
 import { Repreqmodel } from 'src/app/models/repreqmodel';
-import { RatesMasterService } from 'src/app/services/ratesmaster.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { DataTableDirective } from 'angular-datatables';
 import { ToastrService } from 'ngx-toastr';
@@ -67,8 +66,7 @@ export class DprvehiplacedlistComponent {
   empList: Dropdownmodel[] = [];
   brokerList: Dropdownmodel[] = [];
   
-  vehdestination: string = '';
-  
+  vehdestination: string = '';  
 
   dtOptions: DataTables.Settings = {};
   @ViewChild(DataTableDirective)
@@ -115,8 +113,8 @@ export class DprvehiplacedlistComponent {
     
     this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
     //this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
-   this.maxDate = this.commonService.getCurrentFiscalYear(this.loginDate).eDate.toLocaleDateString('en-CA').toString();
-   this.fromDate = this.minDate; 
+    this.maxDate = this.commonService.getCurrentFiscalYear(this.loginDate).eDate.toLocaleDateString('en-CA').toString();
+    this.fromDate = this.minDate; 
 
     var todt = new Date(this.loginDate);
     var maxdt = new Date(this.maxDate);    
@@ -301,7 +299,7 @@ export class DprvehiplacedlistComponent {
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getdprVehiDetails(dpr: Dprvehiplacedmodel): void {    

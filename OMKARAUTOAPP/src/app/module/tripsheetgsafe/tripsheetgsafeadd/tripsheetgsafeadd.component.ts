@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Tripmastermodel } from 'src/app/models/tripmastermodel';
+import { AdblueDetails, Tripmastermodel } from 'src/app/models/tripmastermodel';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
 import { Responsemodel } from 'src/app/models/responsemodel';
 import { CommonService } from 'src/app/services/common.service';
@@ -127,6 +127,7 @@ export class TripsheetgsafeaddComponent {
       endDate:  new FormControl(this.loginDate, [Validators.required]),
       stmtDate:  new FormControl(this.loginDate, [Validators.required]),
       tripStatus:  new FormControl('',),
+      tripType:  new FormControl('L',),
       driverMasterID:  new FormControl('', [Validators.required]),
       definedMileage: new FormControl('',[Validators.required]),
       closingKMR:new FormControl('',[Validators.required]),
@@ -138,8 +139,11 @@ export class TripsheetgsafeaddComponent {
       issuedDslAmt: new FormControl('',),
       opBalDriver: new FormControl('',),
       paidDriverAdvance: new FormControl('',),
+      totalAdblueExp : new FormControl('',),
       expensesByDriver: new FormControl('',),
       bhattaAmt: new FormControl('',),
+      totalLoading : new FormControl('',),
+      totalUnloading: new FormControl('',),
       onTimeIncentiveAmt: new FormControl('',),
       multiDelIncentiveAmt: new FormControl('',),
       penaltyChargedToDr: new FormControl('',),
@@ -152,6 +156,7 @@ export class TripsheetgsafeaddComponent {
       fastagAmount: new FormControl('',),
       tripTotalFreight: new FormControl('',),
       tripTotalExpenses: new FormControl('',[Validators.required]),
+      expensesByComp: new FormControl('',),
       detentionDays: new FormControl('',),
       tripCloseDt: new FormControl('',),
       tripLinkYN: new FormControl('',),
@@ -160,9 +165,10 @@ export class TripsheetgsafeaddComponent {
       driverList: this.formBuilder.array([this.createDriverArray()]),
       routeList: this.formBuilder.array([this.createRouteArray()]),
       dieselList: this.formBuilder.array([this.createDieselArray()]),
+      adblueList:this.formBuilder.array([this.createAdblueArray()]),
       fasttagList: this.formBuilder.array([this.createFasttagArray()]),
-      drExpList: this.formBuilder.array([this.createTripDrExpArray()])
-
+      drExpList: this.formBuilder.array([this.createTripDrExpArray()]),
+      cmpExpList: this.formBuilder.array([this.createTripCmpExpArray()])
     });
 
     this.selectedTripSheetDetails = this.tripSheetService.getTripMasterDetails();
@@ -177,14 +183,55 @@ export class TripsheetgsafeaddComponent {
     this.formTripsheet.controls['fastagAmount'].disable();          
     this.formTripsheet.controls['dieselPassedAmt'].disable();   
     this.formTripsheet.controls['paidDriverAdvance'].disable();    
-    this.formTripsheet.controls['expensesByDriver'].disable();  
+    this.formTripsheet.controls['totalAdblueExp'].disable();    
+    this.formTripsheet.controls['expensesByDriver'].disable();   
+    this.formTripsheet.controls['expensesByComp'].disable();     
     //this.formTripsheet.controls['bhattaAmt'].disable();       
+    this.formTripsheet.controls['totalLoading'].disable();       
+    this.formTripsheet.controls['totalUnloading'].disable();       
     this.formTripsheet.controls['tripBalance'].disable();      
     this.formTripsheet.controls['netTripBalance'].disable();     
     this.formTripsheet.controls['tripTotalFreight'].disable();     
     this.formTripsheet.controls['tripTotalExpenses'].disable();   
     this.formTripsheet.controls['totalDriverAc'].disable();     
     this.formTripsheet.controls['tripCloseDt'].disable();
+    
+    this.formDriverArray.controls[0].get("pmtBranch")?.disable();
+    this.formDriverArray.controls[0].get("pmtDate")?.disable();
+    this.formDriverArray.controls[0].get("pmtType")?.disable();
+    this.formDriverArray.controls[0].get("amountPaid")?.disable();
+    this.formDriverArray.controls[0].get("remarks")?.disable();
+    this.formAdblueArray.controls[0].get("issueBranch")?.disable();
+    
+    this.formRouteArray.controls[0].get("refTbl")?.disable();
+    this.formRouteArray.controls[0].get("loadBranch")?.disable();
+    this.formRouteArray.controls[0].get("loadDate")?.disable();
+    this.formRouteArray.controls[0].get("loadType")?.disable();
+    this.formRouteArray.controls[0].get("loadFor")?.disable();
+    this.formRouteArray.controls[0].get("loadMemoNo")?.disable();
+    this.formRouteArray.controls[0].get("loadingFrom")?.disable();
+    this.formRouteArray.controls[0].get("consignorName")?.disable();
+    this.formRouteArray.controls[0].get("loadingTo")?.disable();
+    this.formRouteArray.controls[0].get("consigneeName")?.disable();
+    this.formRouteArray.controls[0].get("loadWt")?.disable();
+    this.formRouteArray.controls[0].get("hireAmt")?.disable();
+    this.formRouteArray.controls[0].get("detenDays")?.disable();        
+    this.formRouteArray.controls[0].get("remarks")?.disable();
+
+    this.formDieselArray.controls[0].get("transDate")?.disable();
+    this.formDieselArray.controls[0].get("dslQty")?.disable();
+    this.formDieselArray.controls[0].get("dslRate")?.disable();
+    this.formDieselArray.controls[0].get("amount")?.disable();
+    this.formDieselArray.controls[0].get("remarks")?.disable();
+
+    this.formAdblueArray.controls[0].get("issueDate")?.disable();
+    this.formAdblueArray.controls[0].get("issueParticulars")?.disable();
+    this.formAdblueArray.controls[0].get("adblueLtrs")?.disable();
+    this.formAdblueArray.controls[0].get("adblueAmt")?.disable();    
+    
+    this.formCmpExpTypeArray.controls[0].get("expId")?.disable();
+    this.formCmpExpTypeArray.controls[0].get("expParticulars")?.disable();
+    this.formCmpExpTypeArray.controls[0].get("expAmt")?.disable();
 
     setTimeout(() => {
       this.sharedService.loading = true;
@@ -216,8 +263,19 @@ export class TripsheetgsafeaddComponent {
           this.formTripsheet.patchValue({
             tripLinkYN:""
           }); 
-        }        
-          
+        }   
+        if(this.selectedTripSheetDetails.tripType=="C"){
+          this.formTripsheet.controls['closingKMR'].clearValidators();
+          this.formTripsheet.controls['distanceTripKM'].clearValidators();
+        }
+        else{      
+          this.formTripsheet.controls['closingKMR'].setValidators([Validators.required]);
+          this.formTripsheet.controls['distanceTripKM'].setValidators([Validators.required]);
+        }
+        
+        this.formTripsheet.controls['closingKMR'].updateValueAndValidity();  
+        this.formTripsheet.controls['distanceTripKM'].updateValueAndValidity();        
+              
         this.editMode = true;
         this.createdBy = this.selectedTripSheetDetails.createdBy + " " + this.selectedTripSheetDetails.createdDate;
         this.modifiedBy = this.selectedTripSheetDetails.modifiedBy + " " + this.selectedTripSheetDetails.modifiedDate; 
@@ -290,7 +348,14 @@ export class TripsheetgsafeaddComponent {
     return this.formTripsheet.get("drExpList") as FormArray;
   }
 
+  get formCmpExpTypeArray() {
+    return this.formTripsheet.get("cmpExpList") as FormArray;
+  }
   
+  get formAdblueArray() {
+    return this.formTripsheet.get("adblueList") as FormArray;
+  }
+
   createDriverArray() {
     return this.formBuilder.group({
       pmtId: [''],
@@ -303,8 +368,20 @@ export class TripsheetgsafeaddComponent {
     });
   }
   
+  createAdblueArray() {
+    return this.formBuilder.group({
+      pmtId: [''],
+      issueBranch: [''],
+      issueDate: [''],
+      issueParticulars: [''],
+      adblueLtrs: [''],
+      adblueAmt: [''], 
+    });
+  }
+  
   createRouteArray() {
     return this.formBuilder.group({
+      refTbl: [''],
       loadId: [''],
       loadBranch:[''],
       loadDate: [''],
@@ -314,6 +391,8 @@ export class TripsheetgsafeaddComponent {
       loadingFrom: [''],
       loadingTo: [''],
       hireAmt: [''],
+      amtLd: [''],
+      amtUnLd: [''],
       reportDate : [''],
       unloadDate: [''],
       detenDays: [''],
@@ -348,9 +427,32 @@ export class TripsheetgsafeaddComponent {
       expAmt:  [''],
     });
   }
- 
-  selectNewEvent(item: any) {  
-    this.requestmodel.strRequest = item.dataId;
+
+  createTripCmpExpArray() {
+    return this.formBuilder.group({
+      enrouteExpId:  [''],
+      expId:  [''],
+      expParticulars:  [''],
+      expAmt:  [''],
+    });
+  }
+
+  onTripTypeChange(e:any){
+    if(e.target.value=="C"){
+      this.formTripsheet.controls['closingKMR'].clearValidators();
+      this.formTripsheet.controls['distanceTripKM'].clearValidators();
+    }
+    else{      
+      this.formTripsheet.controls['closingKMR'].setValidators([Validators.required]);
+      this.formTripsheet.controls['distanceTripKM'].setValidators([Validators.required]);
+    }
+    
+    this.formTripsheet.controls['closingKMR'].updateValueAndValidity();  
+    this.formTripsheet.controls['distanceTripKM'].updateValueAndValidity();    
+  }
+
+  selectNewEvent(e:any) {      
+    this.requestmodel.strRequest = e.dataId;
     this.requestmodel.strRequest1 = this.year;
     this.tripSheetService.getNextTripNo(this.requestmodel).subscribe((res: Responsemodel) => {
       this.responseDetails = res;
@@ -362,12 +464,13 @@ export class TripsheetgsafeaddComponent {
           this.formTripsheet.controls['openingKMR'].enable();   
           this.formTripsheet.controls['opBalDriver'].enable();  
         }     
-        else{            
-          this.formTripsheet.controls['openingKMR'].disable();  
+        else{ 
+          if(this.editMode){
+            this.formTripsheet.controls['openingKMR'].disable(); 
+          }         
           this.formTripsheet.controls['opBalDriver'].disable();     
         }     
-        this.getDslMileage(item.dataId);
-        this.getOpeningBal(item.dataId);        
+        this.getDslMileage(e.dataId);       
       }
       else {
         this.toastrService.warning(this.responseDetails.message);
@@ -376,9 +479,7 @@ export class TripsheetgsafeaddComponent {
         });  
       }   
     });  
-  }
-
-   
+  }   
 
   onChangeSearch(search: string) {
     // fetch remote data from here
@@ -390,7 +491,7 @@ export class TripsheetgsafeaddComponent {
   }
 
   startWithFilter = function (vehicleList: Dropdownmodel[], query: string): any[] {
-    return vehicleList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return vehicleList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };  
   
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -419,11 +520,14 @@ export class TripsheetgsafeaddComponent {
     });
   }
 
-  getOpeningBal(e:any) {
+  getOpeningBal(){
     var selectedDataValue = this.formTripsheet.getRawValue();
-    this.filter.filterStr = e;
+   
+    this.filter.filterStr = selectedDataValue.vehicleMasterID.dataId ;
     this.filter.filterStr1 = selectedDataValue.tripNo ;
     this.filter.filterStr2 = this.year;
+    this.filter.filterStr3 = selectedDataValue.driverMasterID.dataId;
+    this.filter.search = selectedDataValue.stmtDate ;
            
     this.commonService.getOpeningBal(this.filter).subscribe((res: Reportmodel) => {
       this.formTripsheet.patchValue({
@@ -432,6 +536,13 @@ export class TripsheetgsafeaddComponent {
         //avgDslRate: res.filterStr3,
       });       
     });
+  }
+
+  refreshOpBal(){
+    this.getOpeningBal();
+    setTimeout(() => {
+      this.calTotal();      
+    }, 1000);
   }
   
 
@@ -457,8 +568,10 @@ export class TripsheetgsafeaddComponent {
     var totalDslQty = 0;
     var issuedDslAmt = 0;
     var fastagAmount = 0;
+    var expensesByComp = 0;
     var paidDriverAdvance = 0;
     var tripTotalFreight = 0;  
+    var totalAdblueExp = 0;
 
     var deptDate = new Date(selectedDataValue.deptDate);
     var endDate = new Date(selectedDataValue.endDate);    
@@ -474,7 +587,9 @@ export class TripsheetgsafeaddComponent {
       this.formDriverArray.clear();
       this.formRouteArray.clear();
       this.formDieselArray.clear();
+      this.formAdblueArray.clear();
       this.formFasttagArray.clear();
+      this.formCmpExpTypeArray.clear();
       
       for (let i = 0; i < res.driverList.length; i++) {
         this.formDriverArray.push(this.createDriverArray());
@@ -493,8 +608,26 @@ export class TripsheetgsafeaddComponent {
         this.formDriverArray.controls[i].get("amountPaid")?.disable();
         this.formDriverArray.controls[i].get("remarks")?.disable();
       }
+      for (let i = 0; i < res.adblueList.length; i++) {
+        this.formAdblueArray.push(this.createAdblueArray());
+        this.formAdblueArray.controls[i].get("pmtId")?.setValue(res.adblueList[i].pmtId);
+        this.formAdblueArray.controls[i].get("issueBranch")?.setValue(res.adblueList[i].issueBranch);
+        this.formAdblueArray.controls[i].get("issueDate")?.setValue(this.commonService.formatDate(res.adblueList[i].issueDate));
+        this.formAdblueArray.controls[i].get("issueParticulars")?.setValue(res.adblueList[i].issueParticulars);
+        this.formAdblueArray.controls[i].get("adblueLtrs")?.setValue(res.adblueList[i].adblueLtrs);
+        this.formAdblueArray.controls[i].get("adblueAmt")?.setValue(res.adblueList[i].adblueAmt);
+        
+        totalAdblueExp = totalAdblueExp + parseFloat(res.adblueList[i].adblueAmt);
+
+        this.formAdblueArray.controls[i].get("issueBranch")?.disable();
+        this.formAdblueArray.controls[i].get("issueDate")?.disable();
+        this.formAdblueArray.controls[i].get("issueParticulars")?.disable();
+        this.formAdblueArray.controls[i].get("adblueLtrs")?.disable();
+        this.formAdblueArray.controls[i].get("adblueAmt")?.disable();
+      }      
       for (let i = 0; i < res.routeList.length; i++) {
         this.formRouteArray.push(this.createRouteArray());
+        this.formRouteArray.controls[i].get("refTbl")?.setValue(res.routeList[i].refTbl);
         this.formRouteArray.controls[i].get("loadId")?.setValue(res.routeList[i].loadId);
         this.formRouteArray.controls[i].get("loadBranch")?.setValue(res.routeList[i].loadBranch);
         this.formRouteArray.controls[i].get("loadDate")?.setValue(this.commonService.formatDate(res.routeList[i].loadDate));
@@ -508,6 +641,7 @@ export class TripsheetgsafeaddComponent {
 
         tripTotalFreight = tripTotalFreight + parseFloat(res.routeList[i].hireAmt);
 
+        this.formRouteArray.controls[i].get("refTbl")?.disable();
         this.formRouteArray.controls[i].get("loadBranch")?.disable();
         this.formRouteArray.controls[i].get("loadDate")?.disable();
         this.formRouteArray.controls[i].get("loadType")?.disable();
@@ -563,6 +697,19 @@ export class TripsheetgsafeaddComponent {
           this.formFasttagArray.controls[i].get("remarks")?.disable();
         }
       }
+      for (let i = 0; i < res.cmpExpList.length; i++) {
+        this.formCmpExpTypeArray.push(this.createTripCmpExpArray());
+        this.formCmpExpTypeArray.controls[i].get("enrouteExpId")?.setValue(res.cmpExpList[i].enrouteExpId);
+        this.formCmpExpTypeArray.controls[i].get("expId")?.setValue(res.cmpExpList[i].expId);
+        this.formCmpExpTypeArray.controls[i].get("expParticulars")?.setValue(res.cmpExpList[i].expParticulars);
+        this.formCmpExpTypeArray.controls[i].get("expAmt")?.setValue(res.cmpExpList[i].expAmt);
+
+        expensesByComp = expensesByComp + parseFloat(res.cmpExpList[i].expAmt);
+
+        this.formCmpExpTypeArray.controls[i].get("expId")?.disable();
+        this.formCmpExpTypeArray.controls[i].get("expParticulars")?.disable();
+        this.formCmpExpTypeArray.controls[i].get("expAmt")?.disable();
+      }
      
       var bhattaRate =selectedDataValue.bhattaRate == ""? 0: parseFloat(selectedDataValue.bhattaRate);
       var avgDslRate = 0;
@@ -574,10 +721,12 @@ export class TripsheetgsafeaddComponent {
         issuedDslAmt: issuedDslAmt.toFixed(2), 
         fastagAmount: fastagAmount.toFixed(2), 
         avgDslRate: avgDslRate.toFixed(2), 
+        expensesByComp: expensesByComp.toFixed(2),  
         // totalBhattaDays: totalBhattaDays,
         // bhattaAmt: (bhattaRate * totalBhattaDays).toFixed(2), 
         tripTotalFreight: tripTotalFreight.toFixed(2),
         paidDriverAdvance: paidDriverAdvance.toFixed(2),
+        totalAdblueExp: totalAdblueExp.toFixed(2),
       });
       this.calcDieselAmt();
     }); 
@@ -585,14 +734,23 @@ export class TripsheetgsafeaddComponent {
 
   getTripSheetInnerGridList(): void {
     this.requestmodel.strRequest= this.selectedTripSheetDetails.tripId;
-
+    var tripTotalFreight = 0;
     this.tripSheetService.getTripMasterInnerGridList(this.requestmodel).subscribe((res: Tripmastermodel) => {
       //this.tripsheetmodel = res;
       this.formDriverArray.clear();
       this.formRouteArray.clear();
       this.formDieselArray.clear();
+      this.formAdblueArray.clear();
       this.formFasttagArray.clear();
-      
+      this.formDrExpTypeArray.clear(); 
+      this.formCmpExpTypeArray.clear(); 
+
+      if((res.drExpList?res.drExpList.length:0)==0){
+        this.formDrExpTypeArray.push(this.createTripDrExpArray());
+      }
+      if((res.cmpExpList?res.cmpExpList.length:0)==0){
+        this.formCmpExpTypeArray.push(this.createTripCmpExpArray());
+      }
       for (let i = 0; i < res.driverList.length; i++) {
         this.formDriverArray.push(this.createDriverArray());
         this.formDriverArray.controls[i].get("pmtId")?.setValue(res.driverList[i].pmtId);
@@ -600,8 +758,7 @@ export class TripsheetgsafeaddComponent {
         this.formDriverArray.controls[i].get("pmtDate")?.setValue(this.commonService.formatDate(res.driverList[i].pmtDate));
         this.formDriverArray.controls[i].get("pmtType")?.setValue(res.driverList[i].pmtType);
         this.formDriverArray.controls[i].get("amountPaid")?.setValue(res.driverList[i].amountPaid);
-        this.formDriverArray.controls[i].get("remarks")?.setValue(res.driverList[i].remarks);
-        
+        this.formDriverArray.controls[i].get("remarks")?.setValue(res.driverList[i].remarks);        
         
         this.formDriverArray.controls[i].get("pmtBranch")?.disable();
         this.formDriverArray.controls[i].get("pmtDate")?.disable();
@@ -611,6 +768,7 @@ export class TripsheetgsafeaddComponent {
       }
       for (let i = 0; i < res.routeList.length; i++) {
         this.formRouteArray.push(this.createRouteArray());
+        this.formRouteArray.controls[i].get("refTbl")?.setValue(res.routeList[i].refTbl);
         this.formRouteArray.controls[i].get("loadId")?.setValue(res.routeList[i].loadId);
         this.formRouteArray.controls[i].get("loadBranch")?.setValue(res.routeList[i].loadBranch);
         this.formRouteArray.controls[i].get("loadDate")?.setValue(this.commonService.formatDate(res.routeList[i].loadDate));
@@ -620,11 +778,16 @@ export class TripsheetgsafeaddComponent {
         this.formRouteArray.controls[i].get("loadingFrom")?.setValue(res.routeList[i].loadingFrom);
         this.formRouteArray.controls[i].get("loadingTo")?.setValue(res.routeList[i].loadingTo);
         this.formRouteArray.controls[i].get("hireAmt")?.setValue(res.routeList[i].hireAmt);
-        this.formRouteArray.controls[i].get("reportDate")?.setValue(res.routeList[i].reportDate);
-        this.formRouteArray.controls[i].get("unloadDate")?.setValue(res.routeList[i].unloadDate);
+        this.formRouteArray.controls[i].get("amtLd")?.setValue(res.routeList[i].amtLd);
+        this.formRouteArray.controls[i].get("amtUnLd")?.setValue(res.routeList[i].amtUnLd);        
+        this.formRouteArray.controls[i].get("reportDate")?.setValue(this.commonService.formatDate(res.routeList[i].reportDate));
+        this.formRouteArray.controls[i].get("unloadDate")?.setValue(this.commonService.formatDate(res.routeList[i].unloadDate));
         this.formRouteArray.controls[i].get("detenDays")?.setValue(res.routeList[i].detenDays);
         this.formRouteArray.controls[i].get("remarks")?.setValue(res.routeList[i].remarks);
 
+        tripTotalFreight = tripTotalFreight + parseFloat(res.routeList[i].hireAmt);
+
+        this.formRouteArray.controls[i].get("refTbl")?.disable();
         this.formRouteArray.controls[i].get("loadBranch")?.disable();
         this.formRouteArray.controls[i].get("loadDate")?.disable();
         this.formRouteArray.controls[i].get("loadType")?.disable();
@@ -653,7 +816,21 @@ export class TripsheetgsafeaddComponent {
         this.formDieselArray.controls[i].get("amount")?.disable();
         this.formDieselArray.controls[i].get("remarks")?.disable();
       }
+      for (let i = 0; i < res.adblueList.length; i++) {
+        this.formAdblueArray.push(this.createAdblueArray());
+        this.formAdblueArray.controls[i].get("pmtId")?.setValue(res.adblueList[i].pmtId);
+        this.formAdblueArray.controls[i].get("issueBranch")?.setValue(res.adblueList[i].issueBranch);
+        this.formAdblueArray.controls[i].get("issueDate")?.setValue(this.commonService.formatDate(res.adblueList[i].issueDate));
+        this.formAdblueArray.controls[i].get("issueParticulars")?.setValue(res.adblueList[i].issueParticulars);
+        this.formAdblueArray.controls[i].get("adblueLtrs")?.setValue(res.adblueList[i].adblueLtrs);
+        this.formAdblueArray.controls[i].get("adblueAmt")?.setValue(res.adblueList[i].adblueAmt);
 
+        this.formAdblueArray.controls[i].get("issueBranch")?.disable();
+        this.formAdblueArray.controls[i].get("issueDate")?.disable();
+        this.formAdblueArray.controls[i].get("issueParticulars")?.disable();
+        this.formAdblueArray.controls[i].get("adblueLtrs")?.disable();
+        this.formAdblueArray.controls[i].get("adblueAmt")?.disable();
+      }      
       for (let i = 0; i < res.fasttagList.length; i++) {
         this.formFasttagArray.push(this.createFasttagArray());
         this.formFasttagArray.controls[i].get("detailID")?.setValue(res.fasttagList[i].detailID);
@@ -676,7 +853,21 @@ export class TripsheetgsafeaddComponent {
         this.formDrExpTypeArray.controls[i].get("expParticulars")?.disable();
         this.formDrExpTypeArray.controls[i].get("expAmt")?.disable();
       }
-      
+      for (let i = 0; i < res.cmpExpList.length; i++) {
+        this.formCmpExpTypeArray.push(this.createTripCmpExpArray());
+        this.formCmpExpTypeArray.controls[i].get("enrouteExpId")?.setValue(res.cmpExpList[i].enrouteExpId);
+        this.formCmpExpTypeArray.controls[i].get("expId")?.setValue(res.cmpExpList[i].expId);
+        this.formCmpExpTypeArray.controls[i].get("expParticulars")?.setValue(res.cmpExpList[i].expParticulars);
+        this.formCmpExpTypeArray.controls[i].get("expAmt")?.setValue(res.cmpExpList[i].expAmt);
+
+        this.formCmpExpTypeArray.controls[i].get("expId")?.disable();
+        this.formCmpExpTypeArray.controls[i].get("expParticulars")?.disable();
+        this.formCmpExpTypeArray.controls[i].get("expAmt")?.disable();
+      }
+       this.formTripsheet.patchValue({ 
+        tripTotalFreight: tripTotalFreight.toFixed(2),
+      });
+      this.calcDieselAmt();
     });
   }
 
@@ -700,18 +891,23 @@ export class TripsheetgsafeaddComponent {
     var bhattaAmt = selectedDataValue.bhattaAmt==''?0:parseFloat(selectedDataValue.bhattaAmt);
     var opBalDriver = selectedDataValue.opBalDriver==''?0:parseFloat(selectedDataValue.opBalDriver);
     var paidDriverAdvance = selectedDataValue.paidDriverAdvance==''?0:parseFloat(selectedDataValue.paidDriverAdvance);
+    var totalAdblueExp = selectedDataValue.totalAdblueExp==''?0:parseFloat(selectedDataValue.totalAdblueExp);
     var expensesByDriver = selectedDataValue.expensesByDriver==''?0:parseFloat(selectedDataValue.expensesByDriver);
     var onTimeIncentiveAmt = selectedDataValue.onTimeIncentiveAmt==''?0:parseFloat(selectedDataValue.onTimeIncentiveAmt);
     var multiDelIncentiveAmt = selectedDataValue.multiDelIncentiveAmt==''?0:parseFloat(selectedDataValue.multiDelIncentiveAmt);
     var penaltyChargedToDr = selectedDataValue.penaltyChargedToDr==''?0:parseFloat(selectedDataValue.penaltyChargedToDr);
     var dieselPassedAmt = selectedDataValue.dieselPassedAmt==''?0:parseFloat(selectedDataValue.dieselPassedAmt);
     var fastagAmount = selectedDataValue.fastagAmount==''?0:parseFloat(selectedDataValue.fastagAmount);
+    var expensesByComp = selectedDataValue.expensesByComp==''?0:parseFloat(selectedDataValue.expensesByComp);
+    var totalLoading = selectedDataValue.totalLoading ==''?0:parseFloat(selectedDataValue.totalLoading);
+    var totalUnloading = selectedDataValue.totalUnloading ==''?0:parseFloat(selectedDataValue.totalUnloading);
    
     var totalDriverAc =  dieselPassedAmt + expensesByDriver + bhattaAmt 
+                        + totalLoading + totalUnloading 
                       + onTimeIncentiveAmt + multiDelIncentiveAmt - penaltyChargedToDr;
-    var tripBalance = totalDriverAc - opBalDriver - paidDriverAdvance - issuedDslAmt;
+    var tripBalance = totalDriverAc + opBalDriver - paidDriverAdvance - totalAdblueExp - issuedDslAmt;
     var netTripBalance = tripBalance + recdFromDriver - paidToDriver;
-    var tripTotalExpenses = totalDriverAc + fastagAmount; 
+    var tripTotalExpenses = totalDriverAc + fastagAmount + expensesByComp; 
 
     this.formTripsheet.patchValue({
       bhattaAmt: bhattaAmt.toFixed(2),
@@ -720,6 +916,24 @@ export class TripsheetgsafeaddComponent {
       netTripBalance: netTripBalance.toFixed(2),
       tripTotalExpenses: tripTotalExpenses.toFixed(2),
     });  
+  }
+
+  calLoadingAmt(){    
+    var totalLoading = 0, totalUnloading = 0;
+    var selectedDataValue = this.formTripsheet.getRawValue();
+    for (let i = 0; i < selectedDataValue.routeList.length; i++) {
+      if(selectedDataValue.routeList[i].amtLd!=''){
+        totalLoading = totalLoading + parseFloat(selectedDataValue.routeList[i].amtLd);
+      }
+      if(selectedDataValue.routeList[i].amtUnLd!=''){
+        totalUnloading = totalUnloading + parseFloat(selectedDataValue.routeList[i].amtUnLd);
+      }
+    }
+    this.formTripsheet.patchValue({
+      totalLoading: totalLoading.toFixed(2),
+      totalUnloading: totalUnloading.toFixed(2),
+    });
+    this.calTotal();
   }
 
   calDetentionDays(){    
@@ -758,26 +972,39 @@ export class TripsheetgsafeaddComponent {
       });  
     }
   }
-
-  deleteTripsheetForm(): void {
-    this.requestmodel.strRequest =this.selectedTripSheetDetails.tripId;
-    if (confirm("Are you sure, you want to delete this?")) {
-      this.tripSheetService.tripMasterDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
-        this.responseDetails = res;
-        if (this.responseDetails.status) {
-          this.toastrService.success(this.responseDetails.message);
-          this.formTripsheet.reset();
-          this.route.navigate(['/tripsheetlist']);
-        }
-        else {
-          this.toastrService.warning(this.responseDetails.message);
-        }
-      });
+  
+  addItem(index: number): void { 
+    var selectedDataValue = this.formTripsheet.getRawValue();
+    if (selectedDataValue.drExpList[index].expId != "" && 
+      selectedDataValue.drExpList[index].expAmt != "" ) {
+      this.formDrExpTypeArray.push(this.createTripDrExpArray());      
+    } 
+    else {
+      this.toastrService.warning("Please select Required Fields ");
+    }
+  }
+  
+  removeItem(index: number){ 
+    if (confirm("Are you sure, you want to delete this row?")) {
+      this.formDrExpTypeArray.removeAt(index);
+      this.onExpAmt();
     }
   }  
-
-  exit(): void {    
-    this.route.navigate(['/tripsheetlist']);
+  addItemFasttag(index: number): void { 
+    var selectedDataValue = this.formTripsheet.getRawValue();
+    if (selectedDataValue.fasttagList[index].ftAmount != "") {
+      this.formFasttagArray.push(this.createFasttagArray());      
+    } 
+    else {
+      this.toastrService.warning("Please select Required Fields ");
+    }
+  }
+  
+  removeItemFasttag(index: number){ 
+    if (confirm("Are you sure, you want to delete this row?")) {
+      this.formFasttagArray.removeAt(index);
+      this.onFastTagAmt();
+    }
   }
 
   calcDieselAmt(){     
@@ -835,22 +1062,41 @@ export class TripsheetgsafeaddComponent {
     });
     this.calTotal();
   }
-    
-  removeItem(index: number){ 
-    if (confirm("Are you sure, you want to delete this row?")) {
-      this.formDrExpTypeArray.removeAt(index);
-      this.onExpAmt();
+  
+  onFastTagAmt(){    
+    var fastagAmount = 0;
+    var selectedDataValue = this.formTripsheet.getRawValue();
+    for (let i = 0; i < selectedDataValue.fasttagList.length; i++) {
+      if(selectedDataValue.fasttagList[i].ftAmount!=''){
+        fastagAmount = fastagAmount + parseFloat(selectedDataValue.fasttagList[i].ftAmount);
+      }
     }
+    this.formTripsheet.patchValue({
+      fastagAmount: fastagAmount.toFixed(2),
+    });
+    this.calTotal();
   }
-
-  addItem(index: number): void { 
-    if (this.formDrExpTypeArray.value[index].expId != "" && 
-      this.formDrExpTypeArray.value[index].expAmt != "" ) {
-      this.formDrExpTypeArray.push(this.createTripDrExpArray());      
-    } 
-    else {
-      this.toastrService.warning("Please select Required Fields ");
+    
+  deleteTripsheetForm(): void {
+    this.requestmodel.strRequest =this.selectedTripSheetDetails.tripId;;
+    this.requestmodel.strRequest1 = this.loggedInUserID;
+    if (confirm("Are you sure, you want to delete this?")) {
+      this.tripSheetService.tripMasterDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
+        this.responseDetails = res;
+        if (this.responseDetails.status) {
+          this.toastrService.success(this.responseDetails.message);
+          this.formTripsheet.reset();
+          this.route.navigate(['/tripsheetgsafe']);
+        }
+        else {
+          this.toastrService.warning(this.responseDetails.message);
+        }
+      });
     }
+  }  
+
+  exit(): void {    
+    this.route.navigate(['/tripsheetgsafe']);
   }
 
   //Submit user form details //
@@ -929,6 +1175,7 @@ export class TripsheetgsafeaddComponent {
     this.tripsheetmodel.endDate = selectedDataValue.endDate;
     this.tripsheetmodel.stmtDate = selectedDataValue.stmtDate;
     this.tripsheetmodel.tripStatus = selectedDataValue.tripStatus?"Y":"N";
+    this.tripsheetmodel.tripType = selectedDataValue.tripType;
     this.tripsheetmodel.driverMasterID = selectedDataValue.driverMasterID.dataId;
     this.tripsheetmodel.definedMileage = selectedDataValue.definedMileage.toString();
     this.tripsheetmodel.closingKMR = selectedDataValue.closingKMR.toString();
@@ -940,8 +1187,11 @@ export class TripsheetgsafeaddComponent {
     this.tripsheetmodel.dieselPassedAmt= selectedDataValue.dieselPassedAmt.toString();
     this.tripsheetmodel.opBalDriver= selectedDataValue.opBalDriver.toString();
     this.tripsheetmodel.paidDriverAdvance= selectedDataValue.paidDriverAdvance.toString();
+    this.tripsheetmodel.totalAdblueExp= selectedDataValue.totalAdblueExp.toString();
     this.tripsheetmodel.expensesByDriver= selectedDataValue.expensesByDriver.toString();
     this.tripsheetmodel.bhattaAmt= selectedDataValue.bhattaAmt.toString();
+    this.tripsheetmodel.totalLoading= selectedDataValue.totalLoading.toString();
+    this.tripsheetmodel.totalUnloading= selectedDataValue.totalUnloading.toString();
     this.tripsheetmodel.onTimeIncentiveAmt = selectedDataValue.onTimeIncentiveAmt.toString();
     this.tripsheetmodel.multiDelIncentiveAmt = selectedDataValue.multiDelIncentiveAmt.toString();
     this.tripsheetmodel.penaltyChargedToDr = selectedDataValue.penaltyChargedToDr.toString();
@@ -952,6 +1202,7 @@ export class TripsheetgsafeaddComponent {
     this.tripsheetmodel.paidToDriver = selectedDataValue.paidToDriver.toString();
     this.tripsheetmodel.netTripBalance= selectedDataValue.netTripBalance.toString();
     this.tripsheetmodel.fastagAmount= selectedDataValue.fastagAmount.toString();
+    this.tripsheetmodel.expensesByComp= selectedDataValue.expensesByComp.toString();
     this.tripsheetmodel.tripTotalFreight= selectedDataValue.tripTotalFreight.toString();
     this.tripsheetmodel.tripTotalExpenses= selectedDataValue.tripTotalExpenses.toString();
     this.tripsheetmodel.tripCloseDt= selectedDataValue.tripCloseDt;
@@ -964,6 +1215,7 @@ export class TripsheetgsafeaddComponent {
     this.tripsheetmodel.driverList = [];
     this.tripsheetmodel.routeList = [];
     this.tripsheetmodel.dieselList = [];
+    this.tripsheetmodel.adblueList = [];
     this.tripsheetmodel.fasttagList = [];
     this.tripsheetmodel.drExpList = [];
     this.tripsheetmodel.cmpExpList = [];
@@ -981,12 +1233,27 @@ export class TripsheetgsafeaddComponent {
         })
       }
     }
+
+    for (let i = 0; i < selectedDataValue.adblueList.length; i++) {
+      if(selectedDataValue.adblueList[i].pmtId!=''){
+        this.tripsheetmodel.adblueList.push({
+          'tripId':"",
+          'pmtId': selectedDataValue.adblueList[i].pmtId,
+          'issueBranch':  selectedDataValue.adblueList[i].issueBranch,
+          'issueDate':  selectedDataValue.adblueList[i].issueDate,
+          'issueParticulars':  selectedDataValue.adblueList[i].issueParticulars.toString().toUpperCase(),
+          'adblueLtrs':  selectedDataValue.adblueList[i].adblueLtrs.toString(),
+          'adblueAmt':  selectedDataValue.adblueList[i].adblueAmt.toString(),
+        })
+      }
+    }
     
     for (let i = 0; i < selectedDataValue.routeList.length; i++) {
       if(selectedDataValue.routeList[i].loadId!=''){
         var loadingfrom= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingFrom) 
         var loadingto= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingTo) 
         this.tripsheetmodel.routeList.push({
+          'refTbl': selectedDataValue.routeList[i].refTbl,
           'loadId': selectedDataValue.routeList[i].loadId,
           'loadBranch': selectedDataValue.routeList[i].loadBranch,
           'loadDate':  selectedDataValue.routeList[i].loadDate,
@@ -1001,6 +1268,8 @@ export class TripsheetgsafeaddComponent {
           'unloadWt':  '',
           'extDetention':'',
           'hireAmt':  selectedDataValue.routeList[i].hireAmt.toString(),
+          'amtLd': selectedDataValue.routeList[i].amtLd.toString(),
+          'amtUnLd':selectedDataValue.routeList[i].amtUnLd.toString(),
           'reportDate':  selectedDataValue.routeList[i].reportDate,
           'unloadDate':  selectedDataValue.routeList[i].unloadDate,
           'detenDays':  selectedDataValue.routeList[i].detenDays.toString(),
@@ -1023,7 +1292,7 @@ export class TripsheetgsafeaddComponent {
     }
     
     for (let i = 0; i < selectedDataValue.fasttagList.length; i++) {
-      if(selectedDataValue.fasttagList[i].detailID!=''){
+      if(selectedDataValue.fasttagList[i].ftAmount!=''){
         this.tripsheetmodel.fasttagList.push({
           'detailID': selectedDataValue.fasttagList[i].detailID,
           'transDate': selectedDataValue.fasttagList[i].transDate,
@@ -1039,6 +1308,17 @@ export class TripsheetgsafeaddComponent {
           'expId': selectedDataValue.drExpList[i].expId,
           'expParticulars':  selectedDataValue.drExpList[i].expParticulars.toString().toUpperCase(),
           'expAmt':  selectedDataValue.drExpList[i].expAmt.toString(),
+         })
+      }
+    }
+
+    for (let i = 0; i < selectedDataValue.cmpExpList.length; i++) {
+      if(selectedDataValue.cmpExpList[i].enrouteExpId!=''){
+        this.tripsheetmodel.cmpExpList.push({
+          'enrouteExpId': selectedDataValue.cmpExpList[i].enrouteExpId,
+          'expId': selectedDataValue.cmpExpList[i].expId,
+          'expParticulars':  selectedDataValue.cmpExpList[i].expParticulars.toString().toUpperCase(),
+          'expAmt':  selectedDataValue.cmpExpList[i].expAmt.toString(),
          })
       }
     }

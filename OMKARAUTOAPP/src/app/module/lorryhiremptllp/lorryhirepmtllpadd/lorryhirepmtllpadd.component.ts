@@ -21,7 +21,7 @@ import { DocRenewalEntryService } from 'src/app/services/docrenewalentry.service
   styleUrls: ['./lorryhirepmtllpadd.component.css']
 })
 export class LorryhirepmtllpaddComponent {
- onAcBranchShow=true;
+  onAcBranchShow=true;
   loggedInUserID: string = '';
   year: string = '';
   isPopupOpen= false;
@@ -167,6 +167,7 @@ export class LorryhirepmtllpaddComponent {
     this.getBenList();
     this.getYearList();
     this.chkMandatoryRequired();
+    this.chkOnacMandatory();
     this.getBrokerListNew();
     this.selectedLorryhiremaster = this.lorryhirepmtService.getLorryhiremasterDetails(); 
 
@@ -394,8 +395,6 @@ export class LorryhirepmtllpaddComponent {
     this.challanInputDtls.filterStr2 =selectedDataVal.arrayList[index].challanBranch;
     this.challanInputDtls.filterStr3 = selectedDataVal.arrayList[index].challanNo;
     this.lorryhirepmtService.getLorryHireChallanDetailViewLLP(this.challanInputDtls).subscribe((res) => {
-      this.thire = selectedDataVal.arrayList[index].hireAmt;
-      this.chlno = selectedDataVal.arrayList[index].challanNo;  
       this.trkno= res.truckNo;
       this.thire= res.totalHire;
       this.totalAdv= res.totalAdvance;
@@ -411,7 +410,6 @@ export class LorryhirepmtllpaddComponent {
     this.isPopupOpen = false;
   }
  
-
   getYearList():void{
     this.commonService.getYearList().subscribe((res) => {
       this.yearList = res;
@@ -434,15 +432,11 @@ export class LorryhirepmtllpaddComponent {
     this.requestmodel.strRequest1 = "onAcBranchYN";
     this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
       if(res.status){
-        if(res.message=="Y"){
+        if(res.message=="H"){
           this.onAcBranchShow =true; 
-        }
-        else{
-          this.onAcBranchShow =false; 
         }
       };
     });
-
   }
 
   
@@ -457,7 +451,10 @@ export class LorryhirepmtllpaddComponent {
         else{
           this.formUser.controls['chequePayeeName'].clearValidators(); 
         }
-        this.formUser.controls['chequePayeeName'].updateValueAndValidity(); 
+        this.formUser.controls['chequePayeeName'].updateValueAndValidity();  
+        if(res.message=="H"){
+          this.formUser.controls['chequePayeeName'].disable();
+        }
       };
     });
 
@@ -514,7 +511,7 @@ export class LorryhirepmtllpaddComponent {
   }
 
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   addItem(i: number): void {
@@ -683,7 +680,7 @@ export class LorryhirepmtllpaddComponent {
       return;
     }
     if(selectedData.pmtType==""){
-      this.toasterService.warning("Plaese Select Pmt Type");
+      this.toasterService.warning("Please Select Pmt Type");
       this.formArray.controls[i].get("challanNo")?.setValue("");
       return;
     }
@@ -966,7 +963,7 @@ export class LorryhirepmtllpaddComponent {
     this.lorryhiremastermodel.remarks = selectedDataVal.remarks.toString().toUpperCase();
     this.lorryhiremastermodel.yearId = this.year.toString();
     this.lorryhiremastermodel.modifyRemarks= selectedDataVal.modifyRemarks.toString().toUpperCase();
-       this.lorryhiremastermodel.brokerId = selectedDataVal.brokerId.dataId;
+    this.lorryhiremastermodel.brokerId = selectedDataVal.brokerId.dataId;
     this.lorryhiremastermodel.loggedInUserID = this.loggedInUserID; 
 
     this.lorryhiremastermodel.lhpmDetails = [];
@@ -1069,6 +1066,19 @@ export class LorryhirepmtllpaddComponent {
           'balPaid'	:  "",
           'balDed'	:  "",
           'balDue' :  "",
+          // 'verifiedYN': "",
+          // 'verifiedDate':"",
+          // 'verifiedBy': "",
+          // 'approvedYN': "",
+          // 'approvedDate':"",
+          // 'approvedBy': "",
+          // 'downloadYN': "",
+          // 'downloadDate':"",
+          // 'downloadBy': "",
+           'bankDoneYN': "",
+          // 'bankDoneDate':"",
+          // 'bankDoneBy': "",
+          'selected':true,
         });
       }
     }

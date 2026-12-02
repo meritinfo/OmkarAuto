@@ -1,5 +1,6 @@
 ﻿using Consignment.Models;
 using Consignment.Repository;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using Shared.Models;
 
 namespace Consignment.Business
@@ -39,6 +40,10 @@ namespace Consignment.Business
         {
             return await challanRepository.GetConsignmentId(request);
         }
+        public async Task<ChallanMasterModel> GetChallanGdmSearchDetail(RequestModel requestModel)
+        {
+            return await challanRepository.GetChallanGdmSearchDetail(requestModel);
+        }
         public async Task<ChallanMasterModel> GetChallanDetailsFromLR(RequestModel request)
         {
             return await challanRepository.GetChallanDetailsFromLR(request);
@@ -50,6 +55,10 @@ namespace Consignment.Business
         public async Task<ResponseModel> CheckChallanPrepForLr(RequestModel request)
         {
             return await challanRepository.CheckChallanPrepForLr(request);
+        }
+        public async Task<ResponseModel> CheckChallanPrepForGdm(RequestModel request)
+        {
+            return await challanRepository.CheckChallanPrepForGdm(request);
         }
         public async Task<ChallanMasterModel> GetChallanEnqInnerGridList(RequestModel request)
         {
@@ -74,6 +83,10 @@ namespace Consignment.Business
         public async Task<ResponseModel> GetBranchPanApiUse(RequestModel requestModel)
         {
             return await challanRepository.GetBranchPanApiUse(requestModel);
+        }
+        public async Task<ChallanMasterModel> GetBrokerPanDetails(RequestModel request)
+        {
+            return await challanRepository.GetBrokerPanDetails(request);
         }
 
     }

@@ -130,9 +130,9 @@ export class DieselstmtaddComponent {
       totalDslLtrs: new FormControl(''),
       totalDslAmt: new FormControl('',[Validators.required]),
       remarks: new FormControl(''),
-      driverId: new FormControl('', [Validators.required]),
-      fromloc: new FormControl('', [Validators.required]),
-      toloc: new FormControl('', [Validators.required]),
+      // driverId: new FormControl('', [Validators.required]),
+      // fromloc: new FormControl('', [Validators.required]),
+      // toloc: new FormControl('', [Validators.required]),
       arrayList: this.formBuilder.array([this.createInitialArray()])        
     });
     
@@ -177,6 +177,7 @@ export class DieselstmtaddComponent {
       transRefNo:  ['', []],
       vehicleNo:  ['', []],
       transDateTime:  [this.loginDate, []],
+      hsdAdvTyps: ['', []],
       dslQty:  ['', []],
       dslRate:  ['', []],
       amount:  ['', []],
@@ -246,7 +247,7 @@ export class DieselstmtaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -270,21 +271,22 @@ export class DieselstmtaddComponent {
     this.requestmodel.strRequest = this.selectedDieselStmtDetails.masterID;
     this.dieselstatementService.getDieselImportInnerGridList(this.requestmodel).subscribe((res) => {
       this.dieselStatementmodel = res;
-      this.formArray.clear();
+      this.formArray.clear();      
       
       for (let i = 0; i < res.dieselStmtDtlsList.length; i++) {
         this.formArray.push(this.createInitialArray());   
         this.formArray.controls[i].get("transRefNo")?.setValue(res.dieselStmtDtlsList[i].transRefNo);
         this.formArray.controls[i].get("vehicleNo")?.setValue(this.vehicleList.find(e => e.dataId == res.dieselStmtDtlsList[i].vehicleMasterId));
         this.formArray.controls[i].get("transDateTime")?.setValue(this.commonService.formatDate(res.dieselStmtDtlsList[i].transDateTime));
+        this.formArray.controls[i].get("hsdAdvTyps")?.setValue(res.dieselStmtDtlsList[i].hsdAdvTyps);
         this.formArray.controls[i].get("dslQty")?.setValue(res.dieselStmtDtlsList[i].dslQty);
         this.formArray.controls[i].get("dslRate")?.setValue(res.dieselStmtDtlsList[i].dslRate);
-        this.formArray.controls[i].get("amount")?.setValue(res.dieselStmtDtlsList[i].amount);
-        
+        this.formArray.controls[i].get("amount")?.setValue(res.dieselStmtDtlsList[i].amount);        
 
         this.formArray.controls[i].get("transRefNo")?.disable();
         this.formArray.controls[i].get("vehicleNo")?.disable();
         this.formArray.controls[i].get("transDateTime")?.disable();
+        this.formArray.controls[i].get("hsdAdvTyps")?.disable();        
         this.formArray.controls[i].get("dslQty")?.disable();
         this.formArray.controls[i].get("dslRate")?.disable();
         this.formArray.controls[i].get("amount")?.disable();
@@ -293,67 +295,77 @@ export class DieselstmtaddComponent {
     });  
   }
 
+           
   data: AOA = [[1, 2]];
-  // wopts: XLSX.WritingOptions = { bookType: 'xlsx', type: 'array' };
-  // fileName: string = 'SheetJS.xlsx';
 
   onFileChange(evt: any) {
-    /* wire up file reader */
+
     const target: DataTransfer = <DataTransfer>(evt.target);
     if (target.files.length !== 1) throw new Error('Cannot use multiple files');
     const reader: FileReader = new FileReader();
     reader.onload = (e: any) => {
-      /* read workbook */
       const bstr: string = e.target.result;
-      const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary', cellText: true, cellDates: true });
-
-      /* grab first sheet */
+      const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary', cellText: false, cellDates: true, raw: true});
       const wsname: string = wb.SheetNames[0];
       const ws: XLSX.WorkSheet = wb.Sheets[wsname];
-
-      /* save data */
+      
       this.data = <AOA>(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, dateNF: 'dd-MM-yyyy HH:mm:ss' }));
-
-      var selectedDataVal = this.formDieselStatement.getRawValue();
-      var j=0;
       this.formArray.clear();
-      for (let i = 0; i < this.data.length; i++) { 
-        if (this.data[i+1][0]!="")  
-        {  
-          if (this.data[i+1][1]=="Debit" && this.data[i+1][5]=="DIESEL" && this.data[i+1][9]=="Settled")  
-          {           
-            this.formArray.push(this.createInitialArray());
-
-            var startDt = new Date(this.data[i+1][3]);    
-            this.formArray.controls[j].get("transRefNo")?.setValue(this.data[i+1][0]);
-            this.formArray.controls[j].get("vehicleNo")?.setValue(this.data[i+1][2]);
-            //this.formArray.controls[j].get("transDateTime")?.setValue(startDt.toLocaleDateString('en-CA').toString());
-            this.formArray.controls[j].get("transDateTime")?.setValue(this.data[i+1][3]);
-            this.formArray.controls[j].get("dslQty")?.setValue(this.data[i+1][7]);
-            this.formArray.controls[j].get("dslRate")?.setValue(this.data[i+1][6]);
-            this.formArray.controls[j].get("amount")?.setValue(this.data[i+1][8]);
-
-            this.formArray.controls[j].get("transRefNo")?.disable();
-            this.formArray.controls[j].get("vehicleNo")?.disable();
-            this.formArray.controls[j].get("transDateTime")?.disable();
-            this.formArray.controls[j].get("dslQty")?.disable();
-            this.formArray.controls[j].get("dslRate")?.disable();     
-            this.formArray.controls[j].get("amount")?.disable();  
-
-            j ++; 
-          }
-        } 
-        else{
-          i = this.data.length;
-        }         
+      for (let i = 1; i < this.data.length; i++) { 
+        setTimeout(() => {
+          const row = this.data[i];
+          if (row  && row[0] && row[0]!=""  && row[0]!=undefined)  
+          {      
+            if (row[3].toString().toUpperCase()=="SALE" ||
+                row[3].toString().toUpperCase()=="REVERSED")  
+            {           
+              this.formArray.push(this.createInitialArray());
+              var startDt = new Date(row[1]);    
+              // const value = row[1].toString().replace(/-/g, '/');
+              // const [datePart, timePart] = value.split(' ');
+              // const [day, month, year] = datePart.split('/').map(Number);
+              // // const [hour, minute, second] = timePart.split(':').map(Number);
+              // // const transDate = new Date(year, month - 1, day, hour, minute, second);
+              // const transDate = new Date(year, month - 1, day);
+              this.formArray.controls[i-1].get("transRefNo")?.setValue(row[0]);
+              //this.formArray.controls[j].get("vehicleNo")?.setValue(this.data[i+1][2]);
+              this.formArray.controls[i-1].get("vehicleNo")?.setValue(this.vehicleList.find(e => e.dataName == row[2]));
+              //if(!isNaN(startDt.getTime())){
+                this.formArray.controls[i-1].get("transDateTime")?.setValue(startDt.toLocaleDateString('en-CA').toString());
+              //}
+              // else{
+              //   this.formArray.controls[j].get("transDateTime")?.setValue(transDate.toLocaleDateString('en-CA').toString());
+              // }
+              //this.formArray.controls[j].get("transDateTime")?.setValue(this.data[i+1][3]);
+              this.formArray.controls[i-1].get("dslRate")?.setValue(row[5]);
+              this.formArray.controls[i-1].get("hsdAdvTyps")?.setValue(row[3]);
+              if(row[3].toString().toUpperCase()=="SALE"){
+                this.formArray.controls[i-1].get("dslQty")?.setValue(row[4]);
+                this.formArray.controls[i-1].get("amount")?.setValue(row[6]);
+              }
+              else{              
+                this.formArray.controls[i-1].get("dslQty")?.setValue('-'+row[4].toString());
+                this.formArray.controls[i-1].get("amount")?.setValue('-'+row[6].toString());
+              }
+              this.formArray.controls[i-1].get("transRefNo")?.disable();
+              this.formArray.controls[i-1].get("vehicleNo")?.disable();
+              this.formArray.controls[i-1].get("transDateTime")?.disable();
+              this.formArray.controls[i-1].get("hsdAdvTyps")?.disable();     
+              this.formArray.controls[i-1].get("dslQty")?.disable();
+              this.formArray.controls[i-1].get("dslRate")?.disable();     
+              this.formArray.controls[i-1].get("amount")?.disable();  
+            }     
+          }  
+        },);     
       }
     };     
     reader.readAsBinaryString(target.files[0]);
     
     setTimeout(() => {
       this.calculateTotal();
-    }, 2000);
+    }, 500);
   }
+  
 
   calculateAmt(i: number, event: any) {    
     var selectedData = this.formDieselStatement.getRawValue();   
@@ -449,36 +461,36 @@ export class DieselstmtaddComponent {
       return;
     }
 
-    if (selectedDataVal.driverId.dataId) {
-        //ignore
-    }
-    else{
-      this.toasterService.warning("Please enter a valid Driver.");          
-      return;
-    }
-    if (selectedDataVal.fromloc.dataId) {
-        //ignore
-    }
-    else{
-      this.toasterService.warning("Please enter a valid From Location.");          
-      return;
-    }
-    if (selectedDataVal.toloc.dataId) {
-        //ignore
-    }
-    else{
-      this.toasterService.warning("Please enter a valid To Location.");          
-      return;
-    }
+    // if (selectedDataVal.driverId.dataId) {
+    //     //ignore
+    // }
+    // else{
+    //   this.toasterService.warning("Please enter a valid Driver.");          
+    //   return;
+    // }
+    // if (selectedDataVal.fromloc.dataId) {
+    //     //ignore
+    // }
+    // else{
+    //   this.toasterService.warning("Please enter a valid From Location.");          
+    //   return;
+    // }
+    // if (selectedDataVal.toloc.dataId) {
+    //     //ignore
+    // }
+    // else{
+    //   this.toasterService.warning("Please enter a valid To Location.");          
+    //   return;
+    // }
     this.dieselStatementmodel.masterID        = this.selectedDieselStmtDetails.masterID ;
     this.dieselStatementmodel.branchCode      = selectedDataVal.branchCode;
     this.dieselStatementmodel.billStmtDate    = selectedDataVal.billStmtDate;
     this.dieselStatementmodel.fromDate        = selectedDataVal.fromDate;
     this.dieselStatementmodel.toDate          = selectedDataVal.toDate;
     this.dieselStatementmodel.dfVendor        = selectedDataVal.dfVendor?selectedDataVal.dfVendor.dataId:'';
-    this.dieselStatementmodel.driverId        = selectedDataVal.driverId?selectedDataVal.driverId.dataId:'';
-    this.dieselStatementmodel.fromloc         = selectedDataVal.fromloc?selectedDataVal.fromloc.dataId:'';
-    this.dieselStatementmodel.toloc           = selectedDataVal.toloc?selectedDataVal.toloc.dataId:'';
+    // this.dieselStatementmodel.driverId        = selectedDataVal.driverId?selectedDataVal.driverId.dataId:'';
+    // this.dieselStatementmodel.fromloc         = selectedDataVal.fromloc?selectedDataVal.fromloc.dataId:'';
+    // this.dieselStatementmodel.toloc           = selectedDataVal.toloc?selectedDataVal.toloc.dataId:'';
     this.dieselStatementmodel.remarks         = selectedDataVal.remarks.toString().toUpperCase();
     this.dieselStatementmodel.totalDslLtrs    = selectedDataVal.totalDslLtrs;
     this.dieselStatementmodel.totalDslAmt     = selectedDataVal.totalDslAmt;
@@ -492,7 +504,7 @@ export class DieselstmtaddComponent {
 
     for (let i = 0; i < arr.length; i++) {
       if(arr[i].vehicleNo?arr[i].vehicleNo.dataId:""!='' && 
-          arr[i].vehicleNo[i].dslQty!='' && arr[i].vehicleNo[i].dslRate!=''){
+          arr[i].dslQty!='' && arr[i].dslRate!=''){
         this.dieselStatementmodel.dieselStmtDtlsList.push({
           'masterID':"",
           'vehicleMasterId': arr[i].vehicleNo?arr[i].vehicleNo.dataId:"", 
@@ -511,13 +523,13 @@ export class DieselstmtaddComponent {
        }
     }
 
-    const foundDuplicateName = this.dieselStatementmodel.dieselStmtDtlsList.find((data, index) => {
-      return this.dieselStatementmodel.dieselStmtDtlsList.find((x, ind) => x.vehicleMasterId === data.vehicleMasterId && index !== ind);
-    })
-    if (foundDuplicateName) {
-      this.toasterService.warning("Duplicate vehicle number in the grid is not allowed");
-      return;
-    }
+    // const foundDuplicateName = this.dieselStatementmodel.dieselStmtDtlsList.find((data, index) => {
+    //   return this.dieselStatementmodel.dieselStmtDtlsList.find((x, ind) => x.vehicleMasterId === data.vehicleMasterId && index !== ind);
+    // })
+    // if (foundDuplicateName) {
+    //   this.toasterService.warning("Duplicate vehicle number in the grid is not allowed");
+    //   return;
+    // }
     this.sharedService.loading = true;
     this.formSubmitted = true;
     this.dieselstatementService.dieselImportSave(this.dieselStatementmodel).subscribe((res: Responsemodel) => {

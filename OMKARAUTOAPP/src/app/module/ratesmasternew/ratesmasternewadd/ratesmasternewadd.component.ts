@@ -133,8 +133,7 @@ export class RatesmasternewaddComponent {
  
     this.selectedRatesMasterDetail = this.ratesMasterNewService.getRatesMasterNewDetails();
     this.formUser = this.formBuilder.group({
-      transDate : new FormControl(this.loginDate,[Validators.required]),
-    
+      transDate : new FormControl(this.loginDate,[Validators.required]),    
       rateId           : new FormControl('',),
       partyId          : new FormControl('',[Validators.required]),
       vehTypeId        : new FormControl('',),
@@ -146,25 +145,23 @@ export class RatesmasternewaddComponent {
       arrayList        : this.formBuilder.array([this.createRatesArray()]),
     }); 
   
-  if (this.selectedRatesMasterDetail.rateId  != '') {
-    setTimeout(() => {
-     
-      this.formUser.patchValue(this.selectedRatesMasterDetail);
-      this.formUser.patchValue({
-        validFrom: this.commonService.formatDate(this.selectedRatesMasterDetail.validFrom),
-        validUpto: this.commonService.formatDate(this.selectedRatesMasterDetail.validUpto),
-     
-        partyId: this.partyList.find(e => e.dataId == this.selectedRatesMasterDetail.partyId),
-        fromLocation:this.locationList.find(e => e.dataId == this.selectedRatesMasterDetail.fromLocation),
-      })  
-         this.formUser.controls['validFrom'].disable();   
-         this.formUser.controls['partyId'].disable(); 
-         this.formUser.controls['validUpto'].disable(); 
-    
-      this.getRatesMasterNewInnerGridList();
-      this.editMode =true;
-    }, 2000);  
-  }
+    if (this.selectedRatesMasterDetail.rateId  != '') {
+      setTimeout(() => {      
+        this.formUser.patchValue(this.selectedRatesMasterDetail);
+        this.formUser.patchValue({
+          validFrom: this.commonService.formatDate(this.selectedRatesMasterDetail.validFrom),
+          validUpto: this.commonService.formatDate(this.selectedRatesMasterDetail.validUpto),     
+          partyId: this.partyList.find(e => e.dataId == this.selectedRatesMasterDetail.partyId),
+          fromLocation:this.locationList.find(e => e.dataId == this.selectedRatesMasterDetail.fromLocation),
+        })  
+        this.formUser.controls['validFrom'].disable();   
+        this.formUser.controls['partyId'].disable(); 
+        this.formUser.controls['validUpto'].disable(); 
+      
+        this.getRatesMasterNewInnerGridList();
+        this.editMode =true;
+      }, 2000);  
+    }
   }
 
   get f() { return this.formUser.controls; }
@@ -183,7 +180,7 @@ export class RatesmasternewaddComponent {
   }
     
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getRatesMasterNewInnerGridList(): void {
@@ -195,7 +192,7 @@ export class RatesmasternewaddComponent {
         this.formRatesArray.push(this.createRatesArray());
         this.formRatesArray.controls[i].get("rateDtlId")?.setValue(res.ratesMasterNewDetailList[i].rateDtlId);
         this.formRatesArray.controls[i].get("rateId")?.setValue(res.ratesMasterNewDetailList[i].rateId);  
-       this.formRatesArray.controls[i].get("destination")?.setValue(this.locationList.find(e => e.dataId == res.ratesMasterNewDetailList[i].destination)), 
+        this.formRatesArray.controls[i].get("destination")?.setValue(this.locationList.find(e => e.dataId == res.ratesMasterNewDetailList[i].destination)), 
         this.formRatesArray.controls[i].get("productId")?.setValue(res.ratesMasterNewDetailList[i].productId);  
         this.formRatesArray.controls[i].get("rateRs")?.setValue(res.ratesMasterNewDetailList[i].rateRs);   
       }     
@@ -210,8 +207,7 @@ export class RatesmasternewaddComponent {
     
   removeItem(index: number){ 
     if (confirm("Are you sure, you want to delete this row?")) {
-      this.formRatesArray.removeAt(index);  
-    
+      this.formRatesArray.removeAt(index);      
     }
   } 
 
@@ -243,13 +239,12 @@ export class RatesmasternewaddComponent {
   }
 
   selectEvent(item: any) {
-    // do something with selected item
-   
+    // do something with selected item   
   }
  
   addItem(i: number): void {    
     var selectedDate = this.formUser.getRawValue();
-    if (this.formRatesArray.value[i].destination != "" && this.formRatesArray.value[i].productId!="" ) {
+    if (selectedDate.arrayList[i].destination != "" && selectedDate.arrayList[i].productId!="" ) {
       this.formRatesArray.push(this.createRatesArray());
     } 
     else {
@@ -271,9 +266,9 @@ export class RatesmasternewaddComponent {
   changeProduct(e: any,index:number){
     var pr = e.target.value;
     var selectedDataValue=this.formUser.getRawValue();
-    for (let i = 1; i < selectedDataValue.arrayList.length; i++) {
-        var t = i-1
-      if( selectedDataValue.arrayList[index].destination.dataId == selectedDataValue.arrayList[t].destination.dataId && selectedDataValue.arrayList[t].productId==e.target.value)
+    var arr = selectedDataValue.arrayList;
+    for (let i = 0; i < arr.length; i++) {
+      if(index != i && arr[index].destination.dataId == arr[i].destination.dataId && arr[i].productId==pr)
       {
         this.toastrService.warning("Destination with same product already exits in grid");
         this.formRatesArray.controls[index].get("productId")?.setValue("");
@@ -284,18 +279,18 @@ export class RatesmasternewaddComponent {
     
   ratesMasterDelete(): void {
     if(this.selectedRatesMasterDetail.rateId  != '' ){
-    this.requestmodel.strRequest =this.selectedRatesMasterDetail.rateId 
+      this.requestmodel.strRequest =this.selectedRatesMasterDetail.rateId ;
       if (confirm("Are you sure, you want to delete this?")) {
-            this.ratesMasterNewService.ratesMasterNewDelete(this.requestmodel).subscribe((res: Responsemodel) => {
-            this.responseDetails = res;
-            if (this.responseDetails.status) {
-              this.toastrService.success(this.responseDetails.message);
-              this.formUser.reset();
-              this.route.navigate(['/ratesmasterlist']);
-            }
-            else {
-              this.toastrService.warning(this.responseDetails.message);
-            }
+        this.ratesMasterNewService.ratesMasterNewDelete(this.requestmodel).subscribe((res: Responsemodel) => {
+          this.responseDetails = res;
+          if (this.responseDetails.status) {
+            this.toastrService.success(this.responseDetails.message);
+            this.formUser.reset();
+            this.route.navigate(['/ratesmasterlist']);
+          }
+          else {
+            this.toastrService.warning(this.responseDetails.message);
+          }
         });
       }
     }
@@ -307,23 +302,23 @@ export class RatesmasternewaddComponent {
 
   getPartyList(): void {
     this.commonService.getPartyList().subscribe((res) => {
-    this.partyList = res;
+      this.partyList = res;
     });
   }
 
   submitRatesMasterNewForm(): void {
     if (this.formUser.invalid) {
-       this.toastrService.warning("Please enter mandatory fields");
-       const controls = this.formUser.controls;
-       for (const name in controls) {
-         if (controls[name].invalid) {
-           // Convert camelCase key to readable format
-           const readableName = name.replace(/([A-Z])/g, ' $1');
-           const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
-  
-           this.toastrService.warning(titleCaseName + " field is invalid");
-         }
-       }
+      this.toastrService.warning("Please enter mandatory fields");
+      const controls = this.formUser.controls;
+      for (const name in controls) {
+        if (controls[name].invalid) {
+          // Convert camelCase key to readable format
+          const readableName = name.replace(/([A-Z])/g, ' $1');
+          const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
+
+          this.toastrService.warning(titleCaseName + " field is invalid");
+        }
+      }
       return;
      }
     var selectedDataValue = this.formUser.getRawValue();
@@ -338,11 +333,11 @@ export class RatesmasternewaddComponent {
     this.ratesmasternewmodel.loggedInUser=  this.loggedInUserID;
     this.ratesmasternewmodel.ratesMasterNewDetailList = [];
     for (let i = 0; i < selectedDataValue.arrayList.length; i++) {
-       if (selectedDataValue.arrayList[i].productId == "" || selectedDataValue.arrayList[i].destination==""|| selectedDataValue.arrayList[i].rateRs=="" ) {
-         this.toastrService.warning("Please Enter  Detail");
-         return;
-       } 
-       else{
+      if (selectedDataValue.arrayList[i].productId == "" || selectedDataValue.arrayList[i].destination==""|| selectedDataValue.arrayList[i].rateRs=="" ) {
+        this.toastrService.warning("Please Enter Detail");
+        return;
+      } 
+      else{
         this.ratesmasternewmodel.ratesMasterNewDetailList.push({
           'rateDtlId': "",
           'rateId': "",
@@ -354,7 +349,7 @@ export class RatesmasternewaddComponent {
     }  
     let d1 = new Date(this.ratesmasternewmodel.validUpto);
     let d2 = new Date(this.ratesmasternewmodel.validFrom);
-      if (d1 < d2) {
+    if (d1 < d2) {
       this.toastrService.warning("End date should be greater than start date");
       this.sharedService.loading=false;
       return;

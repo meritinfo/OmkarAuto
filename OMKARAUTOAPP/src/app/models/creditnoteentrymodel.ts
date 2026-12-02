@@ -11,6 +11,7 @@ billSeries: string = "";
 billSlNo: string = "";
 billDate: string = "";
 billType: string = "";
+blTp: string = "";
 billsMasterId: string = "";
 billGstBy: string = "";
 billGstType: string = "";
@@ -26,6 +27,7 @@ cnCreditAmt: string = "";
 cnSgstAmt: string = "";
 cnCgstAmt: string = "";
 cnIgstAmt: string = "";
+roundOffAmt: string = "";
 totalCreditAmt: string = "";
 creditNoteRemarks: string = "";
 

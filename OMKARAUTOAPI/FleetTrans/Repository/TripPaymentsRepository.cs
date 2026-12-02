@@ -1,12 +1,10 @@
 ﻿using Consignment.Models;
-using DocumentFormat.OpenXml.Drawing;
 using FleetTrans.Models;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.Models;
 using Shared.Repository;
 using SqlHelper.Models;
-using System.Data;
 using System.Data.SqlClient;
 
 using System.Net.Http.Headers;
@@ -87,6 +85,7 @@ namespace FleetTrans.Repository
                                 request.strRequest4 = tripPaymentsModel.Bname;
                                 request.strRequest5 = tripPaymentsModel.DriverMasterID;
                                 request.strRequest6 = tripPaymentsModel.VehicleMasterID;
+                                request.strRequest7 = tripPaymentsModel.VehicleNo;
 
                                 responseModel = await MpayPaymentCreate(request);
                                 if (responseModel.Status)
@@ -108,7 +107,7 @@ namespace FleetTrans.Repository
                         }
                         else { transaction.Rollback(); }
                         
-                    }
+                       }
                     else
                     {
                         responseModel.Status = false;
@@ -153,6 +152,11 @@ namespace FleetTrans.Repository
                     {
                         name = request.strRequest4,
                     },
+                    vehicle = new 
+                    {
+                        registrationNumber = request.strRequest7,
+                        vehicleOwnerType = "OWNED"
+                    }
                 };
 
                 string jsonBody = JsonConvert.SerializeObject(data);
@@ -160,8 +164,6 @@ namespace FleetTrans.Repository
                 var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
 
                 HttpResponseMessage response = client.PostAsync("payment/create", content).Result;
-
-
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -189,6 +191,9 @@ namespace FleetTrans.Repository
                 }
                 else
                 {
+                    var result = await response.Content.ReadAsStringAsync();
+                    request.strRequest1 = result;
+                    res = await MpayFailureLog(request);
                     res = await CheckMpayPaymentCreated(request);
                 }
             }
@@ -196,6 +201,51 @@ namespace FleetTrans.Repository
             {
             }
             return res;
+        }
+        public async Task<ResponseModel> MpayFailureLog(RequestModel request)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@ClientPaymentId", request.strRequest),
+                            new SqlParameter("@Response", request.strRequest1),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_MpayFailureLog", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+
+                        if (responseModel.Status)
+                        {
+                            transaction.Commit();
+                        }
+                        else { transaction.Rollback(); }
+
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
         }
         public async Task<ResponseModel> CheckMpayPaymentCreated(RequestModel request)
         {
@@ -539,6 +589,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@PmtId", req.strRequest),
+                            new SqlParameter("@LoggedInUser", req.strRequest1)
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripPaymentsDelete", param);
 

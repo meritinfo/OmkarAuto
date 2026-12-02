@@ -15,6 +15,7 @@ namespace Consignment.Repository
         Task<ResponseModel> CheckDuplicateLr(RequestModel request);
         Task<ResponseModel> GenerateLrNo(RequestModel request);
         Task<ResponseModel> ChkMandatoryRequired(RequestModel request);
+        Task<ResponseModel> GetDefaultValues(RequestModel request);
         Task<ResponseModel> CheckVehicleNo(RequestModel request);
         Task<List<DropDownListModel>> GetRateList();
         Task<List<DropDownListModel>> GetLocationList();
@@ -42,12 +43,14 @@ namespace Consignment.Repository
         Task<ResponseModel> ConsignmentLocalFrtUpdate(ConsignmentUpdateModel ConsignmentModel);
         Task<ResponseModel> GetDocAutoGenNo(RequestModel req);
         Task<ResponseModel> CheckDuplicateDocNo(RequestModel req);
-
         Task<ResponseModel> CheckTruckNo(RequestModel request);
         Task<ResponseModel> GetTruckMasterMandatoryYN();
-
         Task<ResponseModel> GetVehicleApiDataYN();
         Task<ResponseModel> GetPanValidationYn();
         Task<ResponseModel> GetTdsCalcYn();
+        Task<ResponseModel> GetDefineRate(ReportRequestModel cn);
+        Task<List<DropDownListModel>> GetDeliveryType();
+
+
     }
 }

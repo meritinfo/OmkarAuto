@@ -10,6 +10,9 @@ import { Responsemodel } from '../models/responsemodel';
 import { Dashboardmodel } from '../models/dashboardmodel';
 import { Usermodel } from '../models/usermodel';
 import { Reportmodel } from '../models/reportmodel';
+import { Consignmentmodel } from '../models/consignmentmodel';
+import { Truckmastermodel } from '../models/truckmastermodel';
+import { Dprvehiplacedmodel } from '../models/dprvehiplacedmodel';
 
 @Injectable({
   providedIn: 'root'
@@ -51,7 +54,38 @@ export class CommonService {
   }
   chkMandatoryRequired(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/ChkMandatoryRequired', req, this.httpOptions);
+  }  
+  getDefaultValues(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetDefaultValues', req, this.httpOptions);
   }
+  
+  checkVehicleNo(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckVehicleNo', req, this.httpOptions);
+  }
+  checkTruckNo(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckTruckNo', req, this.httpOptions);
+  }
+
+  getTruckMstDetails(filter: Requestmodel): Observable<Truckmastermodel> {
+    return this.httpClient.post<Truckmastermodel>(Constants.API_ENDPOINT + 'FleetMasters/GetTruckMasterDetails', filter, this.httpOptions);
+  } 
+  getVehicleDetails(req: Requestmodel): Observable<Dprvehiplacedmodel> {
+    return this.httpClient.post<Dprvehiplacedmodel>(Constants.API_ENDPOINT + 'Consignment/GetVehicleDetails', req, this.httpOptions);
+  }
+
+  getTruckMasterMandatoryYN(): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetTruckMasterMandatoryYN', null, this.httpOptions);
+  } 
+  getPanValidationYn(): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetPanValidationYn', null, this.httpOptions);
+  } 
+  
+    getTdsCalcYn(): Observable<Responsemodel> {
+      return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetTdsCalcYn', null, this.httpOptions);
+    }
+    getVehicleApiDataYN(): Observable<Responsemodel> {
+      return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetVehicleApiDataYN', null, this.httpOptions);
+    } 
   getSparesList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetTrans/GetSparesList', null, this.httpOptions);
   }
@@ -73,6 +107,9 @@ export class CommonService {
   }
   getYearList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Login/GetYearList', null, this.httpOptions);
+  }
+  getScopeYearList(req: Requestmodel): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Login/GetScopeYearList', req, this.httpOptions);
   }
   getServerDate(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Login/GetServerDate', req, this.httpOptions);
@@ -98,9 +135,9 @@ export class CommonService {
   getVehicleTypeGroupList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetMasters/GetVehicalTypeGroupList', null, this.httpOptions);
   } 
-  getFltGroupList(): Observable<Dropdownmodel[]> {
-    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetMasters/GetFltGroupList', null, this.httpOptions);
-  } 
+  // getFltGroupList(): Observable<Dropdownmodel[]> {
+  //   return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetMasters/GetFltGroupList', null, this.httpOptions);
+  // } 
   getLoanLedgerAccountList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetMasters/GetLoanLedgerAccountList', null, this.httpOptions);
   } 
@@ -119,7 +156,12 @@ export class CommonService {
   getUserRights(req:Requestmodel): Observable<Usermodel> {
     return this.httpClient.post<Usermodel>(Constants.API_ENDPOINT + 'Admin/GetUserRights', req, this.httpOptions);
   }
-  
+  getRateTypeMethod(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetRateTypeMethod', req, this.httpOptions);
+  }
+  getDefineRate(req: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetDefineRate', req, this.httpOptions);
+  }
   getStateList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FreightMasters/GetStateList', null, this.httpOptions);
   }
@@ -129,6 +171,9 @@ export class CommonService {
   GetCnorList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinanceMasters/GetCnorList', null, this.httpOptions);
   }
+  GetCnorCneeList(req: Requestmodel): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinanceMasters/GetCnorCneeList', req, this.httpOptions);
+  }
   getClassList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Consignment/GetClassList', null, this.httpOptions);
   } 
@@ -137,6 +182,9 @@ export class CommonService {
   }
   getContentList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Consignment/GetContentList', null, this.httpOptions);
+  } 
+  getDeliveryTypeList(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Consignment/GetDeliveryType', null, this.httpOptions);
   } 
   getEmpList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinanceMasters/GetEmpList', null, this.httpOptions);
@@ -191,9 +239,9 @@ export class CommonService {
   }
   getBillingPartyList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FreightMasters/GetPartyList', null, this.httpOptions);
-  }
-  getBillTypesList(): Observable<Dropdownmodel[]> {
-    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FreightMasters/GetBillTypesList', null, this.httpOptions);
+  } 
+  getBillTypesList(req:Requestmodel): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FreightMasters/GetBillTypesList', req, this.httpOptions);
   }
   getPartyGroupList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Consignment/GetPartyGroupList', null, this.httpOptions);
@@ -313,6 +361,9 @@ export class CommonService {
   getPaymentCreditAcList(request: Requestmodel): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetTrans/GetPaymentCreditAcList', request, this.httpOptions);
   }  
+  getCustCreditAc(request: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/GetCustCreditAc', request, this.httpOptions);
+  }  
   getTyrePositionList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetTrans/GetTyrePositionList', null, this.httpOptions);
   }  
@@ -351,7 +402,10 @@ export class CommonService {
   }  
   checkIncSeries(filter: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/CheckIncSeries', filter, this.httpOptions);
-  }  
+  } 
+   getDataList(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetDataList', null, this.httpOptions);
+  } 
   getFreightList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Consignment/GetFreightList', null, this.httpOptions);
   }

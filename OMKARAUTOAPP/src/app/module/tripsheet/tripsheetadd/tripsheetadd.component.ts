@@ -30,7 +30,7 @@ export class TripsheetaddComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
-dashboard: string ="";
+  dashboard: string ="";
   editMode = false;
   detailMode = false;
   createdBy : string = "";
@@ -463,7 +463,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (vehicleList: Dropdownmodel[], query: string): any[] {
-    return vehicleList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return vehicleList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -1059,10 +1059,12 @@ dashboard: string ="";
     }
   }
 
-  addItem(index: number): void { 
-    if (this.formDrExpTypeArray.value[index].expId != "" && 
-      this.formDrExpTypeArray.value[index].expParticulars != "" && 
-      this.formDrExpTypeArray.value[index].expAmt != "" ) {
+  addItem(index: number): void {
+     var selectedDataValue = this.formTripsheet.getRawValue();
+
+    if (selectedDataValue.drExpList[index].expId != "" && 
+      selectedDataValue.drExpList[index].expParticulars != "" && 
+      selectedDataValue.drExpList[index].expAmt != "" ) {
       this.formDrExpTypeArray.push(this.createTripDrExpArray());      
     } 
     else {
@@ -1070,9 +1072,11 @@ dashboard: string ="";
     }
   }
   addItem2(index: number): void { 
-    if (this.formFasttagArray.value[index].transDate != "" && 
-      this.formFasttagArray.value[index].ftAmount != "" && 
-      this.formFasttagArray.value[index].remarks != "" ) {
+     var selectedDataValue = this.formTripsheet.getRawValue();
+      selectedDataValue
+    if (selectedDataValue.fasttagList[index].transDate != "" && 
+     selectedDataValue.fasttagList[index].ftAmount != "" && 
+      selectedDataValue.fasttagList[index].remarks != "" ) {
       this.formFasttagArray.push(this.createFasttagArray());      
     } 
     else {
@@ -1083,6 +1087,7 @@ dashboard: string ="";
   
   deleteTripsheetForm(): void {
     this.requestmodel.strRequest =this.selectedTripSheetDetails.tripId;
+    this.requestmodel.strRequest1 = this.loggedInUserID;
     if (confirm("Are you sure, you want to delete this?")) {
       this.tripSheetService.tripSheetDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
@@ -1236,6 +1241,7 @@ dashboard: string ="";
         var loadingfrom= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingFrom) 
         var loadingto= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingTo) 
         this.tripsheetmodel.routeList.push({
+          'refTbl': '',
           'loadId': selectedDataValue.routeList[i].loadId,
           'loadBranch': selectedDataValue.routeList[i].loadBranch,
           'loadDate':  selectedDataValue.routeList[i].loadDate,
@@ -1250,6 +1256,8 @@ dashboard: string ="";
           'unloadWt':  selectedDataValue.routeList[i].unloadWt.toString(),
           'extDetention': selectedDataValue.routeList[i].extDetention.toString(),
           'hireAmt':  selectedDataValue.routeList[i].hireAmt.toString(),
+          'amtLd': "",
+          'amtUnLd': "",
           'reportDate':'',
           'unloadDate':'',
           'detenDays':'',

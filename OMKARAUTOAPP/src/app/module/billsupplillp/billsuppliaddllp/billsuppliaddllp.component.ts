@@ -168,6 +168,7 @@ export class BillsuppliaddllpComponent {
       totalCgstAmt: new FormControl(''),
       totalIgstAmt: new FormControl(''),
       totalNonGstAmt1: new FormControl(''),
+      roundOffAmt: new FormControl(''),
       totalGtotal: new FormControl('',[Validators.required]),
       billRemarks: new FormControl('',),
       enlcosedDocs: new FormControl('',),
@@ -178,6 +179,7 @@ export class BillsuppliaddllpComponent {
       fromDate : new FormControl('',),
       toDate : new FormControl('',),
       loggedInUser :  new FormControl(''),
+      totalSubTotal :  new FormControl(''),
       arrayList: this.formBuilder.array([this.createInitialArray()]) ,
       arrayListVeh: this.formBuilder.array([this.createInitialVehArray()]) 
     });
@@ -201,6 +203,7 @@ export class BillsuppliaddllpComponent {
       this.formBillsMaster.controls['sgstPct'].disable();
       this.formBillsMaster.controls['cgstPct'].disable();  
       this.formBillsMaster.controls['igstPct'].disable();  
+      this.formBillsMaster.controls['totalSubTotal'].disable();  
 
       if (this.selectedBillsmasterDetails.billsMasterId != '') {
         this.billid = this.selectedBillsmasterDetails.billsMasterId;
@@ -405,7 +408,8 @@ export class BillsuppliaddllpComponent {
   }
 
   getBillTypesList(): void {
-    this.commonService.getBillTypesList().subscribe((res) => {
+    this.requestmodel.strRequest = this.year;
+    this.commonService.getBillTypesList(this.requestmodel).subscribe((res) => {
       this.BillTypesList = res;
     }); 
   }
@@ -424,7 +428,7 @@ export class BillsuppliaddllpComponent {
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   onDueDtChange(e:any): void {
@@ -506,15 +510,12 @@ export class BillsuppliaddllpComponent {
     
     }
   }
-
-
   
   getVehicleNoList(): void {
     this.commonService.getVehicleIdList().subscribe((res) => {
       this.vehicleList = res;
     });
   }
-
    
   getBillsMasterInnerGridList(): void {
     this.requestmodel.strRequest= this.selectedBillsmasterDetails.billsMasterId;
@@ -541,6 +542,7 @@ export class BillsuppliaddllpComponent {
         this.formArray.controls[i].get("gcYear")?.setValue( this.billsmastersearchlistmodel.billsMasterSearchList[i].otherAmt);
         this.formArray.controls[i].get("gcNoteNo")?.disable();
         this.formArray.controls[i].get("bookingDate")?.disable();
+        this.formArray.controls[i].get("gcBranch")?.disable();
         this.formArray.controls[i].get("fromPlace")?.disable();
         this.formArray.controls[i].get("toPlace")?.disable();
         this.formArray.controls[i].get("gtotal")?.disable();
@@ -664,7 +666,10 @@ export class BillsuppliaddllpComponent {
       totalGtotal = totalGtotal + totalIgstAmt;
     }      
 
-    totalGtotal = totalGtotal + (selectedDataVal.totalNonGstAmt1 == ""? 0 : parseFloat(selectedDataVal.totalNonGstAmt1)); 
+    var roundOffAmt = selectedDataVal.roundOffAmt== ""? 0 : parseFloat(selectedDataVal.roundOffAmt);
+    var totalNonGstAmt1 = selectedDataVal.totalNonGstAmt1 == ""? 0 : parseFloat(selectedDataVal.totalNonGstAmt1)
+
+    totalGtotal = totalGtotal + roundOffAmt + totalNonGstAmt1; 
 
     this.formBillsMaster.patchValue({
       totalSgstAmt      : totalSgstAmt.toFixed(2),
@@ -685,6 +690,7 @@ export class BillsuppliaddllpComponent {
     var totalSgstAmt = 0;
     var totalCgstAmt = 0;
     var totalIgstAmt = 0;
+    var totalSubTotal=0;
 
     var selectedDataVal = this.formBillsMaster.getRawValue();
 
@@ -700,10 +706,13 @@ export class BillsuppliaddllpComponent {
           totalOthers       = totalOthers      + (billlist[i].others == ""? 0 : parseFloat(billlist[i].others) );
           totalNonGstAmt1   = totalNonGstAmt1  + (billlist[i].nonGstAmt1 == ""? 0 : parseFloat(billlist[i].nonGstAmt1) );
  
+          totalSubTotal += gtotal;
           this.formArray.controls[i].get("gtotal")?.setValue(gtotal);
+           
+       
      // }
     }
-
+  
     gstAmt = totalFreight + totalExtras + totalOthers;
 
     totalGtotal = gstAmt;  
@@ -719,9 +728,15 @@ export class BillsuppliaddllpComponent {
     if(selectedDataVal.igstPct!="") {
       totalIgstAmt = gstAmt * parseFloat(selectedDataVal.igstPct)/100;
       totalGtotal = totalGtotal + totalIgstAmt;
-    }      
+    }    
+    var roundOffAmt = selectedDataVal.roundOffAmt==""?0: parseFloat(selectedDataVal.roundOffAmt);
+    
+    if(Math.abs(roundOffAmt)>=1){
+      roundOffAmt = 0;
+      this.toasterService.warning("Round Off Amt Should be between -1 and 1");
+    }
 
-    totalGtotal = totalGtotal + totalNonGstAmt1;
+    totalGtotal = totalGtotal + roundOffAmt + totalNonGstAmt1;
 
     this.formBillsMaster.patchValue({
       totalFreight      : totalFreight.toFixed(2),
@@ -732,6 +747,7 @@ export class BillsuppliaddllpComponent {
       totalIgstAmt      : totalIgstAmt.toFixed(2),
       totalNonGstAmt1   : totalNonGstAmt1.toFixed(2),
       totalGtotal       : totalGtotal.toFixed(2),
+      totalSubTotal: totalSubTotal.toFixed(2)
     });
   }
 
@@ -842,8 +858,23 @@ export class BillsuppliaddllpComponent {
           });
         }
       });
+    }    
+  }
+  
+  addbillItem(index: number): void { 
+    if (this.formArray.value[index].consignmentid!= "" && this.formArray.value[index].gtotal!= "" &&this.formArray.value[index].gtotal!= "0" ) {
+      this.formArray.push(this.createInitialArray());
+    } 
+    else {
+      this.toasterService.warning("Please select Required Fields");
     }
-    
+  }
+
+  removebillItem(index: number){ 
+    if (confirm("Are you sure, you want to delete this row?")) {
+      this.formArray.removeAt(index);
+      this.calculateTotal(); 
+    }
   }
     
   addItem(index: number): void {
@@ -871,7 +902,8 @@ export class BillsuppliaddllpComponent {
 
   billsMasterDelete(): void {
     if(this.selectedBillsmasterDetails.billsMasterId != '' ){
-     this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId
+      this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
         this.billsMasterService.billsMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -1048,6 +1080,7 @@ export class BillsuppliaddllpComponent {
     this.billsmastermodel.totalIgstAmt = selectedDataValue.totalIgstAmt.toString();
     this.billsmastermodel.totalNonGstAmt1 = selectedDataValue.totalNonGstAmt1.toString();
     this.billsmastermodel.totalNonGstAmt2 = "";
+    this.billsmastermodel.roundOffAmt = selectedDataValue.roundOffAmt.toString();    
     this.billsmastermodel.totalGtotal = selectedDataValue.totalGtotal.toString();
     this.billsmastermodel.billRemarks = selectedDataValue.billRemarks.toString().toUpperCase();
     this.billsmastermodel.enlcosedDocs = selectedDataValue.enlcosedDocs.toString().toUpperCase();
@@ -1065,7 +1098,7 @@ export class BillsuppliaddllpComponent {
     this.billsmastermodel.gstBy = selectedDataValue.gstBy; 
     this.billsmastermodel.loggedInUser = this.loggedInUserID;
     this.billsmastermodel.billsMasterListData = [];
-     this.billsmastermodel.ownvehdata = [];
+    this.billsmastermodel.ownvehdata = [];
 
     var billlist = selectedDataValue.arrayList;
     var vehlist = selectedDataValue.arrayListVeh;

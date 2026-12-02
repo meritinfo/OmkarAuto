@@ -216,15 +216,16 @@ export class ConsignmentlistComponent implements OnInit  {
       serverSide: true,
       processing: true,      
       searching:false,   
-        language: {
-          zeroRecords: ''
-        }, 
+      language: {
+        zeroRecords: ''
+      }, 
       ajax: (dataTablesParameters: any, callback) => {
         this.filter.pageNumber = (dataTablesParameters.start / dataTablesParameters.length) + 1;
         this.filter.pageSize = dataTablesParameters.length;
         callback({
           recordsTotal: 0,
           recordsFiltered: 0,
+          totalAmount: 0,
           data: []
         });
         this.consignmentService.getConsignmentList(this.filter).subscribe(resp => {
@@ -232,8 +233,12 @@ export class ConsignmentlistComponent implements OnInit  {
           callback({
             recordsTotal: resp.pageMetaData.totalCount,
             recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
             data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
         });
       },
      // Set column title and data field
@@ -306,7 +311,7 @@ export class ConsignmentlistComponent implements OnInit  {
   
    
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   consignmentAdd(): void { 
@@ -344,7 +349,7 @@ export class ConsignmentlistComponent implements OnInit  {
         let link = document.createElement("a");
         link.download = "LR_" + new Date().getTime() + '.pdf';
         link.href = "assets/reports/lrprint/" + resp.message;
-        link.click();
+        //link.click();
         window.open(link.href, "_blank");
       }
       else{        

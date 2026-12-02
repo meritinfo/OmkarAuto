@@ -12,6 +12,10 @@ export class VehicleadvbalreceiptModelLLP {
   amtDed: string = "";
   amtTDS: string = "";
   amtExtras: string = "";
+  amtCashDisc: string = "";
+  amtOtherDed: string = "";
+  amtExtras1 : string = "";
+  amtExtras2 : string = "";
   totalAmtRecd: string = "";
   remarks: string = "";
   receiptType: string = "";
@@ -45,7 +49,7 @@ export class VehicleadvbalreceiptdtllistModelLLP {
   loadDate: string = "";
   fromPlace: string = "";
   toPlace: string = "";
-   vehicleNo: string = "";
+  vehicleNo: string = "";
   tripNo: string = "";
   dueAmt: string = "";  
   paidAmt: string = "";  
@@ -53,5 +57,9 @@ export class VehicleadvbalreceiptdtllistModelLLP {
   deduction: string = "";
   tds: string = "";
   extras: string = "";
+  cashDisc : string = "";
+  otherDed : string = "";
+  extras1 : string = "";
+  extras2 : string = "";
   dtlRemarks: string = "";   
 }

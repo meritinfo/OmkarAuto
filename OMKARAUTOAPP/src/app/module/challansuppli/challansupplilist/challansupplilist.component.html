@@ -68,7 +68,7 @@
                                 <th>tPlace </th>
                                 <th>truckNo </th>
                                 <th>Action</th>
-                                
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody *ngIf="allChallan.challanList?.length != 0">
@@ -83,6 +83,7 @@
                                 <td>{{ cn.fPlace }}</td>
                                 <td>{{ cn.tPlace }}</td>
                                 <td>{{ cn.truckNo }}</td> 
+                                <td>{{ cn.totalHire }}</td> 
                             </tr>
                         </tbody>
                         <tbody *ngIf="allChallan.challanList?.length == 0">
@@ -90,6 +91,12 @@
                                 <td colspan="3" class="no-data-available">No data!</td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2">Total Hire:</th>
+                                <th id="totalAmount">0.00</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

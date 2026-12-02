@@ -588,6 +588,8 @@ namespace AdminMasters.Repository
                         user.SameLrChallan = Convert.ToString(statusData.Tables[0].Rows[0]["SameLrChallan"]);
                         user.ShowFreightDtls = Convert.ToString(statusData.Tables[0].Rows[0]["ShowFreightDtls"]);
                         user.ShowFreightDtls = Convert.ToString(statusData.Tables[0].Rows[0]["ShowFreightDtls"]);
+                        user.CanVerifyLHPMT = Convert.ToString(statusData.Tables[0].Rows[0]["CanVerifyLHPMT"]);
+                        user.CanApproveLHPMT = Convert.ToString(statusData.Tables[0].Rows[0]["CanApproveLHPMT"]);
 
                     }
                 }

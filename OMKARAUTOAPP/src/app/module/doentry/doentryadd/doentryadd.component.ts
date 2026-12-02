@@ -35,7 +35,8 @@ dashboard: string ="";
   branchList: Dropdownmodel[] = [];
   partyList: Dropdownmodel[] = [];
   locationList: Dropdownmodel[] = [];
-  cnorcneeList: Dropdownmodel[] = [];
+  cnorList: Dropdownmodel[] = [];
+  cneeList: Dropdownmodel[] = [];
   productList: Dropdownmodel[] = [];
   createdBy: string = "";
   modifiedBy: string = "";
@@ -66,16 +67,16 @@ dashboard: string ="";
       }
     }
     var dashboard = sessionStorage.getItem('dashboard')?.toString();
-        if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
-          this.dashboard = dashboard;
-        }
-        if(!this.viewStatus){      
-          this.route.navigate([this.dashboard]);
-        }
+    if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
+      this.dashboard = dashboard;
+    }
+    if(!this.viewStatus){      
+      this.route.navigate([this.dashboard]);
+    }
 
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -108,7 +109,6 @@ dashboard: string ="";
     this.getBranchList();
     this.getPartyList();
     this.getLocationList();
-    this.getCnorCneeList();
     this.getProductList();
 
     this.selectedDoDetails = this.doentryService.getDoDetails();
@@ -129,7 +129,11 @@ dashboard: string ="";
     });
     
     
-    this.formUser.controls['doBranch'].disable(); 
+    this.formUser.controls['doBranch'].disable();  
+    if (this.selectedDoDetails.doId != '') {
+      this.getCnorList(this.selectedDoDetails.loadingFrom);
+      this.getCneeList(this.selectedDoDetails.destination);
+    }
 
     setTimeout(() => {
       if (this.selectedDoDetails.doId != '') {
@@ -140,8 +144,8 @@ dashboard: string ="";
           doParty: this.partyList.find(e => e.dataId == this.selectedDoDetails.doParty),
           loadingFrom: this.locationList.find(e => e.dataId == this.selectedDoDetails.loadingFrom),
           destination: this.locationList.find(e => e.dataId == this.selectedDoDetails.destination),  
-          consigneeId : this.cnorcneeList.find(e => e.dataId == this.selectedDoDetails.consigneeId),  
-          consignorId : this.cnorcneeList.find(e => e.dataId == this.selectedDoDetails.consignorId),  
+          consigneeId : this.cneeList.find(e => e.dataId == this.selectedDoDetails.consigneeId),  
+          consignorId : this.cnorList.find(e => e.dataId == this.selectedDoDetails.consignorId),  
         });            
         this.editMode = true;
         this.createdBy = this.selectedDoDetails.createdBy + " " + this.selectedDoDetails.createdDate;
@@ -163,7 +167,7 @@ dashboard: string ="";
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
 
@@ -176,9 +180,26 @@ dashboard: string ="";
     });
   }
     
-  getCnorCneeList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.cnorcneeList = res;
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
+  }
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
+
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cnorList = res;
+    });
+  }
+
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
     });
   }
   

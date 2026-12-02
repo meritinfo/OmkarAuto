@@ -148,7 +148,7 @@ export class BillprintgsrComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   download(): void {    
@@ -174,7 +174,23 @@ export class BillprintgsrComponent {
           let link = document.createElement("a");
           link.download = "Bill_" + new Date().getTime() + '.pdf';
           link.href = "assets/reports/billprint/" + resp.message;
-          link.click();
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });
+    }
+    else if(selecteddata.format=="SP")
+    {
+      this.reportmodel.search = "S";
+      this.billsMasterService.getBillGsrPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+          //link.click();
           window.open(link.href, "_blank");
         }
         else{        
@@ -196,6 +212,21 @@ export class BillprintgsrComponent {
           this.toastrService.warning(resp.message);   
         }
       });
+    }
+    else if(selecteddata.format=="FB")
+    {      
+      this.billsMasterService.getFleetBillGsrPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });      
     }
   }
    

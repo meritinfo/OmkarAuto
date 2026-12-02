@@ -35,6 +35,7 @@ export class TripsheetgsafelistComponent {
   }
   branchList: Dropdownmodel[] = [];
   vehicleList: Dropdownmodel[] = [];
+  driverLists: Dropdownmodel[] = [];
   keywordLocation = 'dataName';
   formFilter!: FormGroup;
   year: string = '';
@@ -48,6 +49,7 @@ export class TripsheetgsafelistComponent {
   tstoDate: string = '';
   tsbranch: string = '';
   tsvehicle: string = '';
+  tsdriver: string = '';
   @ViewChild(DataTableDirective)
   dtElement!: DataTableDirective;
   createStatus = false;
@@ -111,6 +113,10 @@ export class TripsheetgsafelistComponent {
     if (typeof vehicledata !== 'undefined' && vehicledata !== null && vehicledata !== '') {
       this.tsvehicle = vehicledata;
     }
+    var driverdata = sessionStorage.getItem('tsdriver')?.toString();
+    if (typeof driverdata !== 'undefined' && driverdata !== null && driverdata !== '') {
+      this.tsdriver = driverdata;
+    }
       
       
     this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
@@ -118,19 +124,19 @@ export class TripsheetgsafelistComponent {
     
     this.fromDate = this.minDate ;
 
-
-
     this.tripSheetService.clearTripMasterDetails();
 
     this.formFilter = this.formBuilder.group({
       fromDate: new FormControl(this.fromDate,),
       toDate: new FormControl(this.loginDate,),
       branch: new FormControl(''),
-      vehicle: new FormControl('',)
+      vehicle: new FormControl('',),
+      driverMasterID: new FormControl('',),
     });
 
     this.getBranchList();
     this.getVehicleNoList();
+    this.getDriverList();
 
     if(this.tsfromDate!=""){
       this.formFilter.patchValue({
@@ -148,12 +154,19 @@ export class TripsheetgsafelistComponent {
       });
     }
     this.filter.filterStr1 ="";
+    this.filter.filterStr2 ="";
     setTimeout(() => {
     if(this.tsvehicle!=""){
       this.formFilter.patchValue({
         vehicle: this.vehicleList.find(e => e.dataId == this.tsvehicle),
       });
       this.filter.filterStr1 =this.tsvehicle;
+    }
+    if(this.tsdriver!=""){
+      this.formFilter.patchValue({
+        driverMasterID: this.driverLists.find(e => e.dataId == this.tsdriver),
+      });
+      this.filter.filterStr2 =this.tsdriver;
     }
     this.search();
     
@@ -203,6 +216,10 @@ export class TripsheetgsafelistComponent {
           data: 'tripId',
         },
         {
+          title: 'Trip Print',
+          data: 'tripId',
+        },
+        {
           title: 'Trip Branch',
           data: 'tripBr',
         },
@@ -232,16 +249,16 @@ export class TripsheetgsafelistComponent {
           data: 'drName',
         },
         {
+          title: 'Net Trip Balance',
+          data: 'netTripBalance',
+        },
+        {
           title: 'Trip Close Date',
           data: 'tripCloseDt',
         },
         {
           title: 'Link YN',
           data: 'tripLinkYN',
-        },
-        {
-          title: 'Trip Print',
-          data: 'tripId',
         },
        
       ],
@@ -261,18 +278,26 @@ export class TripsheetgsafelistComponent {
     this.filter.fromDate = selectData.fromDate;
     this.filter.toDate = selectData.toDate;
     this.filter.filterStr = selectData.branch;
-    this.filter.filterStr1 = selectData.vehicle? selectData.vehicle.dataId:'';
+    this.filter.filterStr1 = selectData.vehicle? selectData.vehicle.dataId:'';    
+    this.filter.filterStr2 = selectData.driverMasterID? selectData.driverMasterID.dataId:'';    
  
     sessionStorage.setItem("tsfromDate", this.filter.fromDate);
     sessionStorage.setItem("tstoDate",  this.filter.toDate);
     sessionStorage.setItem("tsbranch", this.filter.filterStr);
     sessionStorage.setItem("tsvehicle", this.filter.filterStr1);
+    sessionStorage.setItem("tsdriver", this.filter.filterStr2);
     this.route.navigate(['/tripsheetgsafeedit']);
   }
 
   getBranchList(): void {
     this.commonService.getBranchList().subscribe((res) => {
       this.branchList = res;
+    });
+  }
+
+  getDriverList(): void {
+    this.commonService.getDriverList().subscribe((res) => {
+      this.driverLists = res;
     });
   }
 
@@ -290,7 +315,7 @@ export class TripsheetgsafelistComponent {
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 
@@ -315,6 +340,8 @@ export class TripsheetgsafelistComponent {
     this.filter.toDate = selectData.toDate;
     this.filter.filterStr = selectData.branch;
     this.filter.filterStr1 = selectData.vehicle? selectData.vehicle.dataId:'';
+    this.filter.filterStr2 = selectData.driverMasterID? selectData.driverMasterID.dataId:'';  
+    
     this.getTripMaster();
 
      this.dtElement.dtInstance.then((dtInstance: DataTables.Api) => {

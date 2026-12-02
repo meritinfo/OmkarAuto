@@ -16,7 +16,8 @@ export class VehicleadvbalreceiptServiceLLP {
 
   httpOptions = {
     headers: new HttpHeaders({
-       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
   }
 

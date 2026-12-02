@@ -1,9 +1,10 @@
 ﻿using Consignment.Models;
+using DocumentFormat.OpenXml.Drawing;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Shared.Models;
 using SqlHelper.Models;
 using System.Data.SqlClient;
-using Shared.Models;
-using Newtonsoft.Json;
 using System.Net.Http.Headers;
 
 namespace Consignment.Repository
@@ -420,6 +421,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@TempGcId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser", requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TempGcDelete", param);
 
@@ -546,7 +548,7 @@ namespace Consignment.Repository
                         tempGc.CneeState= Convert.ToString(dataSet.Tables[0].Rows[0]["StateCode"]);
                         tempGc.CneePin = Convert.ToString(dataSet.Tables[0].Rows[0]["PinCode"]);
                         tempGc.CneeGst = Convert.ToString(dataSet.Tables[0].Rows[0]["GstNo"]);
-                        tempGc.CneeMobile = Convert.ToString(dataSet.Tables[0].Rows[0]["Mobile1"]);
+                        tempGc.CneeMobile = Convert.ToString(dataSet.Tables[0].Rows[0]["MobileNo"]);
                         tempGc.CneeEmail = Convert.ToString(dataSet.Tables[0].Rows[0]["Email"]);
                     }
                 }

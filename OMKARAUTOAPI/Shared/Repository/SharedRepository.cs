@@ -1,6 +1,8 @@
 ﻿using ClosedXML.Excel;
-using Newtonsoft.Json;
+using DocumentFormat.OpenXml.Spreadsheet;
+using FreightMasters.Models;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Shared.Models;
 using SqlHelper.Models;
 using System;
@@ -99,7 +101,6 @@ namespace Shared.Repository
             }
             return responseModel;
         }
-
         public async Task<List<DropDownListModel>> GetScopeBranchList(RequestModel req)
         {
             List<DropDownListModel> branchList = new();
@@ -132,7 +133,6 @@ namespace Shared.Repository
             }
             return branchList;
         }
-
         public async Task<ResponseModel> CheckBookingDate(DateModel request)
         {
             ResponseModel responseModel = new();
@@ -203,35 +203,8 @@ namespace Shared.Repository
             }
             return menuList;
         }
-        public async Task<List<DropDownListModel>> GetYearList()
-        {
-            List<DropDownListModel> yearList = new();
-            try
-            {
-                if (dbconnection != null)
-                {
-                    SqlParameter[] param = { };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "YearList_Select", param);
+       
 
-                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
-                    {
-                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
-                        {
-                            yearList.Add(new DropDownListModel
-                            {
-                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
-                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                
-            }
-            return yearList;
-        }
 
         public async Task<ResponseModel> GetServerDate(RequestModel request)
         {
@@ -418,9 +391,27 @@ namespace Shared.Repository
                     {
                         for (int i = 0; i < colcnt; i++)
                         {
-                            ws.Cell(j + 6, i + 1).Value = Convert.ToString(dt.Rows[j][i]);
+                            //ws.Cell(j + 6, i + 1).Value = Convert.ToString(dt.Rows[j][i]);
+
+                            if (dt.Rows[j][i] != DBNull.Value)
+                            {
+                                if (dt.Columns[i].DataType == typeof(decimal))
+                                {
+                                    ws.Cell(j + 6, i + 1).SetValue(Convert.ToDecimal(dt.Rows[j][i]));
+                                    ws.Cell(j + 6, i + 1).Style.Alignment.Horizontal =
+                                        XLAlignmentHorizontalValues.Right;
+                                }
+                                else if (dt.Columns[i].DataType == typeof(DateTime))
+                                {
+                                    ws.Cell(j + 6, i + 1).SetValue(Convert.ToDateTime(dt.Rows[j][i]));
+                                    ws.Cell(j + 6, i + 1).Style.DateFormat.Format = "dd-MM-yyyy";
+                                }
+                                else
+                                {
+                                    ws.Cell(j + 6, i + 1).SetValue<string>(dt.Rows[j][i].ToString());
+                                }
+                            }
                         }
-                        
                         if (rptheader == "TRIPS SUMMARY -MONTHLY STATEMENT" || rptheader == "TRIPS MARGIN SUMMARY - MONTHLY STATEMENT")
                         {
                             if(Convert.ToString(dt.Rows[j][1]) == "TOTAL")
@@ -532,7 +523,26 @@ namespace Shared.Repository
 
                         for (int i = 1; i <= colcnt; i++)
                         {
-                            ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i]);
+                            //ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i]);
+
+                            if (dt.Rows[j][i] != DBNull.Value)
+                            {
+                                if (dt.Columns[i].DataType == typeof(decimal))
+                                {
+                                    ws.Cell(r, i).SetValue(Convert.ToDecimal(dt.Rows[j][i]));
+                                    ws.Cell(r, i).Style.Alignment.Horizontal =
+                                        XLAlignmentHorizontalValues.Right;
+                                }
+                                else if (dt.Columns[i].DataType == typeof(DateTime))
+                                {
+                                    ws.Cell(r, i).SetValue(Convert.ToDateTime(dt.Rows[j][i]));
+                                    ws.Cell(r, i).Style.DateFormat.Format = "dd-MM-yyyy";
+                                }
+                                else
+                                {
+                                    ws.Cell(r, i).SetValue<string>(dt.Rows[j][i].ToString());
+                                }
+                            }
                         }
 
                         if (dt.Rows[j][1].ToString().ToUpper() == "TOTAL")
@@ -547,7 +557,26 @@ namespace Shared.Repository
 
                     for (int i = 2; i <= colcnt; i++)
                     {
-                        ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i]);
+                       // ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i]);
+
+                        if (dt.Rows[j][i] != DBNull.Value)
+                        {
+                            if (dt.Columns[i].DataType == typeof(decimal))
+                            {
+                                ws.Cell(r, i).SetValue(Convert.ToDecimal(dt.Rows[j][i]));
+                                ws.Cell(r, i).Style.Alignment.Horizontal =
+                                    XLAlignmentHorizontalValues.Right;
+                            }
+                            else if (dt.Columns[i].DataType == typeof(DateTime))
+                            {
+                                ws.Cell(r, i).SetValue(Convert.ToDateTime(dt.Rows[j][i]));
+                                ws.Cell(r, i).Style.DateFormat.Format = "dd-MM-yyyy";
+                            }
+                            else
+                            {
+                                ws.Cell(r, i).SetValue<string>(dt.Rows[j][i].ToString());
+                            }
+                        }
                     }
                     if (dt.Rows[j][1].ToString().ToUpper() == "TOTAL")
                     {
@@ -596,7 +625,6 @@ namespace Shared.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetDualGroupExcelReport(DataTable dt, string rptheader, string filter)
         {
             ResponseModel responseModel = new();
@@ -676,7 +704,25 @@ namespace Shared.Repository
 
                         for (int i = 1; i <= colcnt; i++)
                         {
-                            ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                            //ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                            if (dt.Rows[j][i] != DBNull.Value)
+                            {
+                                if (dt.Columns[i].DataType == typeof(decimal))
+                                {
+                                    ws.Cell(r, i).SetValue(Convert.ToDecimal(dt.Rows[j][i]));
+                                    ws.Cell(r, i).Style.Alignment.Horizontal =
+                                        XLAlignmentHorizontalValues.Right;
+                                }
+                                else if (dt.Columns[i].DataType == typeof(DateTime))
+                                {
+                                    ws.Cell(r, i).SetValue(Convert.ToDateTime(dt.Rows[j][i]));
+                                    ws.Cell(r, i).Style.DateFormat.Format = "dd-MM-yyyy";
+                                }
+                                else
+                                {
+                                    ws.Cell(r, i).SetValue<string>(dt.Rows[j][i].ToString());
+                                }
+                            }
                         }
 
                         if (dt.Rows[j][2].ToString().ToUpper() == "TOTAL")
@@ -704,7 +750,25 @@ namespace Shared.Repository
 
                     for (int i = 2; i <= colcnt; i++)
                     {
-                        ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                        //ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                        if (dt.Rows[j][i] != DBNull.Value)
+                        {
+                            if (dt.Columns[i].DataType == typeof(decimal))
+                            {
+                                ws.Cell(r, i).SetValue(Convert.ToDecimal(dt.Rows[j][i]));
+                                ws.Cell(r, i).Style.Alignment.Horizontal =
+                                    XLAlignmentHorizontalValues.Right;
+                            }
+                            else if (dt.Columns[i].DataType == typeof(DateTime))
+                            {
+                                ws.Cell(r, i).SetValue(Convert.ToDateTime(dt.Rows[j][i]));
+                                ws.Cell(r, i).Style.DateFormat.Format = "dd-MM-yyyy";
+                            }
+                            else
+                            {
+                                ws.Cell(r, i).SetValue<string>(dt.Rows[j][i].ToString());
+                            }
+                        }
                     }
                     ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
                     ws.Range(r, 1, r, colcnt).Style.Font.FontSize = 12;
@@ -1008,6 +1072,7 @@ namespace Shared.Repository
             }
             return emailList;
         }
+
         public async Task<ResponseModel> GetDashboardDetail(RequestModel request)
         {
             ResponseModel responseModel = new();
@@ -1162,6 +1227,256 @@ namespace Shared.Repository
 
             }
             return configModel;
+        }
+
+
+        public async Task<ConfigFiscalYearList> GetFiscalYearList(PageRequest request)
+        {
+            ConfigFiscalYearList configFiscalYearList = new();
+            List<ConfigFiscalYearModel> configFiscalYearModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@PageNumber", request.PageNumber),
+                            new SqlParameter("@PageSize", request.PageSize),
+                            new SqlParameter("@SortColumn", request.SortColumn),
+                            new SqlParameter("@SortOrder", request.SortOrder),
+                            new SqlParameter("@Search", request.Search)
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFiscalYearList", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            configFiscalYearModel.Add(new ConfigFiscalYearModel
+                            {
+                                YearID           = Convert.ToString(dataSet.Tables[0].Rows[i]["YearID"]),
+                                YearDesc         = Convert.ToString(dataSet.Tables[0].Rows[i]["YearDesc"]),
+                                YearLockedHO     = Convert.ToString(dataSet.Tables[0].Rows[i]["YearLockedHO"]),
+                                YearLockedBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["YearLockedBranch"]),
+                                LockOpBal        = Convert.ToString(dataSet.Tables[0].Rows[i]["LockOpBal"]),
+                                LockCarryForward = Convert.ToString(dataSet.Tables[0].Rows[i]["LockCarryForward"]),
+                            
+                            });
+                        }
+
+                        configFiscalYearList.ConfigFiscalYearLst = configFiscalYearModel;
+
+                        configFiscalYearList.PageMetaData = new PaginationMetaData
+                        {
+                            TotalCount = totalRecords,
+                            CurrentPage = request.PageNumber
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return configFiscalYearList;
+        }
+
+        public async Task<ResponseModel> FiscalYearUpdate(ConfigFiscalYearModel configFiscalYearModel)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@YearID", configFiscalYearModel.YearID),
+                            new SqlParameter("@YearLockedHO", configFiscalYearModel.YearLockedHO),
+                            new SqlParameter("@YearLockedBranch", configFiscalYearModel.YearLockedBranch),
+                            new SqlParameter("@LockOpBal", configFiscalYearModel.LockOpBal),
+                            new SqlParameter("@LockCarryForward", configFiscalYearModel.LockCarryForward)
+                          
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_FiscalYearUpdate", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        if (responseModel.Status) 
+                        { transaction.Commit(); }
+                        else { transaction.Rollback(); }
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<List<DropDownListModel>> GetYearList()
+        {
+            List<DropDownListModel> yearList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = { };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "YearList_Select", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            yearList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return yearList;
+        }
+
+        public async Task<List<DropDownListModel>> GetScopeYearList(RequestModel req)
+        {
+            List<DropDownListModel> branchList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@UserId", req.strRequest),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getScopeYearList", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            branchList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return branchList;
+        }
+        public async Task<List<DropDownListModel>>GetFiscalYear()
+        {
+            List<DropDownListModel> yearList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = { };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFiscalYear", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            yearList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return yearList;
+        }
+        public async Task<List<DropDownListModel>> GetFltGroupList()
+        {
+            List<DropDownListModel> VehicalTypeGrpList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = { };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFltGroup", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            VehicalTypeGrpList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log exception on database
+                //ExceptionModel exceptionModel = new()
+                //{
+                //    ExceptionMessage = Convert.ToString(ex.Message),
+                //    ExceptionType = Convert.ToString(ex.GetType().Name),
+                //    ExceptionSource = Convert.ToString(ex.StackTrace)
+                //};
+
+                //ExceptionRepository exception = new(dbconnection);
+                //await exception.SaveExceptionDetails(exceptionModel);
+            }
+            return VehicalTypeGrpList;
+        }
+
+        public async Task<ResponseModel> GetMisApiUrl()
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    var userData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getMisApiUrl");
+
+                    if (userData != null && userData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(userData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(userData.Tables[0].Rows[0]["Message"]);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
         }
     }
 }

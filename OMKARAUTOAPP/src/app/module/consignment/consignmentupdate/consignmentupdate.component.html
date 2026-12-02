@@ -413,14 +413,14 @@
                                     <div class="row"> 
                                         <div class="col-lg-3">
                                             <div class="mb-3">
-                                                <label for="formrow-inputZip">UnLoading Date</label>
+                                                <label for="formrow-inputZip">U/L. Point Report Date</label>
                                                 <input type="date" class="form-control"  
                                                     formControlName="ulReportingDateTime" (change)="calcDetDays()">
                                             </div>
                                         </div>
                                         <div class="col-lg-3">
                                             <div class="mb-3">
-                                                <label for="formrow-inputZip">Delivery Date</label>
+                                                <label for="formrow-inputZip">Unloading Del. Date</label>
                                                 <input type="date" class="form-control" 
                                                     formControlName="deliveryDateTime" (change)="calcDetDays()">
                                             </div>
@@ -609,7 +609,7 @@
                                             <div class="mb-2">
                                                 <label for="formrow-inputZip">Whatsapp POD1 </label>                          
                                                 <input #whatsappPOD1Input class="form-control" type="file" id="formAttach1File">
-                                                <a *ngIf="selectedLrDetails.whatsappPOD1" target="_blank"
+                                                <a *ngIf="lrmodel.whatsappPOD1" target="_blank"
                                                             href={{whatsappPOD1}}>Download</a>
                                             </div>
                                         </div> 
@@ -617,7 +617,7 @@
                                             <div class="mb-2">
                                                 <label for="formrow-inputZip">Whatsapp POD2 </label>                          
                                                 <input #whatsappPOD2Input class="form-control" type="file" id="formAttach1File">
-                                                <a *ngIf="selectedLrDetails.whatsappPOD1" target="_blank"
+                                                <a *ngIf="lrmodel.whatsappPOD2" target="_blank"
                                                             href={{whatsappPOD2}}>Download</a>
                                             </div>
                                         </div>                                   

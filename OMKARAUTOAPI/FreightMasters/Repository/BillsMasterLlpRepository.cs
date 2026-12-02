@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2016.Excel;
+﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using FreightMasters.Models;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -69,6 +70,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@TotalIgstAmt",       billsModel.TotalIgstAmt),
                             new SqlParameter("@TotalNonGstAmt1",    billsModel.TotalNonGstAmt1),
                             new SqlParameter("@TotalNonGstAmt2",    billsModel.TotalNonGstAmt2),
+                            new SqlParameter("@RoundOffAmt",    billsModel.RoundOffAmt),                            
                             new SqlParameter("@TotalGtotal",        billsModel.TotalGtotal),
                             new SqlParameter("@BillRemarks",        billsModel.BillRemarks),
                             new SqlParameter("@SuppParticulars",    billsModel.SuppParticulars),
@@ -441,6 +443,7 @@ namespace FreightMasters.Repository
                                 TotalIgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalIgstAmt"]),
                                 TotalNonGstAmt1 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt1"]),
                                 TotalNonGstAmt2 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt2"]),
+                                RoundOffAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["RoundOffAmt"]),
                                 TotalGtotal = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalGtotal"]),
                                 BillRemarks = Convert.ToString(dataSet.Tables[0].Rows[i]["BillRemarks"]),
                                 EnlcosedDocs = Convert.ToString(dataSet.Tables[0].Rows[i]["EnlcosedDocs"]),
@@ -901,6 +904,7 @@ namespace FreightMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@BillsMasterId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_BillsMstDeleteLLP", param);
 
@@ -1125,8 +1129,50 @@ namespace FreightMasters.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetCreditNoteLlpPdf(RepReqModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/CreditNoteLlp/";
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2 ;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
 
 
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+
+        
 
     }
 

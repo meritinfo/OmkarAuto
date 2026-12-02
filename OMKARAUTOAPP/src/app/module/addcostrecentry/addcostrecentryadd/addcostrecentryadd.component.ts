@@ -164,9 +164,6 @@ export class AddcostrecentryaddComponent {
       // tdsAc :new FormControl("",),
       rpType :new FormControl("",),
       creditAc:new FormControl("",),
-      neftPmt :new FormControl("",),
-      chequeNo :new FormControl("",),
-      chequeDate :new FormControl("",),
       modifyRemarks :new FormControl("",),
       arrayList: this.formBuilder.array([this.createInitialArray()]), 
     });
@@ -188,13 +185,8 @@ export class AddcostrecentryaddComponent {
 
     if (this.selectedAddcostrecmstDetail.masterID != '') {
       this.getcostCodeList(this.selectedAddcostrecmstDetail.addCostID);
-
-      var selectedValue = this.selectedAddcostrecmstDetail.rpType;
-      if(selectedValue=='M') {selectedValue = 'C'}
-      this.getAccountList(selectedValue); 
-    }
-  
-
+      this.getAccountList(this.selectedAddcostrecmstDetail.rpType); 
+    }  
     setTimeout(() => {
       if (this.selectedAddcostrecmstDetail.masterID != '') {
         this.formUser.controls['modifyRemarks'].enable();          
@@ -205,23 +197,7 @@ export class AddcostrecentryaddComponent {
           transDate:this.commonService.formatDate(this.selectedAddcostrecmstDetail.transDate),
           fromDate:this.commonService.formatDate(this.selectedAddcostrecmstDetail.fromDate),
           toDate:this.commonService.formatDate(this.selectedAddcostrecmstDetail.toDate),
-          chequeDate:this.commonService.formatDate(this.selectedAddcostrecmstDetail.chequeDate),
-        })   
-        if (this.selectedAddcostrecmstDetail.neftPmt=="N"){
-          this.formUser.patchValue({      
-            neftPmt:""
-          });
-        }    
-        if (this.selectedAddcostrecmstDetail.rpType == 'B'){
-          this.formUser.controls['neftPmt'].enable();
-          this.formUser.controls['chequeNo'].enable();
-          this.formUser.controls['chequeDate'].enable();
-        }
-        else { 
-          this.formUser.controls['neftPmt'].disable();
-          this.formUser.controls['chequeNo'].disable();
-          this.formUser.controls['chequeDate'].disable();
-        }      
+        })  
         if (this.selectedAddcostrecmstDetail.manualOrDateRange === "M") {
           this.showDateRange = false;
           this.formUser.controls['totalAmount'].disable();     
@@ -243,7 +219,7 @@ export class AddcostrecentryaddComponent {
       }
     }, 2000); 
     
-    this.sharedService.loading=false; 
+    this.sharedService.loading=false;  
   }
 
   // convenience getter for easy access to contact form fields
@@ -350,24 +326,11 @@ export class AddcostrecentryaddComponent {
 
   
   changePmtType(e: any) {
-    var selectedValue = e.target.value;    
-
-    if (selectedValue == 'B'){
-      this.formUser.controls['neftPmt'].enable();
-      this.formUser.controls['chequeNo'].enable();
-      this.formUser.controls['chequeDate'].enable();
-    }
-    else { 
-      this.formUser.controls['neftPmt'].disable();
-      this.formUser.controls['chequeNo'].disable();
-      this.formUser.controls['chequeDate'].disable();
-    } 
-    
-    if(selectedValue=='M') {selectedValue = 'C'}
-
+    var selectedValue = e.target.value;     
     this.getAccountList(selectedValue);   
   }
-   getBrokerList(): void {
+
+  getBrokerList(): void {
     this.commonService.getBrokerList().subscribe((res) => {
       this.partyList = res;
     });
@@ -375,7 +338,7 @@ export class AddcostrecentryaddComponent {
 
   getAccountList(tp:string): void {    
     this.requestmodel.strRequest= tp;
-    this.cashreceiptentryService.getAccountList(this.requestmodel).subscribe((res) => {
+    this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
       this.accountList = res;
     });
   }
@@ -519,7 +482,8 @@ export class AddcostrecentryaddComponent {
   }
 
   addItem(index: number): void { 
-    if (this.formArray.value[index].docNo!= "" && this.formArray.value[index].totAmt!= "" &&this.formArray.value[index].costAmt!= "" ) {
+     var selectedDataValue = this.formUser.getRawValue();
+    if (selectedDataValue.arrayList[index].docNo!= "" && selectedDataValue.arrayList[index].totAmt!= "" && selectedDataValue.arrayList[index].costAmt!= "" ) {
       this.formArray.push(this.createInitialArray());
       this.formArray.controls[index+1].get("costAmt")?.disable();
       this.formArray.controls[index+1].get("othAmt")?.disable();
@@ -693,8 +657,9 @@ export class AddcostrecentryaddComponent {
     if(this.selectedAddcostrecmstDetail.masterID != '' ){      
       this.sharedService.loading=true;
       this.requestmodel.strRequest = this.selectedAddcostrecmstDetail.masterID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
-            this.addcostrecorveryrptService.addcostrecmstDelete(this.requestmodel).subscribe((res: Responsemodel) => {
+            this.addcostrecorveryrptService.addCostRecDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
             if (this.responseDetails.status) {
               this.toasterService.success(this.responseDetails.message);
@@ -788,9 +753,9 @@ export class AddcostrecentryaddComponent {
     this.addcostrecmstmodel.othDbCrAc = selectedDataValue.othDbCrAc.toString();
     this.addcostrecmstmodel.rpType = selectedDataValue.rpType.toString();
     this.addcostrecmstmodel.creditAc = selectedDataValue.creditAc.toString();
-    this.addcostrecmstmodel.neftPmt = selectedDataValue.neftPmt?"Y":"N";
-    this.addcostrecmstmodel.chequeNo = selectedDataValue.chequeNo.toString();
-    this.addcostrecmstmodel.chequeDate = selectedDataValue.chequeDate.toString();
+    this.addcostrecmstmodel.neftPmt = "N";
+    this.addcostrecmstmodel.chequeNo = "";
+    this.addcostrecmstmodel.chequeDate = "";
     this.addcostrecmstmodel.modifyRemarks       = selectedDataValue.modifyRemarks.toString().toUpperCase();
     this.addcostrecmstmodel.yearId              = this.year;
     this.addcostrecmstmodel.loggedInUser        = this.loggedInUserID;

@@ -17,6 +17,7 @@ namespace FinanceMaster.Business
         Task<List<DropDownListModel>> GetCneeCnorList();
         Task<CnorCneeGstModel> GetCnorCneeDtlList(RequestModel request);
         Task<List<DropDownListModel>> GetCnorList();
+        Task<List<DropDownListModel>> GetCnorCneeList(RequestModel request);
 
     }
 }

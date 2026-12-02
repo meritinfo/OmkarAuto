@@ -43,14 +43,14 @@
                                     <div class="card">
                                         <div class="card-body">
                                             <h4 class="card-title mb-4" style="color: red;"> Master & Transactions</h4>
-                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                                 <tr>
-                                                    <td class="col-lg-1">
+                                                    <td class="col-lg-2">
                                                         <label for="formrow-inputZip">
                                                             <h6>Module</h6>
                                                         </label>
                                                     </td>
-                                                    <td class="col-lg-2">
+                                                    <td class="col-lg-4">
                                                         <label for="formrow-inputZip">
                                                             <h6>Menu</h6>
                                                         </label>
@@ -84,13 +84,13 @@
                                                 <tr formArrayName="masterList"
                                                     *ngFor="let mst of formMasterArray.controls; let m = index">
                                                     <div [formGroupName]="m" class="grid-table">
-                                                        <td  class="col-lg-1">   
+                                                        <td  class="col-lg-2">   
                                                             <input autoclose="false" type="text" class="form-control" 
                                                             formControlName="moduleName"> 
                                                             <input autoclose="false" type="hidden" class="form-control" 
                                                             formControlName="moduleId">                                                                                                    
                                                         </td>
-                                                        <td  class="col-lg-1"> 
+                                                        <td  class="col-lg-4"> 
                                                             <input autoclose="false" type="text" class="form-control" 
                                                             formControlName="menuName">
                                                             <input autoclose="false" type="hidden" class="form-control" 
@@ -146,19 +146,19 @@
                                     <div class="card">
                                         <div class="card-body">
                                             <h4 class="card-title mb-4" style="color: red;"> Reports/Tools</h4>
-                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                                 <tr>
-                                                    <td class="col-lg-1">
+                                                    <td class="col-lg-3">
                                                         <label for="formrow-inputZip">
                                                             <h6>Module</h6>
                                                         </label>
                                                     </td>
-                                                    <td class="col-lg-2">
+                                                    <td class="col-lg-7">
                                                         <label for="formrow-inputZip">
                                                             <h6>Menu</h6>
                                                         </label>
                                                     </td>
-                                                    <td class="col-lg-1">
+                                                    <td class="col-lg-2">
                                                         <label for="formrow-inputCity">
                                                             <h6>View</h6>
                                                         </label>
@@ -167,19 +167,19 @@
                                                 <tr formArrayName="reportList"
                                                     *ngFor="let rpt of formReportArray.controls; let n = index">
                                                     <div [formGroupName]="n"  class="grid-table">
-                                                        <td  class="col-lg-1">   
+                                                        <td  class="col-lg-3">   
                                                             <input autoclose="false" type="text" class="form-control" 
                                                             formControlName="moduleName"> 
                                                             <input autoclose="false" type="hidden" class="form-control" 
                                                             formControlName="moduleId">                                                                                                    
                                                         </td>
-                                                        <td  class="col-lg-1"> 
+                                                        <td  class="col-lg-7"> 
                                                             <input autoclose="false" type="text" class="form-control" 
                                                             formControlName="menuName">
                                                             <input autoclose="false" type="hidden" class="form-control" 
                                                             formControlName="menuId">                                                             
                                                         </td>
-                                                        <td  class="col-lg-1"> 
+                                                        <td  class="col-lg-2"> 
                                                             <select class="form-control"
                                                             class="form-control form-select ng-pristine ng-touched"
                                                                 formControlName="viewYN">

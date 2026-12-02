@@ -55,8 +55,8 @@ export class ConsignmentllpaddComponent {
   contentList: Dropdownmodel[] = [];
   classList: Dropdownmodel[] = [];
   businessByList: Dropdownmodel[] = [];
-  cnorCneeList: Dropdownmodel[] = [];
   seriesList: Dropdownmodel[] = [];
+  cneeList: Dropdownmodel[] = [];
   cnorList: Dropdownmodel[] = [];
 
   responseDetails = new Responsemodel();
@@ -158,11 +158,9 @@ export class ConsignmentllpaddComponent {
     this.getVehicleNoList();
     this.getBillingPartyList();
     this.getVehTypes();
-    this.getCnorCneeList();
     this.getFreightList();
     this.getCnNoLength();    
     this.getSeriesList(this.branch);
-    this.getCnorList();
 
     this.sharedService.loading = false;
 
@@ -299,6 +297,12 @@ export class ConsignmentllpaddComponent {
     this.formGstArray.controls[0].get("igstAmt")?.disable();  
     this.formGstArray.controls[0].get("totalAmt")?.disable();  
     this.formGstArray.controls[0].get("rate")?.disable();
+
+    
+    if (this.selectedLrDetails.consignmentID != '') {
+      this.getCnorList(this.selectedLrDetails.fromPlace);
+      this.getCneeList(this.selectedLrDetails.toPlace);
+    }
     
     setTimeout(() => {
       if (this.selectedLrDetails.consignmentID != '') { 
@@ -334,7 +338,7 @@ export class ConsignmentllpaddComponent {
           billingParty : this.partyList.find(e => e.dataId == this.selectedLrDetails.billingParty),   
           businessBy : this.businessByList.find(e => e.dataId == this.selectedLrDetails.businessBy),           
           cnorId: this.cnorList.find(e => e.dataId == this.selectedLrDetails.cnorId),
-          cneeId: this.cnorCneeList.find(e => e.dataId == this.selectedLrDetails.cneeId),         
+          cneeId: this.cneeList.find(e => e.dataId == this.selectedLrDetails.cneeId),         
           vehicleInDt:  this.commonService.formatDate(this.selectedLrDetails.vehicleInDt),           
           vehicleOutDt:  this.commonService.formatDate(this.selectedLrDetails.vehicleOutDt),             
         })      
@@ -503,11 +507,6 @@ export class ConsignmentllpaddComponent {
       });     
     });
   }
-  getCnorList(): void {
-  this.commonService.GetCnorList().subscribe((res) => {
-    this.cnorList = res;
-  });
-}
 
   getGstByList(): void {
     this.commonService.getGstByList().subscribe((res) => {
@@ -573,10 +572,26 @@ export class ConsignmentllpaddComponent {
       } 
     });
   }
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
+  }
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
 
-  getCnorCneeList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.cnorCneeList = res;
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cnorList = res;
+    });
+  }
+
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
     });
   }
 
@@ -725,17 +740,19 @@ export class ConsignmentllpaddComponent {
       this.toastrService.warning("Vehicle No should not be Blank");
       return;
     }
-    this.requestmodel.strRequest = selectedData.truckNo;
-    this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+    this.requestmodel.strRequest = selectedData.truckNo.toString().trim();
+    this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
       this.responseDetails = res;
       if (this.responseDetails.status) {
         this.formUser.patchValue({
           ownTruck:"Y",
+          truckNo:selectedData.truckNo.toString().trim()
         });  
       }
       else{
         this.formUser.patchValue({
           ownTruck:"",
+          truckNo:selectedData.truckNo.toString().trim()
         });   
       }
     });
@@ -1119,13 +1136,14 @@ export class ConsignmentllpaddComponent {
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
 
   addItem(index: number): void {
-    if (this.formArray.value[index].invNo != "" && this.formArray.value[index].invDate != "" 
-    && this.formArray.value[index].invValue != "") {
+     var selectedDataValue = this.formUser.getRawValue();
+    if (selectedDataValue.arrayList[index].invNo != "" && selectedDataValue.arrayList[index].invDate != "" 
+    && selectedDataValue.arrayList[index].invValue != "") {
       this.formArray.push(this.createInitialArray()); 
     }
     else {
@@ -1260,6 +1278,7 @@ export class ConsignmentllpaddComponent {
     if(this.selectedLrDetails.consignmentID != '' && this.selectedLrDetails.consignmentID!='0' ){      
       this.sharedService.loading = true;
       this.requestmodel.strRequest =this.selectedLrDetails.consignmentID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.lrentryService.consignmentDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

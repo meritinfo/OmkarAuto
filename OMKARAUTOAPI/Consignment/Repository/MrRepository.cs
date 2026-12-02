@@ -36,15 +36,16 @@ namespace Consignment.Repository
                         new SqlParameter("@FromDate",   request.FromDate),
                         new SqlParameter("@ToDate",     request.ToDate),
                         new SqlParameter("@LoginBranch",     request.FilterStr),
-                         new SqlParameter("@MrNo",     request.FilterStr1),
-                         new SqlParameter("@PartyCode",     request.FilterStr2),
-                          new SqlParameter("@YearId",     request.FilterStr3),
+                        new SqlParameter("@MrNo",     request.FilterStr1),
+                        new SqlParameter("@PartyCode",     request.FilterStr2),
+                        new SqlParameter("@YearId",     request.FilterStr3),
                     };
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getMrMstList", param);
 
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             mrlist.Add(new MrModel
@@ -65,6 +66,8 @@ namespace Consignment.Repository
                                 CheqCashAmt         = Convert.ToString(dataSet.Tables[0].Rows[i]["CheqCashAmt"]),
                                 OnAcAdjAmt          = Convert.ToString(dataSet.Tables[0].Rows[i]["OnAcAdjAmt"]),
                                 TotalAmt            = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalAmt"]),
+                                AdditionalDed       = Convert.ToString(dataSet.Tables[0].Rows[i]["AdditionalDed"]),
+                                AdditionalExcess    = Convert.ToString(dataSet.Tables[0].Rows[i]["AdditionalExcess"]),
                                 OnAcNewAmt          = Convert.ToString(dataSet.Tables[0].Rows[i]["OnAcNewAmt"]),
                                 OnAcAdjusted        = Convert.ToString(dataSet.Tables[0].Rows[i]["OnAcAdjusted"]),
                                 OnAcStatus          = Convert.ToString(dataSet.Tables[0].Rows[i]["OnAcStatus"]),
@@ -114,6 +117,7 @@ namespace Consignment.Repository
 
                         mrListModel.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -536,6 +540,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@MrMasterId", request.strRequest),
+                            new SqlParameter("@LoggedInUser", request.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_MrMstDelete", param);
 
@@ -589,6 +594,8 @@ namespace Consignment.Repository
                         new SqlParameter("@CheqCashAmt",        mr.CheqCashAmt),
                         new SqlParameter("@OnAcAdjAmt",         mr.OnAcAdjAmt ),
                         new SqlParameter("@TotalAmt",           mr.TotalAmt),
+                        new SqlParameter("@AdditionalDed",      mr.AdditionalDed),
+                        new SqlParameter("@AdditionalExcess",   mr.AdditionalExcess),                        
                         new SqlParameter("@OnAcNewAmt",         mr.OnAcNewAmt ),
                         new SqlParameter("@OnAcAdjusted",       mr.OnAcAdjusted ),
                         new SqlParameter("@OnAcStatus",         mr.OnAcStatus),

@@ -55,8 +55,7 @@ export class BenificiarymasteraddComponent {
   constructor(private route: Router, private formBuilder: FormBuilder,
     private benificiarymastermodel: Benificiarymastermodel, 
     private benificiaryMasterService: BenificiaryMasterService,
-    private commonService: CommonService,
-                                        private sharedService : SharedService,
+    private commonService: CommonService, private sharedService : SharedService,
     private toasterService: ToastrService, private requestmodel: Requestmodel) {
     this.benificiarymastermodel = new Benificiarymastermodel();
   }
@@ -141,6 +140,7 @@ export class BenificiarymasteraddComponent {
     this.formBenMaster.controls['approvedRemarks'].disable(); 
     this.formBenMaster.controls['blockYN'].disable(); 
     this.formBenMaster.controls['blockReason'].disable(); 
+    this.formBenMaster.controls['bankName'].disable(); 
 
     if (this.selectedBenMaster.masterId  != '') {
       this.cancelCheqAttach = Constants.UploadFolderPath + 'beneificiary/' + this. selectedBenMaster.cancelCheqAttach;
@@ -252,53 +252,40 @@ export class BenificiarymasteraddComponent {
   }
 
 
-  chkDuplicateBenAccountNo(){
-    
-    var selectedData = this.formBenMaster.getRawValue();
-    
-  
-      this.requestmodel.strRequest = selectedData.benBankAcNo;
+  chkDuplicateBenAccountNo(){    
+    var selectedData = this.formBenMaster.getRawValue();   
+    this.requestmodel.strRequest = selectedData.benBankAcNo;
     //  this.requestmodel.strRequest1 = selectedData.gcNoteNo;
-      this.benificiaryMasterService.chkDuplicateBenAccountNo(this.requestmodel).subscribe((res: Responsemodel) => {
-        this.responseDetails = res;
-        if (this.responseDetails.status) {
-          //ignore
-        }
-        else{
-          this.toasterService.warning(this.responseDetails.message);
-          this.formBenMaster.patchValue({
-            benBankAcNo: ''
-    
-          });
-          
-        }
-      });
-    }
-    chkDuplicateBenName(){
-    
+    this.benificiaryMasterService.chkDuplicateBenAccountNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+      if (this.responseDetails.status) {
+        //ignore
+      }
+      else{
+        this.toasterService.warning(this.responseDetails.message);
+        this.formBenMaster.patchValue({
+          benBankAcNo: ''
+        });
+      }
+    });
+  }
+  chkDuplicateBenName(){    
     var selectedData = this.formBenMaster.getRawValue();
-    
-  
-      this.requestmodel.strRequest = selectedData.benName;
+    this.requestmodel.strRequest = selectedData.benName;
     //  this.requestmodel.strRequest1 = selectedData.gcNoteNo;
-      this.benificiaryMasterService.chkDuplicateBenName(this.requestmodel).subscribe((res: Responsemodel) => {
-        this.responseDetails = res;
-        if (this.responseDetails.status) {
-          //ignore
-        }
-        else{
-          this.toasterService.warning(this.responseDetails.message);
-          this.formBenMaster.patchValue({
-            benName: ''
-    
-          });
-          
-        }
-      });
-    }
-  
-
-  
+    this.benificiaryMasterService.chkDuplicateBenName(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+      if (this.responseDetails.status) {
+        //ignore
+      }
+      else{
+        this.toasterService.warning(this.responseDetails.message);
+        this.formBenMaster.patchValue({
+          benName: ''    
+        });          
+      }
+    });
+  }
 
   submitBenificiaryMasterForm() {
     if (this.formBenMaster.invalid) {

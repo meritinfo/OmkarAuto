@@ -138,7 +138,7 @@
                                                         <h6>Booking Date</h6>
                                                     </label>
                                                 </td>
-                                                <td class="col-lg-3" *ngIf="this.lrShow ">
+                                                <td *ngIf="this.lrShow ">
                                                     <label for="formrow-inputZip">
                                                         <h6>Party</h6>
                                                     </label>
@@ -188,7 +188,7 @@
                                                         <h6>Total Amt</h6>
                                                     </label>
                                                 </td>
-                                                <td class="col-lg-2">
+                                                <td>
                                                     <label for="formrow-inputZip">
                                                         <h6>Dtl Remarks</h6>
                                                     </label>
@@ -222,7 +222,7 @@
                                                         <input autoclose="false" class="form-control"
                                                         formControlName="gcNoteNo">  
                                                     </td> 
-                                                    <td class="col-lg-3" *ngIf="this.lrShow "> 
+                                                    <td *ngIf="this.lrShow "> 
                                                         <select formControlName="gcBook" 
                                                             class="form-control form-select ng-pristine ng-touched" >
                                                             <option *ngFor="let dl of branchList" value={{dl.dataId}}>
@@ -279,7 +279,7 @@
                                                         <input autoclose="false" class="form-control"
                                                         formControlName="totalAmt" decimalonly> 
                                                     </td>
-                                                    <td class="col-lg-2"> 
+                                                    <td> 
                                                         <input autoclose="false" class="form-control" uppercaseonly
                                                         formControlName="dtlRemarks" > 
                                                     </td>

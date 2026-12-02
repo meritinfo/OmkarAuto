@@ -151,6 +151,7 @@ namespace FreightMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@SubmitMstId", req.strRequest),
+                            new SqlParameter("@LoggedInUser",  req.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_BillSubmitMasterDelete", param);
 

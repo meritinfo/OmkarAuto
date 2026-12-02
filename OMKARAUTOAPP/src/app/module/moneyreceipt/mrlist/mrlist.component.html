@@ -11,7 +11,7 @@
             </div>
             <!-- end page title -->
             <div class="row top-controls">
-                <div class="col-sm-12 col-md-12">
+                <div class="col-sm-12 col-md-10">
                     <form (keydown.enter)="$event.preventDefault()"[formGroup]="formFilter">
                         <div class="row">
                             <div class="col-md-2">
@@ -36,19 +36,15 @@
                                 </div>
                             </div>
                            
-                            <div class="col-lg-4">
+                            <div class="col-lg-3">
                                 <div class="mb-4">
                                     <label for="formrow-inputZip">Party</label>                                             
                                     <div class="ng-autocomplete">
                                         <ng-autocomplete [data]="partyList"
-                                            [searchKeyword]="keywordLocation"  
-                                       
-                                          
+                                            [searchKeyword]="keywordLocation" 
                                             [itemTemplate]="itemTemplate"
                                             [notFoundTemplate]="notFoundTemplate"
-                                           
-                                            formControlName="partyCode" 
-                                            >
+                                            formControlName="partyCode" >
                                         </ng-autocomplete>
 
                                         <ng-template #itemTemplate let-item>
@@ -63,9 +59,9 @@
                             
                             </div>
                        
-                            <div class="col-lg-2">
+                            <div class="col-lg-1">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary"   
+                                    <button class="btn btn-primary"  id="searchBtn" 
                                     (click)="search()"><span>Search</span></button>
                                 </div>
                             </div>
@@ -73,50 +69,56 @@
                         </div>
                     </form>
                 </div>
-                <div class="col-sm-12 col-md-12 text-right">                   
-                    <button class="btn btn-primary buttons-html5" type="button" *ngIf="createStatus"
+                <div class="col-sm-2 col-md-2 text-right">                   
+                    <button class="btn btn-primary buttons-html5"  id="newBtn" type="button" *ngIf="createStatus"
                         (click)="mrAdd()"><span>New</span></button>
                 </div>
             </div> 
             <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">                
                 <div class="overflow-x">
                     <table datatable [dtOptions]="dtOptions" class="table table-bordered dt-responsive nowrap w-100">
-                           <thead>
-                        <tr>
-                            <th>action</th>
-                            <th>mrStn </th>
-                            <th>mrNo </th>
-                            <th>mrDate </th>
-                            <th>partyName </th>
-                            <th>partyName </th>
-                            <th>partyName </th>
-                            <th>partyName </th>
-                            <th>cheqCashAmt</th>
-                        </tr>
-                    </thead>
-                    <tbody *ngIf="allMrlist.mrList">
-                        <tr *ngFor="let mr of allMrlist.mrList">                    
-                            <td>
-                                <button type="button" class="btn btn-edit" 
-                                (click)="getMrDetails(mr)"></button>             
-                            </td> 
-                            <td>{{ mr.mrStn }}</td>
-                            <td>{{ mr.mrNo }}</td>
-                            <td>{{ mr.mrDate }}</td>
-                            <td>{{ mr.partyName}}</td>
-                            <td>{{ mr.mrReceiptTypeStatus}}</td>
-                            <td>{{ mr.onAcStatus}}</td>
-                            <td>{{ mr.onAcNewAmt}}</td>
-                            <td>{{ mr.cheqCashAmt }}</td>   
-                        </tr>
-                    </tbody>
-                    <tbody *ngIf="allMrlist.mrList?.length == 0">
-                        <tr>
-                            <td colspan="3" class="no-data-available">No data!</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                        <thead>
+                            <tr>
+                                <th>action</th>
+                                <th>mrStn </th>
+                                <th>mrNo </th>
+                                <th>mrDate </th>
+                                <th>partyName </th>
+                                <th>partyName </th>
+                                <th>partyName </th>
+                                <th>partyName </th>
+                                <th>cheqCashAmt</th>
+                            </tr>
+                        </thead>
+                        <tbody *ngIf="allMrlist.mrList">
+                            <tr *ngFor="let mr of allMrlist.mrList">                    
+                                <td>
+                                    <button type="button" class="btn btn-edit" 
+                                    (click)="getMrDetails(mr)"></button>             
+                                </td> 
+                                <td>{{ mr.mrStn }}</td>
+                                <td>{{ mr.mrNo }}</td>
+                                <td>{{ mr.mrDate }}</td>
+                                <td>{{ mr.partyName}}</td>
+                                <td>{{ mr.mrReceiptTypeStatus}}</td>
+                                <td>{{ mr.onAcStatus}}</td>
+                                <td>{{ mr.onAcNewAmt}}</td>
+                                <td>{{ mr.cheqCashAmt }}</td>   
+                            </tr>
+                        </tbody>
+                        <tbody *ngIf="allMrlist.mrList?.length == 0">
+                            <tr>
+                                <td colspan="3" class="no-data-available">No data!</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2">Total Cheq Cash Amt:</th>
+                                <th id="totalAmount">0.00</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
         <!-- container-fluid -->

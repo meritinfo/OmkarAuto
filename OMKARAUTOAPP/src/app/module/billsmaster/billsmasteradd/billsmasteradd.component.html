@@ -55,7 +55,7 @@
                                         </div> 
                                     </div>
                                     <div class="row">
-                                        <div class="col-lg-6">
+                                        <div class="col-lg-4">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Party</label><span style="color: red"> * </span>
                                                 <div class="ng-autocomplete">
@@ -78,7 +78,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-lg-3">
+                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Party Location</label><span style="color: red"> * </span>                                                 
                                                 <select class="form-control form-select ng-pristine ng-touched"formControlName="partyGstLocation" 
@@ -88,19 +88,7 @@
                                                     </option>
                                                 </select>
                                             </div>    
-                                        </div>
-                                        <div class="col-lg-2">
-                                            <div class="mb-3">
-                                                <label for="formrow-inputCity">GST By</label><span style="color: red"> * </span>                                            
-                                                <select id="formrow-inputState" class="form-control"
-                                                    formControlName="gstBy"  
-                                                    [ngClass]="{ 'is-invalid': formSubmitted && (f['gstBy'].invalid) }">
-                                                    <option *ngFor="let dl of gstByList" value={{dl.dataId}}>
-                                                        {{dl.dataName}}
-                                                    </option>          
-                                                </select>
-                                            </div>
-                                        </div>    
+                                        </div>     
                                     </div>
                                     <div class="row">  
                                         <div class="col-lg-3">
@@ -116,11 +104,43 @@
                                         </div>
                                         <div class="col-lg-3">
                                             <div class="mb-3">
+                                                <label for="formrow-inputCity">Party Submit Loc</label><span style="color: red"> * </span>                                                                                             
+                                                     <div class="ng-autocomplete">
+                                                    <ng-autocomplete [data]="locationList" 
+                                                        formControlName="partySubmitLoc"
+                                                        [searchKeyword]="keywordLocation" 
+                                                        (inputFocused)='onFocused($event)' [itemTemplate]="itemTemplate"
+                                                        [notFoundTemplate]="notFoundTemplate"
+                                                        [customFilter]="startWithFilter"
+                                                        [ngClass]="{ 'is-invalid': formSubmitted && (f['partySubmitLoc'].invalid) }">
+                                                    </ng-autocomplete>
+                                                    <ng-template #itemTemplate let-item>
+                                                        <a [innerHTML]="item.dataName"></a>
+                                                    </ng-template>
+                                                    <ng-template #notFoundTemplate let-notFound>
+                                                        <div [innerHTML]="notFound"></div>
+                                                    </ng-template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">State</label>                                              
+                                               <select class="form-control form-select ng-pristine ng-touched"
+                                                    formControlName="stateCode" autoclose="false" >
+                                                    <option *ngFor="let state of stateList" value={{state.dataId}}>
+                                                        {{state.dataName}}
+                                                    </option>
+                                                </select>
+                                            </div>    
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
                                                 <label for="formrow-inputCity">Sac Hsn</label>
                                                 <input autoclose="false" type="text" class="form-control"
                                                     formControlName="sacHsn" >
                                             </div>
-                                        </div>     
+                                        </div>                                           
                                         <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <button (click)="searchStatement()" *ngIf="showButton"
@@ -351,6 +371,20 @@
                                         </div>
                                         <div class="col-lg-2">
                                             <div class="mb-3">
+                                                <label for="formrow-inputCity">Total Door Delv</label>
+                                                <input autoclose="false" type="text" class="form-control"
+                                                    formControlName="totalDoorDel" >
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Total UnLoading</label>
+                                                <input autoclose="false" type="text" class="form-control"
+                                                    formControlName="totalUnLoading" >
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
                                                 <label for="formrow-inputCity">Total Misc</label>
                                                 <input autoclose="false" type="text" class="form-control"
                                                     formControlName="totalMisc" >
@@ -388,7 +422,19 @@
                                                         <option value="IG">IGST</option>     
                                                 </select>
                                             </div>
-                                        </div>   
+                                        </div>                              
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">GST By</label><span style="color: red"> * </span>                                            
+                                                <select id="formrow-inputState" class="form-control"
+                                                    formControlName="gstBy"  
+                                                    [ngClass]="{ 'is-invalid': formSubmitted && (f['gstBy'].invalid) }">
+                                                    <option *ngFor="let dl of gstByList" value={{dl.dataId}}>
+                                                        {{dl.dataName}}
+                                                    </option>          
+                                                </select>
+                                            </div>
+                                        </div>     
                                     </div>
                                     <div class="row">                             
                                         <div class="col-lg-2">
@@ -451,6 +497,13 @@
                                         </div>  
                                     </div>
                                     <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Round Off</label>
+                                                <input negdecimalonly autoclose="false" type="text" class="form-control"
+                                                    (change)="calculateTotal()" formControlName="roundOffAmt">
+                                            </div>
+                                        </div> 
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Grand Total</label><span style="color: red"> * </span>

@@ -59,6 +59,7 @@ namespace FleetTrans.Repository
                             new SqlParameter("@SubTotal"            , docRenewalEntryModel.SubTotal),
                             new SqlParameter("@RoundOff"            , docRenewalEntryModel.RoundOff),
                             new SqlParameter("@NetAmount"           , docRenewalEntryModel.NetAmount),
+                            new SqlParameter("@CashBackAmount"      , docRenewalEntryModel.CashBackAmount),                            
                             new SqlParameter("@PmtType"             , docRenewalEntryModel.PmtType),
                             new SqlParameter("@CreditAc"            , docRenewalEntryModel.CreditAc),
                             new SqlParameter("@NeftPmt"             , docRenewalEntryModel.NeftPmt=="true"?"Y":"N"),
@@ -111,6 +112,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@DocRenewalEntryId",request.strRequest),
+                            new SqlParameter("@LoggedInUser",  request.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_DocRenewalEntryDetailsDelete", param);
 
@@ -201,6 +203,7 @@ namespace FleetTrans.Repository
                                 SubTotal            = Convert.ToString(dataSet.Tables[0].Rows[i]["SubTotal"]),
                                 RoundOff            = Convert.ToString(dataSet.Tables[0].Rows[i]["RoundOff"]),
                                 NetAmount           = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmount"]),
+                                CashBackAmount      = Convert.ToString(dataSet.Tables[0].Rows[i]["CashBackAmount"]),
                                 PmtType             = Convert.ToString(dataSet.Tables[0].Rows[i]["PmtType"]),
                                 CreditAc            = Convert.ToString(dataSet.Tables[0].Rows[i]["CreditAc"]),
                                 NeftPmt             = Convert.ToString(dataSet.Tables[0].Rows[i]["NeftPmt"]),

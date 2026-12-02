@@ -215,7 +215,7 @@ export class AddbankcashcontraComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 
@@ -258,24 +258,30 @@ export class AddbankcashcontraComponent {
     });
   }
 
-  onneftChange(e:any){
+  onneftChange(e:any){    
     if(e.target.checked){
-      this.formBankContra.controls['chequeNo'].setValidators([Validators.required]);
-      this.formBankContra.controls['chequeDate'].setValidators([Validators.required]);
-    }
-    else {
       this.formBankContra.controls['chequeNo'].clearValidators();      
       this.formBankContra.controls['chequeDate'].clearValidators();   
+      this.formBankContra.controls['chequeNo'].disable();      
+      this.formBankContra.controls['chequeDate'].disable();        
+    }
+    else {
+      this.formBankContra.controls['chequeNo'].setValidators([Validators.required]);
+      this.formBankContra.controls['chequeDate'].setValidators([Validators.required]);
+      this.formBankContra.controls['chequeNo'].enable();      
+      this.formBankContra.controls['chequeDate'].enable();    
     }
     this.formBankContra.controls['chequeNo'].updateValueAndValidity();
     this.formBankContra.controls['chequeDate'].updateValueAndValidity();
   }
+  
 
   
   deleteBankCashContraForm(): void {
     if(this.selectedBankCashContraDetails.ftmID != '' ){
       this.sharedService.loading=true;
-      this.requestmodel.strRequest =this.selectedBankCashContraDetails.ftmID
+      this.requestmodel.strRequest =this.selectedBankCashContraDetails.ftmID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
         this.cashreceiptentryService.cashReceiptPaymentsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;

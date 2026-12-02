@@ -18,6 +18,8 @@
         public string? CheqCashAmt { get; set; }
         public string? OnAcAdjAmt { get; set; }
         public string? TotalAmt { get; set; }
+        public string? AdditionalDed { get; set; }
+        public string? AdditionalExcess { get; set; }
         public string? OnAcNewAmt { get; set; }
         public string? OnAcAdjusted { get; set; }
         public string? OnAcStatus { get; set; }

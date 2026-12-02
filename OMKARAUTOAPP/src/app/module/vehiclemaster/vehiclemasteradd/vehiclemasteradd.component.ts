@@ -104,11 +104,11 @@ dashboard: string ="";
     this.sharedService.loading=true;
     this.getBranchList();
     this.getFinCompName();
-    this.getFltGrpList();
+  
     this.getLoanLedgerAccountList();
     this.getFinCompName();
     this.getVehicleNoList();
-    this.getVehicleGrpList();
+    this.getFltGrpList();
     this.getVehicleFltGrpList();
     this.getVehicleTypeList();
     this.getVehicleMfrList();
@@ -318,13 +318,13 @@ dashboard: string ="";
     });
   }
   
-  getVehicleGrpList(): void {
-    this.commonService.getVehicleTypeGroupList().subscribe((res) => {
-      this.vehicleGrpList = res;
-    });
-  }
+  // getVehicleGrpList(): void {
+  //   this.commonService.getVehicleTypeGroupList().subscribe((res) => {
+  //     this.vehicleGrpList = res;
+  //   });
+  // }
   getFltGrpList(): void {
-    this.commonService.getFltGroupList().subscribe((res) => {
+    this.sharedService.getFltGroupList().subscribe((res) => {
       this.fltGrpList = res;
     });
   }
@@ -386,12 +386,13 @@ dashboard: string ="";
   }
 
   addItem(index: number): void { 
-    if (this.formArray.value[index].validFrom != "" && this.formArray.value[index].validTo != "" 
-      && this.formArray.value[index].vehicleAvgLoad != "" && this.formArray.value[index].vehicleAvgEmpty!= "" 
-      && this.formArray.value[index].AdAvg != "" ) {
+      var selectedDataValue = this.formVehicleMaster.getRawValue();
+    if (selectedDataValue.arrayList[index].validFrom != "" && selectedDataValue.arrayList[index].validTo != "" 
+      && selectedDataValue.arrayList[index].vehicleAvgLoad != "" && selectedDataValue.arrayList[index].vehicleAvgEmpty!= "" 
+      && selectedDataValue.arrayList[index].AdAvg != "" ) {
 
        //Start date end date validation
-     if (Date.parse(this.formArray.value[index].validTo) < Date.parse(this.formArray.value[index].validFrom)) {
+     if (Date.parse(selectedDataValue.arrayList[index].validTo) < Date.parse(selectedDataValue.arrayList[index].validFrom)) {
       this.toasterService.warning("Valid To date should be greter than Valid From date");
       }
       else {
@@ -421,7 +422,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 

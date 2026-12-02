@@ -17,6 +17,7 @@ namespace FleetTrans.Models
         public string? EndDate { get; set; }
         public string? StmtDate { get; set; }
         public string? TripStatus { get; set; }
+        public string? TripType { get; set; }        
         public string? DriverMasterID { get; set; }
         public string? DefinedMileage { get; set; }
         public string? EmptyMileage { get; set; }
@@ -35,11 +36,14 @@ namespace FleetTrans.Models
         public string? ClBalDsl { get; set; }
         public string? OpBalDriver { get; set; }
         public string? PaidDriverAdvance { get; set; }
+        public string? TotalAdblueExp { get; set; }        
         public string? FreightCollByDriver { get; set; }
         public string? ExpensesByDriver { get; set; }
         public string? TotalBhattaDays { get; set; }
         public string? BhattaRate { get; set; }
         public string? BhattaAmt { get; set; }
+        public string? TotalLoading { get; set; }
+        public string? TotalUnloading { get; set; }
         public string? OnTimeIncentiveAmt { get; set; }
         public string? MultiDelIncentiveAmt { get; set; }
         public string? PenaltyChargedToDr { get; set; }
@@ -75,7 +79,7 @@ namespace FleetTrans.Models
         public List<DriverDetails> DriverList { get; set; }
         public List<RouteDetails> RouteList { get; set; }
         public List<DieselDetails> DieselList { get; set; }
-       // public List<AdblueDetails> AdblueList { get; set; }
+        public List<AdblueDetails> AdblueList { get; set; }
         public List<FasttagDetails> FasttagList { get; set; }
         public List<TripDrExpDetails> DrExpList { get; set; }
         public List<TripCmpExpDetails> CmpExpList { get; set; }
@@ -93,7 +97,8 @@ namespace FleetTrans.Models
         public string? PmtType { get; set; }
     }
     public class RouteDetails
-    {
+    {        
+        public string? RefTbl { get; set; }
         public string? LoadId { get; set; }
         public string? LoadBranch { get; set; }
         public string? LoadDate { get; set; }
@@ -108,6 +113,8 @@ namespace FleetTrans.Models
         public string? UnloadWt { get; set; }
         public string? ExtDetention { get; set; }
         public string? HireAmt { get; set; }
+        public string? AmtLd { get; set; }
+        public string? AmtUnLd { get; set; }
         public string? ReportDate { get; set; }
         public string? UnloadDate { get; set; }
         public string? DetenDays { get; set; }

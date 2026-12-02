@@ -9,7 +9,10 @@ import { Responsemodel } from '../models/responsemodel';
 import { Docrenewalmodel } from '../models/docrenewalmodel';
 import { Datemodel } from '../models/datemodel';
 import { Requestmodel } from '../models/requestmodel';
-
+import { Configfiscalyearlist } from '../models/configfiscalyearlist';
+import { Filtermodel } from '../models/filtermodel';
+import { Configfiscalyearmodel } from '../models/configfiscalyearmodel';
+import { Dropdownmodel } from '../models/dropdownmodel';
 @Injectable({
   providedIn: 'root'
 })
@@ -21,6 +24,7 @@ export class SharedService {
     })
   }
 
+  selectedConfigfiscalyearmodel = new Configfiscalyearmodel();
   loggedInStatus: boolean = false;
   loading: boolean = false;
 
@@ -57,6 +61,34 @@ export class SharedService {
   }
   getDocRenewalDetails(): Observable<Docrenewalmodel[]> { 
     return this.httpClient.post<Docrenewalmodel[]>(Constants.API_ENDPOINT + 'Login/GetDocRenewalDetails/' ,null, this.httpOptions);
+  }
+
+  getFiscalYearList(filter: Filtermodel): Observable<Configfiscalyearlist> {
+      return this.httpClient.post<Configfiscalyearlist>(Constants.API_ENDPOINT + 'Login/GetFiscalYearList', filter, this.httpOptions);
+  }
+
+  fiscalYearSubmitted(user:Configfiscalyearmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Login/FiscalYearUpdate', user, this.httpOptions);
+  }
+
+  getFltGroupList(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Login/GetFltGroupList', null, this.httpOptions);
+  } 
+
+  clearConfigfiscalyearmodelDetails() {
+    this.selectedConfigfiscalyearmodel = new Configfiscalyearmodel();
+  }
+    
+  setConfigfiscalyearDetails(Configfiscalyear: Configfiscalyearmodel) { 
+    this.selectedConfigfiscalyearmodel = Configfiscalyear; 
+  }
+
+  getConfigfiscalyearDetails() {
+   return this.selectedConfigfiscalyearmodel;
+  }
+
+  getFiscalYear(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'Login/GetFiscalYear', null, this.httpOptions);
   }
   
 }

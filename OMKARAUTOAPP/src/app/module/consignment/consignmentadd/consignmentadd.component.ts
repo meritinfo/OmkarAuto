@@ -10,6 +10,7 @@ import { ConsignmentService } from 'src/app/services/consignment.service';
 import { Ewaybillmodel } from 'src/app/models/ewaybillmodel';
 import { ToastrService } from 'ngx-toastr';
 import { Requestmodel } from 'src/app/models/requestmodel';
+import { Reportmodel } from 'src/app/models/reportmodel';
 import { Constants } from 'src/app/common/constants';
 
 @Component({
@@ -47,17 +48,20 @@ export class ConsignmentaddComponent implements OnInit {
   partyList: Dropdownmodel[] = [];
   vehicalType: Dropdownmodel[] = [];
   contentList: Dropdownmodel[] = [];
+  deliveryList: Dropdownmodel[] = [];
   classList: Dropdownmodel[] = [];
   businessByList: Dropdownmodel[] = [];
-  cnorCneeList: Dropdownmodel[] = [];
+  cneeList: Dropdownmodel[] = [];
   cnorList: Dropdownmodel[] = [];
 
+  reportmodel = new Reportmodel();
   responseDetails = new Responsemodel();
   eWayBillDetails = new Ewaybillmodel();
   selectedLrDetails = new Consignmentmodel();
   keywordLocation = 'dataName';
   createdBy : string = "";
   modifiedBy: string = "";
+  rateMethod: string = "";
 
   step1Active = true;
   step2Active = false;
@@ -161,16 +165,8 @@ export class ConsignmentaddComponent implements OnInit {
     this.getVehicleNoList();
     this.getBillingPartyList();
     this.getVehTypes();
-    this.getCnorCneeList();
-    this.getCnorList();
     this.getGstConfig();
-    this.chkMandatoryRequired("cneeMobile");
-    this.chkMandatoryRequired("actualWt");
-    this.chkMandatoryRequired("senderWt");
-    this.chkMandatoryRequired("chargewt");
-    this.chkMandatoryRequired("noPackages");
-    
-
+    this.getDeliveryTypeList();
 
     this.sharedService.loading = false;
     
@@ -219,12 +215,15 @@ export class ConsignmentaddComponent implements OnInit {
       shipmentNo : new FormControl('',),    
       shipmentDt : new FormControl('',),  
       poNo : new FormControl('',),    
-      poDt : new FormControl('',),      
+      poDt : new FormControl('',), 
+      deliveryNo: new FormControl('',), 
+      deliveryDt : new FormControl('',),   
       classId : new FormControl('', [Validators.required]),
       productId : new FormControl('', [Validators.required]),
       productDesc : new FormControl('',),    
       hsnSac : new FormControl('',),    
       noPackages : new FormControl('',[Validators.required]),    
+      kot_Pkgs: new FormControl('',), 
       looseFlag : new FormControl('',),    
       weightType : new FormControl('MT',[Validators.required]), 
       actualWt : new FormControl('',[Validators.required]),    
@@ -277,6 +276,7 @@ export class ConsignmentaddComponent implements OnInit {
       workPeriod : new FormControl('',),  
       advanceRs : new FormControl('',),  
       unloadingAddress  : new FormControl('',), 
+      delTypeId  : new FormControl('1',), 
       arrayList: this.formBuilder.array([this.createInitialArray()])  , 
     });
 
@@ -291,6 +291,28 @@ export class ConsignmentaddComponent implements OnInit {
     this.formUser.controls['cgstAmt'].disable(); 
     this.formUser.controls['igstAmt'].disable(); 
     this.formUser.controls['gtotalRs'].disable(); 
+    
+    this.chkMandatoryRequired("delTypeId");
+    this.chkMandatoryRequired("cneeMobile");
+    this.chkMandatoryRequired("actualWt");
+    this.chkMandatoryRequired("senderWt");
+    this.chkMandatoryRequired("chargewt");
+    this.chkMandatoryRequired("noPackages");
+    this.chkMandatoryRequired("invoiceNo");
+    this.chkMandatoryRequired("invoiceValue");
+    this.chkMandatoryRequired("invoiceDate");
+    this.chkMandatoryRequired("shipmentDt");
+    this.chkMandatoryRequired("deliveryDt");
+    this.chkMandatoryRequired("truckNo");
+    this.chkMandatoryRequired("poDt");  
+    this.getDefaultValues("gstBy");
+    this.getDefaultValues("gstType");
+    this.getDefaultValues("vehicleTypeId");    
+    
+    if (this.selectedLrDetails.consignmentID != '') {
+      this.getCnorList(this.selectedLrDetails.fromPlace);
+      this.getCneeList(this.selectedLrDetails.toPlace);
+    }
 
     setTimeout(() => {
       if (this.selectedLrDetails.consignmentID != '') {
@@ -307,17 +329,19 @@ export class ConsignmentaddComponent implements OnInit {
           billingParty : this.partyList.find(e => e.dataId == this.selectedLrDetails.billingParty),   
           businessBy : this.businessByList.find(e => e.dataId == this.selectedLrDetails.businessBy),           
           cnorId: this.cnorList.find(e => e.dataId == this.selectedLrDetails.cnorId),
-          cneeId: this.cnorCneeList.find(e => e.dataId == this.selectedLrDetails.cneeId),         
+          cneeId: this.cneeList.find(e => e.dataId == this.selectedLrDetails.cneeId),         
           vehicleInDt:  this.commonService.formatDate(this.selectedLrDetails.vehicleInDt),           
-          vehicleOutDt:  this.commonService.formatDate(this.selectedLrDetails.vehicleOutDt),             
+          vehicleOutDt:  this.commonService.formatDate(this.selectedLrDetails.vehicleOutDt), 
+          poDt: this.commonService.formatDate(this.selectedLrDetails.poDt),  
+          deliveryDt : this.commonService.formatDate(this.selectedLrDetails.deliveryDt),         
         })      
         
         if(this.selectedLrDetails.ownTruck=='N'){
           this.formUser.patchValue({
             ownTruck: ''             
           })  
-        }
-        
+        }        
+        this.getRateTypeMethod(this.selectedLrDetails.rateType);
         this.formUser.controls['gcNoteNo'].disable();     
         if (this.selectedLrDetails.consignmentID != '0') {
           this.getLrInnerGridList();   
@@ -350,6 +374,7 @@ export class ConsignmentaddComponent implements OnInit {
         this.changeEWay('A');
         this.onBranchChange();
         this.getFcmRcmConfig();
+        this.getRateTypeMethod("1");
         this.formArray.controls[0].get("ewayBillNo")?.disable();
         this.formArray.controls[0].get("ewayBillDate")?.disable();
         this.formArray.controls[0].get("ewayBillExpDate")?.disable();
@@ -380,34 +405,50 @@ export class ConsignmentaddComponent implements OnInit {
     });
   }
 
-    chkMandatoryRequired(clm: string){
-      this.requestmodel.strRequest = "consignmentadd";
-      this.requestmodel.strRequest1 = clm;
-      this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
-        if(res.status){
-          if(res.message=="Y"){
-            this.formUser.controls[clm].setValidators([Validators.required]);
-          }
-          else{
-            this.formUser.controls[clm].clearValidators(); 
-          }
-          this.formUser.controls[clm].updateValueAndValidity(); 
-        };
-      });
-    }
-
-  getCnorList(): void {
-    this.commonService.GetCnorList().subscribe((res) => {
-      this.cnorList = res;
+  chkMandatoryRequired(clm: string){
+    this.requestmodel.strRequest = "consignmentadd";
+    this.requestmodel.strRequest1 = clm;
+    this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
+      if(res.status){
+        if(res.message=="Y"){
+          this.formUser.controls[clm].setValidators([Validators.required]);
+        }
+        else{
+          this.formUser.controls[clm].clearValidators(); 
+        }
+        this.formUser.controls[clm].updateValueAndValidity(); 
+        if(res.message=="H"){
+          this.formUser.controls[clm].disable();
+        }
+      };
     });
   }
 
+  getDefaultValues(clm: string){
+    this.requestmodel.strRequest = "consignmentadd";
+    this.requestmodel.strRequest1 = clm;
+    this.commonService.getDefaultValues(this.requestmodel).subscribe((res) => {
+      if(res.status){
+        this.formUser.patchValue({
+          [clm]: res.message
+        });
+      };
+    });
+  }
   
   getLrInnerGridList(): void {
     this.requestmodel.strRequest = this.selectedLrDetails.consignmentID;
     this.lrentryService.getLrInnerGridList(this.requestmodel).subscribe((res) => {
       this.lrmodel = res;
-      this.formArray.clear();
+      this.formArray.controls[0].get("ewayBillNo")?.disable();
+      this.formArray.controls[0].get("ewayBillDate")?.disable();
+      this.formArray.controls[0].get("ewayBillExpDate")?.disable();
+      this.formArray.controls[0].get("invNo")?.disable();
+      this.formArray.controls[0].get("invDate")?.disable();
+      this.formArray.controls[0].get("invValue")?.disable();     
+      if(res.invList.length>0){
+        this.formArray.clear();
+      }
       for (let i = 0; i < res.invList.length; i++) {
         this.formArray.push(this.createInitialArray());
         this.formArray.controls[i].get("ewayBillNo")?.setValue(res.invList[i].ewayBillNo);
@@ -499,6 +540,11 @@ export class ConsignmentaddComponent implements OnInit {
       this.contentList = res;
     });
   }
+  getDeliveryTypeList(): void {
+    this.commonService.getDeliveryTypeList().subscribe((res) => {
+      this.deliveryList = res;
+    });
+  }
 
   getBillingPartyList(): void {
     this.commonService.getBillingPartyList().subscribe((res) => {
@@ -511,9 +557,27 @@ export class ConsignmentaddComponent implements OnInit {
       this.vehicalType = res;
     });
   }
-  getCnorCneeList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.cnorCneeList = res;
+
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
+  }
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
+
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cnorList = res;
+    });
+  }
+
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
     });
   }
 
@@ -582,13 +646,13 @@ export class ConsignmentaddComponent implements OnInit {
         return;
       }
       else{
-        this.requestmodel.strRequest = selectedData.truckNo;
-        this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+        this.requestmodel.strRequest = selectedData.truckNo.toString().trim();
+        this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
           if (this.responseDetails.status) {
             //ignore
           }
-         else{
+          else{
             this.toastrService.warning(this.responseDetails.message);
             this.formUser.patchValue({
               ownTruck:"",
@@ -605,22 +669,23 @@ export class ConsignmentaddComponent implements OnInit {
       this.toastrService.warning("Vehicle No should not be Blank");
       return;
     }
-    if(selectedData.ownTruck)
-    {
-      this.requestmodel.strRequest = selectedData.truckNo;
-      this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
-        this.responseDetails = res;
-        if (this.responseDetails.status) {
-          //ignore
-        }
-       else{
-          this.toastrService.warning(this.responseDetails.message);
-          this.formUser.patchValue({
-            truckNo:"",
-          });   
-        }
-      });
-    }   
+    
+    this.requestmodel.strRequest = selectedData.truckNo.toString().trim();
+    this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+      if (this.responseDetails.status) {
+        this.formUser.patchValue({
+          ownTruck:"Y",
+          truckNo:selectedData.truckNo.toString().trim()
+        });   
+      }
+      else{
+        this.formUser.patchValue({
+          ownTruck:"",
+          truckNo:selectedData.truckNo.toString().trim()
+        });  
+      }
+    });
   }
       
   changeGstType(e: any) {
@@ -654,18 +719,101 @@ export class ConsignmentaddComponent implements OnInit {
     this.calculateTotalAmount()
   }
 
+  getRateMethod(e:any){
+    this.getRateTypeMethod(e.target.value);
+    this.getDefineRate(e.target.value);
+    setTimeout(() => {
+      this.calcFrt();      
+    }, 1500);
+  }
+
+  getRateTypeMethod(rate:string){
+    this.requestmodel.strRequest = rate;
+    this.commonService.getRateTypeMethod(this.requestmodel).subscribe((res: Responsemodel) => {
+      if(res.status){
+        this.rateMethod = res.message;
+      }      
+    });
+  }
+
+  getDefineRate(rate:string){
+    var selectedData = this.formUser.getRawValue();
+    this.reportmodel.filterStr = selectedData.billingParty.dataId;
+    this.reportmodel.filterStr1 = rate;
+    this.reportmodel.filterStr2 = selectedData.bookingDate;
+    this.reportmodel.filterStr3 = selectedData.fromPlace.dataId;
+    this.reportmodel.search = selectedData.toPlace.dataId;
+    this.reportmodel.sortColumn = selectedData.productId;
+    this.reportmodel.sortOrder = "";
+    this.reportmodel.fromDate = "";
+    this.reportmodel.toDate = "";
+    this.reportmodel.pageNumber = 0;
+    this.reportmodel.pageSize = 0;
+    this.formUser.patchValue({
+      rateRs: "0",
+    }); 
+
+    this.commonService.getDefineRate(this.reportmodel).subscribe((res: Responsemodel) => {
+      if(res.status){
+        this.formUser.patchValue({
+          rateRs: res.message,
+        }); 
+      }      
+    });
+  }
+
   calcFrt(){
     var selectedDataVal= this.formUser.getRawValue();
-    var chargewt = 0;
     var rateRs = 0;
     var freightRs = 0;
-    if(selectedDataVal.chargewt!=""){
-      chargewt = parseFloat(selectedDataVal.chargewt);
-    }
-    if(selectedDataVal.rateRs!=""){
+
+     if(selectedDataVal.rateRs!=""){
       rateRs = parseFloat(selectedDataVal.rateRs);
     }
-    freightRs = chargewt * rateRs;
+    if(this.rateMethod == "RTF"){
+      freightRs = rateRs;
+    }
+    else if(this.rateMethod == "CRF"){
+      var chargewt = 0;
+      if(selectedDataVal.chargewt!=""){
+        chargewt = parseFloat(selectedDataVal.chargewt);
+      }
+      freightRs = chargewt * rateRs;
+    }
+    else if(this.rateMethod == "PRF"){
+      var noPackages = 0;
+      if(selectedDataVal.noPackages!=""){
+        noPackages = parseFloat(selectedDataVal.noPackages);
+      }
+      freightRs = noPackages * rateRs;
+    }   
+    else if(this.rateMethod == "KRF"){
+      var kms = 0;
+      if(selectedDataVal.kms!=""){
+        kms = parseFloat(selectedDataVal.kms);
+      }
+      freightRs = kms * rateRs;
+    } 
+    else if(this.rateMethod == "KCRF"){
+      var kms = 0; var chargewt = 0;
+      if(selectedDataVal.kms!=""){
+        kms = parseFloat(selectedDataVal.kms);
+      }
+      if(selectedDataVal.chargewt!=""){
+        chargewt = parseFloat(selectedDataVal.chargewt);
+      }
+      freightRs = chargewt * kms * rateRs;
+    } 
+    else if(this.rateMethod == "KPRF"){
+      var kms = 0; var noPackages = 0;
+      if(selectedDataVal.kms!=""){
+        kms = parseFloat(selectedDataVal.kms);
+      }
+      if(selectedDataVal.noPackages!=""){
+        noPackages = parseFloat(selectedDataVal.noPackages);
+      }
+      freightRs = noPackages * kms * rateRs;
+    } 
 
     this.formUser.patchValue({
       freightRs: freightRs.toFixed(2),
@@ -765,14 +913,16 @@ export class ConsignmentaddComponent implements OnInit {
             if (result.code === 200) {
               this.formUser.controls['ewayBillEntryType'].disable();
               this.eWayBillDetails.result = result;
+              var vehicle = this.eWayBillDetails.result.message.vehiclListDetails[0];
+              var vehicle_number = vehicle?vehicle.vehicle_number:"";
 
               this.formUser.patchValue({
                 ewayBillDate: this.commonService.formatDate(this.eWayBillDetails.result.message.eway_bill_date),
                 ewayBillExpDate: this.commonService.formatDate(this.eWayBillDetails.result.message.eway_bill_valid_date),
                 invoiceDate: this.commonService.formatDate(this.eWayBillDetails.result.message.document_date),
                 invoiceNo: this.eWayBillDetails.result.message.document_number,
-               goodsValue: this.eWayBillDetails.result.message.total_invoice_value.toString(),
-              invoiceValue: this.eWayBillDetails.result.message.total_invoice_value.toString(),
+                goodsValue: this.eWayBillDetails.result.message.total_invoice_value.toString(),
+                invoiceValue: this.eWayBillDetails.result.message.total_invoice_value.toString(),
                
                 cnorName: this.eWayBillDetails.result.message.legal_name_of_consignor,
                 cnorAdd1: this.eWayBillDetails.result.message.address1_of_consignor,
@@ -786,7 +936,7 @@ export class ConsignmentaddComponent implements OnInit {
                 cneeAdd3: this.eWayBillDetails.result.message.place_of_consignee,  
                 cneePin: this.eWayBillDetails.result.message.pincode_of_consignee,               
                 cneeGst: this.eWayBillDetails.result.message.gstin_of_consignee,
-                truckNo: this.eWayBillDetails.result.message.vehiclListDetails[0].vehicle_number,
+                truckNo: vehicle_number.toString().trim(),
               });
               this.formArray.controls[0].get("ewayBillNo")?.setValue(this.eWayBillDetails.result.message.eway_bill_number);
               this.formArray.controls[0].get("ewayBillDate")?.setValue(this.commonService.formatDate((this.eWayBillDetails.result.message.eway_bill_date)));
@@ -931,15 +1081,15 @@ export class ConsignmentaddComponent implements OnInit {
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
 
   addItem(index: number): void {
     var selectedDataVal= this.formUser.getRawValue();
 
-    if (this.formArray.value[index].invNo != "" && this.formArray.value[index].invDate != "" 
-    && this.formArray.value[index].invValue != "") {
+    if (selectedDataVal.arrayList[index].invNo != "" && selectedDataVal.arrayList[index].invDate != "" 
+    && selectedDataVal.arrayList[index].invValue != "") {
       this.formArray.push(this.createInitialArray()); 
     }
     else {
@@ -1011,6 +1161,7 @@ export class ConsignmentaddComponent implements OnInit {
     this.formUser.controls['truckNo'].updateValueAndValidity();
     this.formUser.controls['productId'].updateValueAndValidity();
     this.formUser.controls['rateType'].updateValueAndValidity();
+    this.chkMandatoryRequired("truckNo");
 
     if (selectedValue === "A") {
       this.gstSearch = true;
@@ -1045,7 +1196,8 @@ export class ConsignmentaddComponent implements OnInit {
   deleteLrForm(): void {
     if(this.selectedLrDetails.consignmentID != '' && this.selectedLrDetails.consignmentID!='0' ){      
       this.sharedService.loading = true;
-      this.requestmodel.strRequest =this.selectedLrDetails.consignmentID;
+      this.requestmodel.strRequest = this.selectedLrDetails.consignmentID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.lrentryService.consignmentDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -1073,13 +1225,19 @@ export class ConsignmentaddComponent implements OnInit {
 
   submitLrDetailsForm(): void {
     if (this.formUser.invalid) {
-      this.toastrService.warning("Please Enter Mandatory Fields ");
+      this.toastrService.warning("Please enter mandatory fields");
+
       const controls = this.formUser.controls;
       for (const name in controls) {
         if (controls[name].invalid) {
-          this.toastrService.warning(name + " Fields is Invalid");
+          // Convert camelCase key to readable format
+          const readableName = name.replace(/([A-Z])/g, ' $1');
+          const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
+
+          this.toastrService.warning(titleCaseName + " field is invalid");
         }
       }
+
       return;
     }
     
@@ -1211,6 +1369,7 @@ export class ConsignmentaddComponent implements OnInit {
     this.lrmodel.productDesc = selectedDataValue.productDesc;
     this.lrmodel.hsnSac = "";
     this.lrmodel.noPackages = selectedDataValue.noPackages.toString();
+    this.lrmodel.kot_Pkgs = selectedDataValue.kot_Pkgs.toString();
     this.lrmodel.looseFlag = "N";
     this.lrmodel.weightType = selectedDataValue.weightType;
     this.lrmodel.actualWt = selectedDataValue.actualWt?selectedDataValue.actualWt.toString():"";
@@ -1222,6 +1381,8 @@ export class ConsignmentaddComponent implements OnInit {
     this.lrmodel.shipmentDt = selectedDataValue.shipmentDt;        
     this.lrmodel.poNo = selectedDataValue.poNo; 
     this.lrmodel.poDt = selectedDataValue.poDt; 
+    this.lrmodel.deliveryNo = selectedDataValue.deliveryNo;
+    this.lrmodel.deliveryDt = selectedDataValue.deliveryDt;
     this.lrmodel.privateMark = selectedDataValue.privateMark ;  
     this.lrmodel.bulkYN = selectedDataValue.bulkYN?'Y':'N';
     this.lrmodel.loadLength = selectedDataValue.loadLength?selectedDataValue.loadLength.toString():"";
@@ -1263,13 +1424,11 @@ export class ConsignmentaddComponent implements OnInit {
     this.lrmodel.ldReportingDateTime = indt;
     this.lrmodel.despatchDateTime = outdt;
     this.lrmodel.gtotalRs = selectedDataValue.gtotalRs?selectedDataValue.gtotalRs.toString():"";
-    this.lrmodel.advanceRs= selectedDataValue.advanceRs ? selectedDataValue.advanceRs.toString() : "0";
-     
+    this.lrmodel.advanceRs= selectedDataValue.advanceRs ? selectedDataValue.advanceRs.toString() : "0";     
     this.lrmodel.yearId = this.year;
     this.lrmodel.loggedInUser = this.loggedInUserID;
-
+    this.lrmodel.delTypeId = selectedDataValue.delTypeId; 
     this.lrmodel.invList = [];
-
     for (let i = 0; i < selectedDataValue.arrayList.length; i++) {
       if (selectedDataValue.arrayList[i].invNo != "" && selectedDataValue.arrayList[i].invDate != "" 
         && selectedDataValue.arrayList[i].invValue != "") {
@@ -1289,7 +1448,6 @@ export class ConsignmentaddComponent implements OnInit {
     let formData = new FormData();
     formData.append('attachedfile', this.attachInput.nativeElement.files[0]);
     formData.append('datadetails', JSON.stringify(this.lrmodel));
-
      
     this.lrentryService.consignmentDetailsSubmitted(formData).subscribe((res: Responsemodel) => {
       this.responseDetails = res;

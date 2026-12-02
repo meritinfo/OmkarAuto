@@ -17,7 +17,7 @@
                             <div class="card">
                                 <div class="card-body">
                                     <div class="row">
-                                        <div class="col-lg-4">
+                                        <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Payment Branch</label>
                                                 <span style="color: red">*</span>
@@ -52,7 +52,7 @@
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Payment Type</label>
                                                 <span style="color: red">*</span>
-                                                <select id="formrow-inputState" class="form-control"
+                                                <select id="formrow-inputState" class="form-control form-select ng-pristine ng-touched"
                                                     formControlName="pmtType" (change)="changePmtType($event)"                                                   
                                                     [ngClass]="{ 'is-invalid': formSubmitted && (f['pmtType'].invalid) }">                                                   
                                                     <option value="">Choose...</option>
@@ -62,7 +62,8 @@
                                                     <option value="T">Direct</option>
                                                     <option value="H">Happay</option>
                                                     <option value="D">Vendor</option>
-                                                    <option value="A">Adjust</option>                                                        
+                                                    <option value="A">Adjust</option>  
+                                                    <option value="I">API</option>                                                        
                                                 </select>
                                             </div>
                                         </div>
@@ -129,8 +130,7 @@
                                         <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label for="basicpill-phoneno-input">Cheque No</label>
-                                                <input type="text" class="form-control" formControlName="chequeNo"
-                                                     >
+                                                <input type="text" class="form-control" formControlName="chequeNo" >
                                             </div>
                                         </div>
                                         <div class="col-lg-3">
@@ -167,6 +167,20 @@
                                         <div class="col-lg-6">
                                             <div class="mb-3">
                                                 <label for="basicpill-phoneno-input">Ch Dt: <span style="color: red;">{{chlnDt}}</span></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-lg-12">
+                                            <div class="mb-3">
+                                                <label for="basicpill-phoneno-input">Truck No: <span style="color: red;">{{truckNo}}</span></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-lg-12">
+                                            <div class="mb-3">
+                                                <label for="basicpill-phoneno-input">Dest: <span style="color: red;">{{dest}}</span></label>
                                             </div>
                                         </div>
                                     </div>
@@ -288,7 +302,8 @@
                                             </select>
                                         </td> 
                                         <td>
-                                            <select class="form-control form-select ng-pristine ng-touched"formControlName="challanBranch">
+                                            <select class="form-control form-select ng-pristine ng-touched"
+                                            formControlName="challanBranch">
                                                 <option *ngFor="let ac of branchList"  value={{ac.dataId}}>
                                                     {{ac.dataName}}
                                                 </option>
@@ -303,7 +318,7 @@
                                             </select>
                                         </td>                                            
                                         <td>
-                                            <input autoclose="false" numbersonly autocomplete="off" class="form-control" 
+                                            <input autoclose="false" autocomplete="off" class="form-control" 
                                                 (change)="getChallanDtls(i)" maxlength="15" 
                                                 formControlName="challanNo">
                                             <input autoclose="false" class="form-control" type="hidden"

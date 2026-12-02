@@ -22,13 +22,17 @@
         public string? DprAddLr { get; set; }
         public string? UpdateAssignBy { get; set; }        
         public string? UpdateCnFreight { get; set; }
-        public string? SameLrChallan { get; set; }
         public string? ShowFreightDtls { get; set; }        
         public string? BranchList { get; set; }
         public string? LoggedInUser { get; set; }
         public string? ImageName { get; set; }
         public string? Empbranch { get; set; }
         public string? OutOfOffReqOTP { get; set; }
+        public string? SameLrChallan { get; set; }
+        public string? CanVerifyLHPMT { get; set; }
+        public string? CanApproveLHPMT { get; set; }
+        
+            
     }
 
 }

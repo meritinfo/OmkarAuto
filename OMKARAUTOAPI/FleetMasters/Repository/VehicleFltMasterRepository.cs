@@ -538,44 +538,7 @@ namespace FleetMasters.Repository
             }
             return VehicalTypeGrpList;
         }
-        public async Task<List<DropDownListModel>> GetFltGroupList()
-        {
-            List<DropDownListModel> VehicalTypeGrpList = new();
-            try
-            {
-                if (dbconnection != null)
-                {
-                    SqlParameter[] param = { };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getFltGroup", param);
-
-                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
-                    {
-                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
-                        {
-                            VehicalTypeGrpList.Add(new DropDownListModel
-                            {
-                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
-                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log exception on database
-                //ExceptionModel exceptionModel = new()
-                //{
-                //    ExceptionMessage = Convert.ToString(ex.Message),
-                //    ExceptionType = Convert.ToString(ex.GetType().Name),
-                //    ExceptionSource = Convert.ToString(ex.StackTrace)
-                //};
-
-                //ExceptionRepository exception = new(dbconnection);
-                //await exception.SaveExceptionDetails(exceptionModel);
-            }
-            return VehicalTypeGrpList;
-        }
+      
         public async Task<List<DropDownListModel>> GetVehicalLedgerAccountList()
         {
             List<DropDownListModel> VehicalLedgerList = new();
@@ -806,9 +769,46 @@ namespace FleetMasters.Repository
             }
             return response;
         }
+        public async Task<VehicleStatusUpdateModel> GetVehicleStatusInnerGridList(RequestModel request)
+        {
+            VehicleStatusUpdateModel detailList = new();
+            List<VehicleStatusDetail> vehicleStatusDetail = new();
 
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                            new SqlParameter("@VehicleGroupId", request.strRequest),
+                            new SqlParameter("@Date", request.strRequest1)
+                    };
 
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getVehicleStatusUpdateInnerGrid", param);
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            vehicleStatusDetail.Add(new VehicleStatusDetail
+                            {
+                                //DetailId = Convert.ToString(dataSet.Tables[0].Rows[i]["DetailId"]),
+                                //MasterId = Convert.ToString(dataSet.Tables[0].Rows[i]["MasterId"]),
+                                VehicleNo = Convert.ToString(dataSet.Tables[0].Rows[i]["VehicleNo"]),
+                               
 
+                            });
+                        }
+
+                        detailList.DetailList = vehicleStatusDetail;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return detailList;
+        }
         public async Task<VehicleFltMasterModel> GetVehicleFltInnerGridList(RequestModel request)
         {
             VehicleFltMasterModel vehicleFltMasterModel = new()

@@ -126,6 +126,7 @@ export class BankbookrptComponent {
       toDate: new FormControl(this.loginDate,[Validators.required]),
       accountID: new FormControl('',[Validators.required]),
       branch: new FormControl('',[Validators.required]),
+      rptType: new FormControl('D',[Validators.required]),
     });
 
     this.sharedService.loading=true;
@@ -136,8 +137,7 @@ export class BankbookrptComponent {
     this.filter.toDate      = this.loginDate;
     this.filter.filterStr   = "";
     this.filter.filterStr1  = this.year;
-    this.filter.filterStr2  = "";      
-    this.ledgerList();
+    this.filter.filterStr2  = "";  
     this.sharedService.loading=false;
   }
 
@@ -167,169 +167,9 @@ export class BankbookrptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
-
-  ledgerList(){
-    this.dtOptions = {
-      pagingType: 'full_numbers',
-      pageLength: 50,
-      serverSide: true,
-      processing: true,
-      searching:false,
-      ajax: (dataTablesParameters: any, callback) => {
-        // Filter setting
-        this.filter.pageNumber = (dataTablesParameters.start / dataTablesParameters.length) + 1;
-        this.filter.pageSize = dataTablesParameters.length;
-        this.filter.sortColumn = 'Branch';
-        this.filter.sortOrder = 'asc';
-        this.filter.search = '';
-        callback({
-          recordsTotal: 0,
-          recordsFiltered: 0,
-          data: []
-        });
-        
-        this.bankbookrptService.getBankBookrptList(this.filter).subscribe(resp => {
-           this.allLedgerrptlist = resp;
-            callback({
-              recordsTotal: resp.pageMetaData.totalCount,
-              recordsFiltered: resp.pageMetaData.totalCount,
-              data: []
-            });
-          });
-      }, 
-      columns: [ 
-        {
-          title: 'Ftm Date',
-          data: 'ftmDate',
-        }, 
-        {
-          title: 'Doc No',
-          data: 'docNo',
-        }, 
-        {
-          title: 'Narration',
-          data: 'narration',
-        },  
-        {
-          title: 'Dr Amt',
-          data: 'drAmt',
-        },    
-        {
-          title: 'Cr Amt',
-          data: 'crAmt',
-        },
-      ],
-    };
-  }
-
-  exportPdf(): void {      
-    this.formSubmitted = true;
-    if (this.formFilter.invalid) {
-      this.toastrService.warning("Please Enter Mandatory Fields");   
-      const controls = this.formFilter.controls;
-      for (const name in controls) {
-        if (controls[name].invalid) {
-          this.toastrService.warning(name + " Fields is Invalid");   
-        }
-      }     
-      return;
-    }
-    var selectedDataVal=this.formFilter.getRawValue();
-    
-    var fromLoc = this.accountList.find(e => e.dataName == selectedDataVal.accountID.dataName) 
-    if (typeof fromLoc !== 'undefined' && fromLoc !== null && 
-            fromLoc.dataId!="" && fromLoc.dataId!="0") {
-        //ignore
-    }
-    else{
-      this.toastrService.warning("Please Enter Valid Account ");          
-      return;
-    }
-
-    let frmdt = new Date(selectedDataVal.fromDate);
-    let todt = new Date(selectedDataVal.toDate);
-    let maxdt = new Date(this.loginDate);
-    let mindt = new Date(this.minDate);
-
-    if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
-      this.toastrService.warning("From Date and To Date should be with in Fin Year");
-      return;
-    }
-    this.filter.fromDate    = selectedDataVal.fromDate;
-    this.filter.toDate      = selectedDataVal.toDate;
-    this.filter.filterStr   = selectedDataVal.accountID.dataId;
-    this.filter.filterStr1  = this.year;
-    this.filter.filterStr2  = selectedDataVal.branch;
-    
-    this.bankbookrptService.getBankBookrptPdf(this.filter).subscribe(resp => {
-      if(resp.status){    
-        let link = document.createElement("a");
-        link.download = "BankBook_" + new Date().getTime() + '.pdf';
-        link.href = "assets/reports/BankBook/" + resp.message;
-        link.click();
-        window.open(link.href, "_blank");
-      }
-      else{        
-        this.toastrService.warning(resp.message);   
-      }
-    });
-  }    
-
-  exportExcel(){
-    this.formSubmitted = true;
-    if (this.formFilter.invalid) {
-      this.toastrService.warning("Please Enter Mandatory Fields");   
-      const controls = this.formFilter.controls;
-      for (const name in controls) {
-        if (controls[name].invalid) {
-          this.toastrService.warning(name + " Fields is Invalid");   
-        }
-      }     
-      return;
-    }
-    var selectedDataVal=this.formFilter.getRawValue();
-    
-    var fromLoc = this.accountList.find(e => e.dataName == selectedDataVal.accountID.dataName) 
-    if (typeof fromLoc !== 'undefined' && fromLoc !== null && 
-            fromLoc.dataId!="" && fromLoc.dataId!="0") {
-        //ignore
-    }
-    else{
-      this.toastrService.warning("Please Enter Valid Account ");          
-      return;
-    }
-
-    let frmdt = new Date(selectedDataVal.fromDate);
-    let todt = new Date(selectedDataVal.toDate);
-    let maxdt = new Date(this.loginDate);
-    let mindt = new Date(this.minDate);
-
-    if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
-      this.toastrService.warning("From Date and To Date should be with in Fin Year");
-      return;
-    }
-    this.filter.fromDate    = selectedDataVal.fromDate;
-    this.filter.toDate      = selectedDataVal.toDate;
-    this.filter.filterStr   = selectedDataVal.accountID.dataId;
-    this.filter.filterStr1  = this.year;
-    this.filter.filterStr2  = selectedDataVal.branch;
-    this.filter.filterStr3  = selectedDataVal.accountID.dataName;
-    
-    this.bankbookrptService.getBankBookrptExcel(this.filter).subscribe(resp => {
-      if(resp.status){    
-        let link = document.createElement("a");
-        link.download = "BankBook_" + new Date().getTime() + '.xlsx';
-        link.href = "assets\\reports\\Download\\" + resp.message;
-        link.click();
-      }
-      else{        
-        this.toastrService.warning(resp.message);   
-      }
-    });
-  }
-  
+ 
   search(format: string): void {
     if (this.formFilter.invalid) {
       this.toastrService.warning("Please Enter Mandatory Fields ");
@@ -358,6 +198,7 @@ export class BankbookrptComponent {
     this.filter.filterStr     = selectedDataVal.branch==""?"0":selectedDataVal.branch;
     this.filter.filterStr1    = this.year;
     this.filter.filterStr2    = selectedDataVal.accountID;
+    this.filter.filterStr3    = selectedDataVal.rptType;
     this.filter.search = format;
 
     this.bankbookrptService.getBankBookPrint(this.filter).subscribe((resp: any) => {

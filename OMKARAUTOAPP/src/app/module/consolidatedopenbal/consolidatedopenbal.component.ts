@@ -26,7 +26,8 @@ export class ConsolidatedopenbalComponent {
   maxDate: string = '';
   minDate: string = '';
   yearList:Dropdownmodel[]=[];
-
+  lockOpBal: string = '';
+  
   balList: Consolidateopenballistmodel = new Consolidateopenballistmodel();
   responseDetails = new Responsemodel();
   request = new Requestmodel()
@@ -99,6 +100,7 @@ export class ConsolidatedopenbalComponent {
     
     this.fromDate = this.minDate ;    
     this.getYearList();
+    this.getLockOpBal(); 
 
     this.formBankRecEntry = this.formBuilder.group({
       totalDebit: new FormControl('0',),
@@ -165,7 +167,14 @@ export class ConsolidatedopenbalComponent {
     this.commonService.getYearList().subscribe((res) => {
       this.yearList = res;
     });
-  }    
+  }
+     
+  getLockOpBal(): void{
+    this.request.strRequest = this.year;
+    this.consolidatedopnbalService.getLockOpBal(this.request).subscribe((res) => {
+      this.lockOpBal = res.message;
+    });
+  }   
 
   get formArray() {
     return this.formBankRecEntry.get("arrayList") as FormArray;

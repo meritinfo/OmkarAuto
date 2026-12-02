@@ -146,7 +146,7 @@ export class BillprintllpComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   download(): void {
@@ -161,26 +161,47 @@ export class BillprintllpComponent {
       return;
     }
     var selecteddata = this.formFilter.getRawValue();
-    this.reportmodel.filterStr = selecteddata.copy;
-    this.reportmodel.filterStr1 = selecteddata.cnorCnee;
-    this.reportmodel.filterStr2 = selecteddata.format;
-    this.reportmodel.filterStr3 = selecteddata.billingStn;
-    this.reportmodel.filterStr4 = selecteddata.billNo;
-    this.reportmodel.filterStr5 = this.year;
-    this.reportmodel.filterStr6 = "Y";
+    if (selecteddata.format == "CRN"){
+      this.reportmodel.filterStr = selecteddata.billingStn;
+      this.reportmodel.filterStr1 = selecteddata.billNo;
+      this.reportmodel.filterStr2 = this.year;
     
-    this.billregisterrptService.getBillllpPdf(this.reportmodel).subscribe(resp => {
-      if(resp.status){    
-        let link = document.createElement("a");
-        link.download = resp.message;
-        link.href = "assets/reports/BillPrint/" + resp.message;
-        link.click();
-        window.open(link.href, "_blank");
-      }
-      else{        
-        this.toastrService.warning(resp.message);   
-      }
-    });
+      this.billregisterrptService.getCreditNotellpPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = resp.message;
+          link.href = "assets/reports/BillPrint/" + resp.message;
+          link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });
+    }
+    else{
+      this.reportmodel.filterStr = selecteddata.copy;
+      this.reportmodel.filterStr1 = selecteddata.cnorCnee;
+      this.reportmodel.filterStr2 = selecteddata.format;
+      this.reportmodel.filterStr3 = selecteddata.billingStn;
+      this.reportmodel.filterStr4 = selecteddata.billNo;
+      this.reportmodel.filterStr5 = this.year;
+      this.reportmodel.filterStr6 = "Y";
+      
+      this.billregisterrptService.getBillllpPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = resp.message;
+          link.href = "assets/reports/BillPrint/" + resp.message;
+          link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });
+    }
   }
+  
    
 } 

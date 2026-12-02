@@ -27,7 +27,7 @@ export class AdddestinationComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
-dashboard: string ="";
+  dashboard: string ="";
   responseDetails = new Responsemodel();
   branchList: Dropdownmodel[] = [];
   stateList: Dropdownmodel[] = [];
@@ -134,6 +134,9 @@ dashboard: string ="";
         }
         else{
           this.formUser.controls['pinCode'].clearValidators(); 
+        } 
+        if(res.message=="H"){
+          this.formUser.controls['pinCode'].disable();
         }
         this.formUser.controls['pinCode'].updateValueAndValidity(); 
       };

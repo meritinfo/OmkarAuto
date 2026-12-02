@@ -104,7 +104,18 @@ namespace FinTrans.Business
         {
             return await cashReceiptPaymentsRepository.GetTrailBalDetailList(request);
         }
-
+        public async Task<ResponseModel> FinDocReIndexUpdate(CashReceiptPaymentsModel cashReceiptPaymentsModel)
+        {
+            return await cashReceiptPaymentsRepository.FinDocReIndexUpdate(cashReceiptPaymentsModel);
+        }
+        public async Task<List<DropDownListModel>> GetFinDocSeries()
+        {
+            return await cashReceiptPaymentsRepository.GetFinDocSeries();
+        }
+        public async Task<List<DropDownListModel>> GetFinDocType()
+        {
+            return await cashReceiptPaymentsRepository.GetFinDocType();
+        }
         public async Task<ResponseModel> CashBookReport(ReportRequestModel request)
         {
             DataSet reportData = await cashReceiptPaymentsRepository.CashBookReport(request);
@@ -277,6 +288,9 @@ namespace FinTrans.Business
                 canvas.Close();
             }
         }
-
+        public async Task<ResponseModel> GetReconTrialBalRptExcel(ReportRequestModel request)
+        {
+            return await cashReceiptPaymentsRepository.GetReconTrialBalRptExcel(request);
+        }
     }
 }

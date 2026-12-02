@@ -20,6 +20,7 @@ namespace Consignment.Models
         public string? BillSlNo { get; set; }
         public string? BillDate { get; set; }
         public string? BillType { get; set; }
+        public string? BlTp { get; set; }        
         public string? BillsMasterId { get; set; }
         public string? BillGstBy { get; set; }
         public string? BillGstType { get; set; }
@@ -35,6 +36,7 @@ namespace Consignment.Models
         public string? CnSgstAmt { get; set; }
         public string? CnCgstAmt { get; set; }
         public string? CnIgstAmt { get; set; }
+        public string? RoundOffAmt { get; set; }
         public string? TotalCreditAmt { get; set; }
         public string? CreditNoteRemarks { get; set; }
         public string? FinDocid { get; set; }

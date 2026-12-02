@@ -10,7 +10,7 @@ namespace FleetMasters.Business
         Task<VehicleFltMasterList> GetVehicleFltMasterList(PageRequest request);
         Task<ResponseModel> VehicalMasterDetailsDelete(RequestModel req);
         Task<List<DropDownListModel>> GetVehicalTypeList();
-        Task<List<DropDownListModel>> GetFltGroupList();
+      
         Task<List<DropDownListModel>> GetVehicalLedgerAccountList();
         Task<List<DropDownListModel>> GetVehicalAssetAccountList();
         Task<List<DropDownListModel>> GetVehicalMfrList();
@@ -21,6 +21,8 @@ namespace FleetMasters.Business
         Task<List<DropDownListModel>> GetVehicalTypeFltGroupList();
         Task<List<DropDownListModel>> GetLoanLedgerAccountList();
         Task<ResponseModel> GetVehicleMasterExcel(ReportRequestModel request);
+
+        Task<VehicleStatusUpdateModel> GetVehicleStatusInnerGridList(RequestModel request);
 
 
     }

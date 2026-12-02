@@ -124,6 +124,7 @@ export class DrivermasteraddComponent {
     this.formDriverMaster = this.formBuilder.group({
       driverMasterID: new FormControl('',),
       driverName: new FormControl('', [Validators.required]),
+      driverCode: new FormControl('',),
       fatherName: new FormControl('', [Validators.required]),
       dateOfBirth: new FormControl('', [Validators.required]),
       age: new FormControl('', [Validators.required]),
@@ -188,20 +189,23 @@ export class DrivermasteraddComponent {
         this.uploadedDrBankPassBook = Constants.UploadFolderPath + 'driver/bankpassbook/' + this.selectedDriverMasterDetails.attachDrBankPassBook;
         this.formDriverMaster.patchValue(this.selectedDriverMasterDetails);
         setTimeout(() => {
-        this.formDriverMaster.patchValue({
-          dateOfBirth: this.commonService.formatDate(this.selectedDriverMasterDetails.dateOfBirth),
-          dateOfAppoint: this.commonService.formatDate(this.selectedDriverMasterDetails.dateOfAppoint),
-          licValidUpto: this.commonService.formatDate(this.selectedDriverMasterDetails.licValidUpto),
-          hazLicValidUpto: this.commonService.formatDate(this.selectedDriverMasterDetails.hazLicValidUpto),
-          inActiveDate: this.commonService.formatDate(this.selectedDriverMasterDetails.inActiveDate),
-          removedDate: this.commonService.formatDate(this.selectedDriverMasterDetails.removedDate),
-          vehicleMasterId: this.vehicleList.find(e => e.dataId == this.selectedDriverMasterDetails.vehicleMasterId),
-        })
+          this.formDriverMaster.patchValue({
+            dateOfBirth: this.commonService.formatDate(this.selectedDriverMasterDetails.dateOfBirth),
+            dateOfAppoint: this.commonService.formatDate(this.selectedDriverMasterDetails.dateOfAppoint),
+            licValidUpto: this.commonService.formatDate(this.selectedDriverMasterDetails.licValidUpto),
+            hazLicValidUpto: this.commonService.formatDate(this.selectedDriverMasterDetails.hazLicValidUpto),
+            inActiveDate: this.commonService.formatDate(this.selectedDriverMasterDetails.inActiveDate),
+            removedDate: this.commonService.formatDate(this.selectedDriverMasterDetails.removedDate),
+            vehicleMasterId: this.vehicleList.find(e => e.dataId == this.selectedDriverMasterDetails.vehicleMasterId),
+          })
         }, 2000);
       // this.formDriverMaster.controls['driverName'].disable();
-
+        this.formDriverMaster.controls['driverCode'].disable();
         this.editMode = true;
       } 
+      else{
+        this.getDrCode();
+      }
   //  }, 2000);
 
   }
@@ -225,7 +229,7 @@ export class DrivermasteraddComponent {
     // do something
   }
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
     return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
@@ -244,21 +248,46 @@ export class DrivermasteraddComponent {
     return new Blob([u8arr], { type: mime });
   }
 
+  onDrCodeChange(e: any) { 
+    this.requestmodel.strRequest = e.target.value; 
+    this.drivermasterService.chkDuplicateDriverCode(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+       if (!this.responseDetails.status) {
+        this.toasterService.warning(this.responseDetails.message);
+        this.formDriverMaster.patchValue({
+          driverCode: ''
+        });
+      }
+    });
+  }
+  
+  getDrCode(): void {     
+    this.requestmodel.strRequest = "DRC"
+    this.requestmodel.strRequest1 = "";
+    this.requestmodel.strRequest2 = "";
+    this.requestmodel.strRequest3 = "";
+
+    this.commonService.getDocAutoGenNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      if (res.status) {
+        this.formDriverMaster.patchValue({
+          driverCode: res.message
+        });
+      }
+    });
+  }  
+
   
   chkDriverDupli(e: any) { 
-    if (this.selectedDriverMasterDetails.driverMasterID == "")
-    {      
-      this.requestmodel.strRequest = e.target.value; 
-      this.drivermasterService.chkDriverDupli(this.requestmodel).subscribe((res: Responsemodel) => {
-        this.responseDetails = res;
-        if (!this.responseDetails.status) {
-          this.toasterService.warning(this.responseDetails.message);
-          this.formDriverMaster.patchValue({
-            driverName: ''
-          });
-        }
-      });
-    }
+    this.requestmodel.strRequest = e.target.value; 
+    this.drivermasterService.chkDuplicateDriver(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+      if (!this.responseDetails.status) {
+        this.toasterService.warning(this.responseDetails.message);
+        this.formDriverMaster.patchValue({
+          driverName: ''
+        });
+      }
+    });
   }
 
   onDOBChange(e: any) {
@@ -400,6 +429,7 @@ export class DrivermasteraddComponent {
     var selectedDataVal = this.formDriverMaster.getRawValue()
     this.driverModel.driverMasterID = this.selectedDriverMasterDetails.driverMasterID;
     this.driverModel.driverName = selectedDataVal.driverName.toString().toUpperCase();
+    this.driverModel.driverCode = selectedDataVal.driverCode.toString().toUpperCase();
     this.driverModel.fatherName = selectedDataVal.fatherName.toString().toUpperCase();
     this.driverModel.dateOfBirth = selectedDataVal.dateOfBirth;
     this.driverModel.age = selectedDataVal.age.toString();

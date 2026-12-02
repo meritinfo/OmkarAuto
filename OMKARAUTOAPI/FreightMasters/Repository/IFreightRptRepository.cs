@@ -17,8 +17,10 @@ namespace FreightMasters.Repository
         Task<ResponseModel> GetOutstandingSummRptExcel(ReportAgeModel request);
         Task<ResponseModel> GetOutstandingDetailRptExcel(ReportAgeModel request);
         Task<ResponseModel> GetOutstandingDetailPartyRptExcel(ReportAgeModel request);
+        Task<ResponseModel> GetOutstandingSummPartySubmitLocExcel(ReportAgeModel request);
         Task<BillOutstandingRptListModel> GetOutstandingDetailPartyRptList(ReportAgeModel request);
         Task<ResponseModel> GetOutstandingDetailLRRptExcel(ReportAgeModel request);
+        Task<ResponseModel> GetOutstandingDetailLocLRRptExcel(ReportAgeModel request);        
         Task<ResponseModel> GetBillSubmittedSummRptExcel(ReportAgeModel request);
         Task<ResponseModel> GetBillSubmittedDetailRptExcel(ReportAgeModel request);
         Task<ResponseModel> GetOutstandingAnalysisRptExcel(ReportRequestModel request);
@@ -100,6 +102,10 @@ namespace FreightMasters.Repository
         Task<ResponseModel> GetBillInterestLossRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetCountOfDocEnteredRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetLRwiseCostingLlpRptExcel(ReportRequestModel request);
+        Task<ResponseModel> GetPeriodicalBusinessRptExcel(ReportRequestModel request);
+        Task<ResponseModel> GetUnBilledLoadMemoRptExcel(RepReqModel request);
+        Task<UnBilledRptListModel> GetUnBilledLoadMemoRptList(RepReqModel request);
+        Task<ResponseModel> GetDeletedDocRptExcel(ReportRequestModel request);
 
     }
 }

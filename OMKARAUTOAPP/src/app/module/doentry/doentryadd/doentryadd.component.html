@@ -78,6 +78,7 @@
                                                     formControlName="loadingFrom"
                                                     [searchKeyword]="keywordLocation"
                                                     [itemTemplate]="itemTemplate" 
+                                                    (selected)='selectFromEvent($event)'
                                                     [notFoundTemplate]="notFoundTemplate"
                                                     [customFilter]="startWithFilter"
                                                     [ngClass]="{'is-invalid': formSubmitted && (f['loadingFrom'].invalid)}" >
@@ -95,7 +96,7 @@
                                         <div class="mb-3">
                                             <label for="formrow-inputZip">Consignor: </label><span style="color: red">*</span>  
                                             <div class="ng-autocomplete">
-                                                <ng-autocomplete [data]="cnorcneeList" 
+                                                <ng-autocomplete [data]="cnorList" 
                                                     formControlName="consignorId"
                                                     [searchKeyword]="keywordLocation"
                                                     [itemTemplate]="itemTemplate" 
@@ -122,6 +123,7 @@
                                                     formControlName="destination"
                                                     [searchKeyword]="keywordLocation"
                                                     [itemTemplate]="itemTemplate" 
+                                                    (selected)='selectToEvent($event)'
                                                     [notFoundTemplate]="notFoundTemplate"
                                                     [customFilter]="startWithFilter"
                                                     [ngClass]="{'is-invalid': formSubmitted && (f['destination'].invalid)}" >
@@ -139,7 +141,7 @@
                                         <div class="mb-3">
                                             <label for="formrow-inputZip">Consignee: </label><span style="color: red">*</span>  
                                             <div class="ng-autocomplete">
-                                                <ng-autocomplete [data]="cnorcneeList" 
+                                                <ng-autocomplete [data]="cneeList" 
                                                     formControlName="consigneeId"
                                                     [searchKeyword]="keywordLocation"
                                                     [itemTemplate]="itemTemplate" 

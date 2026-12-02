@@ -20,6 +20,7 @@ namespace FreightMasters.Business
         Task<ResponseModel> CheckDuplicateBillsNo(ReportRequestModel request);
         Task<ResponseModel> GetBillTypeSacHsn(RequestModel requestModel);
         Task<ResponseModel> GetBillPdfLlp(RepReqModel request);
+        Task<ResponseModel> GetCreditNoteLlpPdf(RepReqModel request);
         Task<BillsMasterModelLLP> GetBillEnqDetails(RequestModel req);
         Task<BillsMasterModelLLP> GetBillEnqInnerGridList(RequestModel request);
         Task<ResponseModel> GetBillNoLLP(RequestModel req);

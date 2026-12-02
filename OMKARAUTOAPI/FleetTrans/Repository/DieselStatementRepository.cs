@@ -317,6 +317,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                     {
                             new SqlParameter("@MasterID", request.strRequest),
+                            new SqlParameter("@LoggedInUser",  request.strRequest1),
                     };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_DieselStatementDelete", param);
 
@@ -810,6 +811,11 @@ namespace FleetTrans.Repository
                         
                             for(int i = 0; i < bpclDieselModel.pagination.totalResults; i++)
                             {
+                                if (bpclDieselModel.reportData[i].transactionType != "SALE")
+                                {
+                                    bpclDieselModel.reportData[i].volume = (-Convert.ToDecimal(bpclDieselModel.reportData[i].volume)).ToString();
+                                    bpclDieselModel.reportData[i].amount = (-Convert.ToDecimal(bpclDieselModel.reportData[i].amount)).ToString();
+                                }
                                 dieselList.Add(new DieselStmtDtlsModel
                                 {
                                     TransRefNo =  bpclDieselModel.reportData[i].transactionDetail.transactionId,

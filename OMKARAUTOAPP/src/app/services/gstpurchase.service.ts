@@ -58,6 +58,9 @@ export class GstpurchaseService {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetGstVendorList', null, this.httpOptions);
   }
   
+  checkSubLedgerExists(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/CheckSubLedgerExists', req, this.httpOptions);
+  }  
   getTdsAcList(): Observable<Dropdownmodel[]> {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetGstTdsAcList', null, this.httpOptions);
   }

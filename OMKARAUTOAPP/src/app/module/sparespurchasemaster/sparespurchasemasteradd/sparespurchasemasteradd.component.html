@@ -169,15 +169,7 @@
                                             <tr formArrayName="arrayList"
                                                     *ngFor="let arrayData of formTyreArray.controls; let i = index">
                                                 <div [formGroupName]="i" class="grid-table">
-                                                    <td style="width: 500px;">                                                        
-                                                        <!-- <select class="form-control form-select ng-pristine ng-touched"
-                                                         formControlName="spareLubId"   
-                                                            class="form-control form-select ng-pristine ng-touched"   
-                                                            [ngClass]="">
-                                                            <option *ngFor="let vehi of sparesList" value={{vehi.dataId}}>
-                                                               {{vehi.dataName}}
-                                                            </option>
-                                                        </select>  -->
+                                                    <td style="width: 500px;"> 
                                                         <div class="ng-autocomplete">
                                                             <ng-autocomplete [data]="sparesList"
                                                                 [searchKeyword]="keywordLocation"  
@@ -195,8 +187,8 @@
                                                         </div>
                                                     </td>
                                                     <td style="width: 300px;">                                                  
-                                                        <select class="form-control form-select ng-pristine ng-touched"formControlName="brandId"   
-                                                            class="form-control form-select ng-pristine ng-touched" >
+                                                        <select class="form-control form-select ng-pristine ng-touched"
+                                                        formControlName="brandId" >
                                                             <option *ngFor="let vehi of brandList" value={{vehi.dataId}}>
                                                                {{vehi.dataName}}
                                                             </option>

@@ -38,5 +38,9 @@ namespace FreightMasters.Business
         {
             return await billsRepository.GetFleetBillGsrPdf(request);
         }
+        public async Task<ResponseModel> GetFleetBillJcPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetFleetBillJcPdf(request);
+        }
     }
 }

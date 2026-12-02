@@ -6,6 +6,7 @@ import { CommonService } from 'src/app/services/common.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
 import { Responsemodel } from 'src/app/models/responsemodel';
+import { Requestmodel } from 'src/app/models/requestmodel';
 import { Reportagemodel } from 'src/app/models/reportagemodel';
 import { Billoutstandingdetailrptlistmodel } from 'src/app/models/billoutstandingdetailrptlistmodel';
 import { ToastrService } from 'ngx-toastr';
@@ -36,6 +37,7 @@ export class BilloutstandingrptComponent {
   minDate: string = '';
   branch:string ='';
   responseDetails = new Responsemodel();
+  requestmodel = new Requestmodel();
 
   filter: Reportagemodel = {
     pageNumber: 1,
@@ -86,8 +88,8 @@ export class BilloutstandingrptComponent {
     }
 
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -113,8 +115,7 @@ export class BilloutstandingrptComponent {
     this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     
-    this.fromDate = this.minDate ;
-    
+    this.fromDate = this.minDate ;    
       
     this.formFilter = this.formBuilder.group({
       fromDate: new FormControl('2022-04-01',[Validators.required]),
@@ -123,6 +124,7 @@ export class BilloutstandingrptComponent {
       branch: new FormControl('',),  
       incUnBilled: new FormControl('',),  
       submitYN: new FormControl('',),  
+      custType: new FormControl('CK',), 
       party: new FormControl('',),  
       rptType: new FormControl('ODP',),
       age1: new FormControl('30',), 
@@ -134,7 +136,7 @@ export class BilloutstandingrptComponent {
 
     this.sharedService.loading=true;
     this.getBranchList();
-    this.getPartyList();
+    this.onChangeCust();
     this.sharedService.loading=false;
   }
   
@@ -144,14 +146,15 @@ export class BilloutstandingrptComponent {
     });
   }
 
-  getPartyList(): void {
-    this.commonService.getPartyList().subscribe((res) => {
+  onChangeCust(){
+    var selectedData = this.formFilter.getRawValue();
+    this.requestmodel.strRequest = selectedData.custType;
+    this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
       this.partyList = res;
     });
   }
 
-  get f() { return this.formFilter.controls; }
- 
+  get f() { return this.formFilter.controls; } 
 
   onChangeSearch(search: string) {
     // fetch remote data from here
@@ -163,7 +166,7 @@ export class BilloutstandingrptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getRptExcel(): void {
@@ -180,7 +183,9 @@ export class BilloutstandingrptComponent {
     this.filter.filterStr     = selectedDataVal.branch;
     this.filter.filterStr1    = selectedDataVal.incUnBilled?"Y":"N";
     this.filter.filterStr2    = selectedDataVal.submitYN;  
-    this.filter.filterStr3    = selectedDataVal.party?selectedDataVal.party.dataId:"";        
+    this.filter.filterStr3    = selectedDataVal.party?selectedDataVal.party.dataId:"";  
+    this.filter.sortColumn    = selectedDataVal.custType;      
+    this.filter.sortOrder     = selectedDataVal.rptType;          
     this.filter.age1 = parseInt(selectedDataVal.age1)
     this.filter.age2 = parseInt(selectedDataVal.age2) 
     this.filter.age3 = parseInt(selectedDataVal.age3)
@@ -200,7 +205,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="ASB"){
+    else if(selectedDataVal.rptType=="ASB"){
       this.billoutstandingrptService.getAgeingSummBranchRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -213,7 +218,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="ASP"){
+    else if(selectedDataVal.rptType=="ASP"){
       this.billoutstandingrptService.getAgeingSummPartyRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -226,7 +231,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="AD"){
+    else if(selectedDataVal.rptType=="AD"){
       this.billoutstandingrptService.getAgeingDetailRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -239,7 +244,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="OS"){
+    else if(selectedDataVal.rptType=="OS"){
       this.billoutstandingrptService.getOutStandingSummRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -252,7 +257,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="OD"){
+    else if(selectedDataVal.rptType=="OD"){
       this.billoutstandingrptService.getOutStandingDetailRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -265,7 +270,7 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="ODL"){
+    else if(selectedDataVal.rptType=="ODL"){
       this.billoutstandingrptService.getOutstandingDetailLRRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -278,7 +283,46 @@ export class BilloutstandingrptComponent {
         }        
       });
     }
-    if(selectedDataVal.rptType=="ODP"){
+    else if(selectedDataVal.rptType=="ODLS"){
+      this.billoutstandingrptService.getOutstandingDetailLocLRRptExcel(this.filter).subscribe((resp: any) => {
+        if(resp.status){
+          let link = document.createElement("a");
+          link.download = "OutstandingDtlSubmitLocWithLRReport" + "_" + new Date().getTime() + '.xlsx';
+          link.href = "assets\\reports\\Download\\" + resp.message;
+          link.click();
+        }
+        else{
+          this.toastrService.warning(resp.message)
+        }        
+      });
+    }
+    else if(selectedDataVal.rptType=="ODP"){
+      this.billoutstandingrptService.getOutStandingDetailPartyRptExcel(this.filter).subscribe((resp: any) => {
+        if(resp.status){
+          let link = document.createElement("a");
+          link.download = "OutstandingDetailPartywise" + "_" + new Date().getTime() + '.xlsx';
+          link.href = "assets\\reports\\Download\\" + resp.message;
+          link.click();
+        }
+        else{
+          this.toastrService.warning(resp.message)
+        }        
+      });
+    }
+    else if(selectedDataVal.rptType=="OSPS"){
+      this.billoutstandingrptService.getOutstandingSummPartySubmitLocExcel(this.filter).subscribe((resp: any) => {
+        if(resp.status){
+          let link = document.createElement("a");
+          link.download = "OutstandingSummPartySubmitLocwise" + "_" + new Date().getTime() + '.xlsx';
+          link.href = "assets\\reports\\Download\\" + resp.message;
+          link.click();
+        }
+        else{
+          this.toastrService.warning(resp.message)
+        }        
+      });
+    }
+    else{
       this.billoutstandingrptService.getOutStandingDetailPartyRptExcel(this.filter).subscribe((resp: any) => {
         if(resp.status){
           let link = document.createElement("a");
@@ -303,7 +347,8 @@ export class BilloutstandingrptComponent {
     this.filter.filterStr     = selectedDataVal.branch;
     this.filter.filterStr1    = selectedDataVal.incUnBilled?"Y":"N";
     this.filter.filterStr2    = selectedDataVal.submitYN;  
-    this.filter.filterStr3    = selectedDataVal.party?selectedDataVal.party.dataId:"";        
+    this.filter.filterStr3    = selectedDataVal.party?selectedDataVal.party.dataId:"";     
+    this.filter.sortColumn    = selectedDataVal.custType;           
     this.filter.age1 = parseInt(selectedDataVal.age1)
     this.filter.age2 = parseInt(selectedDataVal.age2) 
     this.filter.age3 = parseInt(selectedDataVal.age3)

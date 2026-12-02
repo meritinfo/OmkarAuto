@@ -34,6 +34,7 @@ export class MraddComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
+  addtnlShow : string =""; 
   dashboard: string ="";
   responseDetails = new Responsemodel();
   debitAcList: Dropdownmodel[] = [];
@@ -71,8 +72,7 @@ export class MraddComponent {
     private commonService: CommonService) {
   }
 
-  ngOnInit() {
-    
+  ngOnInit() {    
     var menuData = sessionStorage.getItem('menulist')?.toString();
     if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
       var privilegeData = JSON.parse(menuData);
@@ -150,6 +150,8 @@ export class MraddComponent {
       onAcAdjMrYn: new FormControl('',),
       selectedAll: new FormControl('',),
       onAcNewAmt: new FormControl('0',),
+      additionalDed: new FormControl('0',),
+      additionalExcess: new FormControl('0',),
       totalAmt: new FormControl('0',),
       totalRecdAmt: new FormControl('0',),
       totalFreightDed: new FormControl('0',),
@@ -187,6 +189,7 @@ export class MraddComponent {
    // this.getAccountList("BC");
     this.getSdAccountList();
     this.getYearList();
+    this.chkMandatoryRequired();
 
     this.selectedMrDetails = this.mrService.getMrDetails();
 
@@ -229,7 +232,7 @@ export class MraddComponent {
     if (this.selectedMrDetails.mrMasterId != '') { 
       var selectedValue = this.selectedMrDetails.mrReceiptType;
       if(selectedValue=='J') {selectedValue = 'BC'}
-      if(selectedValue=='M') {selectedValue = 'C'}
+      if(selectedValue=='C') {selectedValue = 'M'}
       
       this.getAccountList(selectedValue);
     }
@@ -588,7 +591,7 @@ export class MraddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   onMrTypeChange(e: any) {   
@@ -605,37 +608,45 @@ export class MraddComponent {
       this.formUser.controls['sdEmdRefNo'].enable();       
       this.formUser.controls['mrSdEmdAc'].setValidators([Validators.required]); 
     }
-    else{      
+    else {
       this.formUser.controls['mrSdEmdAc'].disable();   
       this.formUser.controls['sdEmdRefNo'].disable(); 
-      this.formUser.controls['mrSdEmdAc'].clearValidators();    
+      this.formUser.controls['mrSdEmdAc'].clearValidators();   
     }
     this.formUser.controls['mrSdEmdAc'].updateValueAndValidity();
 
     if(e.target.value=="B"){      
       this.formUser.controls['cheqCashAmt'].enable();  
       this.formUser.controls['onAcStatus'].enable();  
-      this.formUser.controls['mrReceiptType'].enable();  
+      this.formUser.controls['mrReceiptType'].enable(); 
+      this.formUser.controls['mrDebitAc'].setValidators([Validators.required]);  
       this.formUser.patchValue({
         mrReceiptType: '',
         cheqCashAmt:"",
         onAcStatus:"",
-        onAcNewAmt:""
+        onAcNewAmt:"",
+        billLrOthType:"B"
       });
     }
     else{      
       this.formUser.controls['cheqCashAmt'].disable();  
       this.formUser.controls['onAcStatus'].disable();  
+      this.formUser.controls['mrReceiptType'].disable();  
+      this.formUser.controls['mrDebitAc'].clearValidators();  
       this.formUser.patchValue({
         mrReceiptType: 'J',
         cheqCashAmt:"",
         onAcStatus:"",
-        onAcNewAmt:""
+        onAcNewAmt:"",
+        billLrOthType:"B"
       });
-      this.formUser.controls['mrReceiptType'].disable();  
+      if(e.target.value=="L"){    
+        this.formUser.patchValue({
+          billLrOthType:"L"
+        });
+      }
     }
-
-
+    this.formUser.controls['mrDebitAc'].updateValueAndValidity();          
   }
 
   selectedData(index: number, event: any) {
@@ -669,8 +680,8 @@ export class MraddComponent {
       this.formUser.controls['chequeNo'].disable();
       this.formUser.controls['chequeDt'].disable();
     }
-    if(selectedValue=='J') {selectedValue = 'J'}
-    if(selectedValue=='M') {selectedValue = 'C'}
+    if(selectedValue=='J') {selectedValue = 'BC'}
+    if(selectedValue=='C') {selectedValue = 'M'}
 
     this.getAccountList(selectedValue);
   }
@@ -728,7 +739,7 @@ export class MraddComponent {
   removeItem(index: number){ 
     if (confirm("Are you sure, you want to delete this row?")) {
       this.formArray.removeAt(index);
-      this.calTot();
+      this.calTot(0,"");
     }
   }
 
@@ -786,11 +797,11 @@ export class MraddComponent {
     }
     else{        
       this.formArray.controls[i].get("totDed")?.setValue(dedTot);
-      this.calTot();
+      this.calTot(i,clm);
     }
   }
 
-  calTot(){    
+  calTot(k:number,clm:string){    
     var selectedDataVal=this.formUser.getRawValue();
     var dedTot = 0;
     var recdAmt = 0;
@@ -807,7 +818,6 @@ export class MraddComponent {
     var sdEmdDed = 0;
     var excessRecd = 0;
     var others1Recd = 0;
-    
 
     for (let i = 0; i < selectedDataVal.arrayList.length; i++) { 
       dedTot = 0 ; 
@@ -868,7 +878,15 @@ export class MraddComponent {
     }
     var onAcAdjAmt = selectedDataVal.onAcAdjAmt? parseFloat( selectedDataVal.onAcAdjAmt):0;
     var cheqCashAmt = selectedDataVal.cheqCashAmt? parseFloat( selectedDataVal.cheqCashAmt):0;
-
+    var additionalDed = selectedDataVal.additionalDed? parseFloat( selectedDataVal.additionalDed):0;
+    var additionalExcess = selectedDataVal.additionalExcess? parseFloat( selectedDataVal.additionalExcess):0;
+    if(additionalExcess>0 && additionalDed>0){
+      this.toasterService.warning("Can not enter both Additional Excess and Additional Ded");   
+      this.formUser.patchValue({
+        additionalExcess: 0, 
+      });   
+      return;
+    }
     // if(cheqCashAmt + onAcAdjAmt - recdAmt - excessRecd != 0){
     //   if (selectedDataVal.groupMrYN){      
     //     this.toasterService.warning("Received and Excess Amount Should Match with Cash & Cheq Amount");      
@@ -883,8 +901,21 @@ export class MraddComponent {
     //     return;
     //   }
     // }
-    if (parseFloat((cheqCashAmt + onAcAdjAmt - recdAmt - excessRecd - others1Recd).toFixed(2)) < 0){
-      this.toasterService.warning("On A/C Amt Should not be Less than Zero");      
+    if (parseFloat((cheqCashAmt + onAcAdjAmt + additionalDed - recdAmt - excessRecd - others1Recd).toFixed(2)) < 0){
+      this.toasterService.warning("On A/C Amt Should not be Less than Zero");   
+      if(clm=="additionalExcess"){
+        this.formUser.patchValue({
+          additionalExcess: 0, 
+        }); 
+      }
+      else if(clm=="additionalDed"){
+        this.formUser.patchValue({
+          additionalDed: 0, 
+        }); 
+      }
+      else{        
+        this.formArray.controls[k].get(clm)?.setValue("");
+      }
       return;
     }
 
@@ -905,7 +936,7 @@ export class MraddComponent {
       totalExcess:excessRecd.toFixed(2),    
       totalOthers1:others1Recd.toFixed(2) ,   
       totalAmt: (cheqCashAmt + onAcAdjAmt).toFixed(2),
-      onAcNewAmt: (cheqCashAmt + onAcAdjAmt - recdAmt - excessRecd - others1Recd).toFixed(2),  
+      onAcNewAmt: (cheqCashAmt + onAcAdjAmt + additionalDed - recdAmt - excessRecd - others1Recd).toFixed(2),  
     });
   }
 
@@ -921,7 +952,6 @@ export class MraddComponent {
       this.formUser.controls['onAcStatus'].disable();
       this.formUser.controls['onAcAdjMrYn'].disable();      
       this.formUser.controls['partyCode'].disable();
-      this.formUser.controls['billLrOthType'].disable();
       // this.formUser.controls['groupMrYN'].disable();
       // this.formUser.controls['partyGroupId'].disable();
       this.formUser.controls['mrRemarks'].disable();
@@ -952,7 +982,6 @@ export class MraddComponent {
       this.formUser.controls['onAcStatus'].enable();
       this.formUser.controls['onAcAdjMrYn'].enable();   
       this.formUser.controls['partyCode'].enable();
-      this.formUser.controls['billLrOthType'].enable();
       // this.formUser.controls['groupMrYN'].enable();
       this.formUser.controls['mrRemarks'].enable();
       this.formUser.controls['mrRemarks'].enable();
@@ -1007,8 +1036,10 @@ export class MraddComponent {
 
   onTotAc(e: any) {      
     var selectedData = this.formUser.getRawValue();
+    var cheqCashAmt = selectedData.cheqCashAmt?parseFloat(selectedData.cheqCashAmt):0;
+    var additionalDed = selectedData.additionalDed?parseFloat(selectedData.additionalDed):0;
     this.formUser.patchValue({
-      onAcNewAmt: selectedData.cheqCashAmt,
+      onAcNewAmt: cheqCashAmt + additionalDed,
     });
 
     if(e.target.checked){
@@ -1021,6 +1052,21 @@ export class MraddComponent {
       this.formUser.controls['partyBankDet'].disable();
       this.formUser.controls['sdEmdRefNo'].disable();
       this.formUser.controls['modifyRemarks'].disable();
+      this.formUser.patchValue({
+        totalRecdAmt: 0,
+        totalFreightDed:0,
+        totalTDSDed:0,
+        totalClaimsDed:0,
+        totalBankChrgDed:0,
+        totalOthersDed:0,
+        totalOthersDed2:0,
+        totalOthersDed3:0,
+        totalOthersDed1:0,
+        totalDed:0,
+        totalSdEmdDed:0,
+        totalExcess:0,
+        totalOthers1:0,
+      });
     }
     else{        
       this.formArray.push(this.createInitialArray()); 
@@ -1101,11 +1147,12 @@ export class MraddComponent {
     var totalRecdAmt = selectedDataVal.totalRecdAmt? parseFloat( selectedDataVal.totalRecdAmt) : 0;
     var totalExcess = selectedDataVal.totalExcess? parseFloat( selectedDataVal.totalExcess) : 0;
     var totalOthers1 = selectedDataVal.totalOthers1? parseFloat( selectedDataVal.totalOthers1) : 0;
+    var additionalDed = selectedDataVal.additionalDed? parseFloat(selectedDataVal.additionalDed) : 0;
 
     this.formUser.patchValue({
       onAcAdjAmt: totadjAmt,
       totalAmt: (cheqCashAmt + totadjAmt).toFixed(2),
-      onAcNewAmt: (cheqCashAmt + totadjAmt - (totalRecdAmt + totalExcess + totalOthers1)).toFixed(2),
+      onAcNewAmt: (cheqCashAmt + totadjAmt + additionalDed - (totalRecdAmt + totalExcess + totalOthers1)).toFixed(2),
     });
   }
 
@@ -1113,7 +1160,7 @@ export class MraddComponent {
     var selectedDataVal = this.formUser.getRawValue();
     var billLrNo = selectedDataVal.arrayList[index].billLrNo;
     for (let i = 0; i < selectedDataVal.arrayList.length - 1; i++) { 
-      if(selectedDataVal.arrayList[i].billLrNo==billLrNo){
+      if(index!= i && selectedDataVal.arrayList[i].billLrNo==billLrNo){
         this.toasterService.warning("Bill / Lr Already Exists in Grid ");      
         return;
       }
@@ -1165,6 +1212,12 @@ export class MraddComponent {
         //this.formArray.controls[i].get("partyCode")?.disable();  
         this.formArray.controls[index].get("dueAmt")?.disable();
         this.formArray.controls[index].get("totDed")?.disable();
+        if(selectedDataVal.mrType=="N"){
+          this.formArray.controls[index].get("recdAmt")?.disable();
+        } 
+        else{
+          this.formArray.controls[index].get("recdAmt")?.enable();
+        }
       }
       else{
         this.formArray.controls[index].get("billLrNo")?.setValue("");     
@@ -1174,12 +1227,21 @@ export class MraddComponent {
     });
   }
  
-
+  chkMandatoryRequired(){
+    this.requestmodel.strRequest = "mrentryadd";
+    this.requestmodel.strRequest1 = "additionalDed";
+    this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
+      if(res.status){
+        this.addtnlShow = res.message;
+      }
+    });
+  }
 
   deleteMr(): void {
     if (this.selectedMrDetails.mrMasterId != '') {
       this.sharedService.loading=true;
       this.requestmodel.strRequest = this.selectedMrDetails.mrMasterId;
+      this.requestmodel.strRequest1 = this.loggedInUserID; 
       if (confirm("Are you sure, you want to delete this?")) {
         this.mrService.mrDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -1214,6 +1276,17 @@ export class MraddComponent {
     }          
     
     var selectedDataVal=this.formUser.getRawValue();
+    
+    let d3 =  new Date(this.minDate);
+    let d2 = new Date(this.maxDate);
+    let d4 =  new Date(selectedDataVal.mrDate);
+    if (d3>d4 || d2<d4 ) {
+      this.formUser.patchValue({
+        mrDate: ''
+      });
+      this.toasterService.warning("Invalid mr date");
+      return
+    }
     if (selectedDataVal.partyCode.dataId) {
       //ignore
     }
@@ -1221,14 +1294,16 @@ export class MraddComponent {
       this.toasterService.warning("Invalid Party Code");
       return;
     }
-    
-    if (selectedDataVal.mrDebitAc.dataId) {
-      //ignore
+    if(selectedDataVal.mrType=="B"){
+      if (selectedDataVal.mrDebitAc.dataId) {
+        //ignore
+      }
+      else{
+        this.toasterService.warning("Invalid Account");
+        return;
+      }
     }
-    else{
-      this.toasterService.warning("Invalid Account");
-      return;
-    }
+
     var cheqCashAmt = selectedDataVal.cheqCashAmt?parseFloat(selectedDataVal.cheqCashAmt):0;
     var totalAmt = selectedDataVal.totalAmt?parseFloat(selectedDataVal.totalAmt):0;
     var totalRecdAmt = selectedDataVal.totalRecdAmt?parseFloat(selectedDataVal.totalRecdAmt):0;
@@ -1253,35 +1328,23 @@ export class MraddComponent {
       this.toasterService.warning("On A/C Amt Should not be Less than Zero");      
       return;
     }
-    
-    // const d3 = this.minDate?Date.parse(this.minDate):0;
-    // const d2 = this.maxDate?Date.parse(this.maxDate):0;
-    // const d4 = selectedDataVal.mrDate?Date.parse(selectedDataVal.mrDate):0;
-    // if (d3>d4 || d2<d4 ) {
-    //   this.formUser.patchValue({
-    //     mrDate: ''
-    //   });
-    //   this.toasterService.warning("Invalid mr date");
-    //   return
-    // }
-
-        let d3 =  new Date(this.minDate);
-    let d2 = new Date(this.maxDate);
-    let d4 =  new Date(selectedDataVal.mrDate);
-    if (d3>d4 || d2<d4 ) {
+    var additionalExcess = selectedDataVal.additionalExcess!=""? parseFloat(selectedDataVal.additionalExcess):0;
+    var additionalDed = selectedDataVal.additionalDed!=""? parseFloat(selectedDataVal.additionalDed):0;
+   
+    if(additionalExcess>0 && additionalDed>0){
+      this.toasterService.warning("Can not enter both Additional Excess and Additional Ded");   
       this.formUser.patchValue({
-        mrDate: ''
-      });
-      this.toasterService.warning("Invalid mr date");
-      return
+        additionalExcess: 0, 
+      });   
+      return;
     }
-
+    
     // if (cheqCashAmt - (totalExcess + totalOthers1) <= 0){
     //   this.toasterService.warning("Total Excess Amt Should be less than Cheq Cash Amt");      
     //   return;
     // }
-    if (totalAmt - (totalExcess + totalOthers1) <= 0){
-      this.toasterService.warning("Total Excess Amt Should be less than Cheq Cash Amt");      
+    if (totalAmt - (totalExcess + totalOthers1) < 0){
+      this.toasterService.warning("Total Excess Amt Should be less than Total Amt");      
       return;
     }
     var onAcStatus = selectedDataVal.onAcStatus?"T":(parseFloat(selectedDataVal.onAcNewAmt)>0?"P":"N"); 
@@ -1300,7 +1363,9 @@ export class MraddComponent {
     this.mrmodel.partyCode        = selectedDataVal.partyCode?selectedDataVal.partyCode.dataId:"" ; 
     this.mrmodel.cheqCashAmt      = selectedDataVal.cheqCashAmt.toString() ; 
     this.mrmodel.onAcAdjAmt       = selectedDataVal.onAcAdjAmt.toString() ; 
-    this.mrmodel.totalAmt         = selectedDataVal.totalAmt.toString() ; 
+    this.mrmodel.totalAmt         = selectedDataVal.totalAmt.toString() ;     
+    this.mrmodel.additionalDed    = selectedDataVal.additionalDed.toString() ;  
+    this.mrmodel.additionalExcess = selectedDataVal.additionalExcess.toString() ; 
     this.mrmodel.onAcNewAmt       = selectedDataVal.onAcNewAmt.toString() ; 
     this.mrmodel.onAcAdjusted     = "0";
     this.mrmodel.onAcStatus       = onAcStatus ; 

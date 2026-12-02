@@ -19,77 +19,6 @@ namespace FleetMasters.Repository
         {
             dbconnection = _dbconnection;
         }
-        /// <summary>
-        /// Service method for save vehicle type group master details
-        /// </summary>
-        /// <param name="vehicleTypeGroupMasterModel"></param>
-        /// <returns>ResponseModel</returns>
-        /// 
-        //public async Task<ResponseModel> TransportMasterSave(TransportMasterModel tranportMasterModel)
-        //{
-        //    ResponseModel responseModel = new();
-
-        //    var connection = new SqlConnection(dbconnection.Value.DBConnection);
-        //    connection.Open();
-        //    SqlTransaction transaction;
-        //    transaction = connection.BeginTransaction();
-        //    try
-        //    {
-        //        if (dbconnection != null)
-        //        {
-        //            SqlParameter[] param =
-        //                {
-        //                    new SqlParameter("@TptCode", tranportMasterModel.TptCode),
-        //                    new SqlParameter("@TptName", tranportMasterModel.TptName),
-        //                    new SqlParameter("@Address1", tranportMasterModel.Address1),
-        //                    new SqlParameter("@Address2", tranportMasterModel.Address2),
-        //                    new SqlParameter("@Address3", tranportMasterModel.Address3),
-        //                    new SqlParameter("@Address4", tranportMasterModel.Address4),
-        //                    new SqlParameter("@StateCode", tranportMasterModel.StateCode),
-        //                    new SqlParameter("@PinCode", tranportMasterModel.PinCode),
-        //                    new SqlParameter("@Phone", tranportMasterModel.Phone),
-        //                    new SqlParameter("@Email", tranportMasterModel.Email),
-        //                    new SqlParameter("@ContactPerson1", tranportMasterModel.ContactPerson1),
-        //                    new SqlParameter("@Mobile1", tranportMasterModel.Mobile1),
-        //                    new SqlParameter("@ContactPerson2", tranportMasterModel.ContactPerson2),
-        //                    new SqlParameter("@Mobile2", tranportMasterModel.Mobile2),
-        //                    new SqlParameter("@PanNo", tranportMasterModel.PanNo),
-        //                    new SqlParameter("@GSTNo", tranportMasterModel.GSTNo),
-        //                    new SqlParameter("@AadharNo", tranportMasterModel.AadharNo),
-        //                    new SqlParameter("@CancelChq", tranportMasterModel.CancelChq),
-        //                    new SqlParameter("@AddrProof", tranportMasterModel.AddrProof),
-        //                    new SqlParameter("@EligibleForBid", tranportMasterModel.EligibleForBid),
-        //                    new SqlParameter("@WhatsappMblNo", tranportMasterModel.WhatsappMblNo),
-        //                    new SqlParameter("@BranchCode", tranportMasterModel.BranchCode),
-        //                    new SqlParameter("@Remarks", tranportMasterModel.Remarks),
-        //                    new SqlParameter("@IsActive", tranportMasterModel.IsActive),
-        //                    new SqlParameter("@InActiveDate", tranportMasterModel.InActiveDate)
-
-        //                };
-        //            var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "TransportMaster_Insert", param);
-
-        //            if (statusData != null && statusData.Tables[0].Rows.Count > 0)
-        //            {
-        //                responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
-        //                responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-
-
-        //                if (responseModel.Status) { transaction.Commit(); }
-        //                else { transaction.Rollback(); }
-        //            }
-        //            else
-        //            {
-        //                responseModel.Status = false;
-        //                transaction.Rollback();
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        transaction.Rollback();
-        //    }
-        //    return responseModel;
-        //}
         public async Task<ResponseModel> TransportMasterSave(TransportMasterModel tranportMasterModel)
         {
             ResponseModel responseModel = new();
@@ -127,6 +56,9 @@ namespace FleetMasters.Repository
                             new SqlParameter("@WhatsappMblNo", tranportMasterModel.WhatsappMblNo),
                             new SqlParameter("@BranchCode", tranportMasterModel.BranchCode),
                             new SqlParameter("@Remarks", tranportMasterModel.Remarks),
+                            new SqlParameter("@PanValid", tranportMasterModel.PanValid),
+                            new SqlParameter("@AadharLinked", tranportMasterModel.AadharLinked),
+                            new SqlParameter("@ItFiled", tranportMasterModel.ItFiled),                            
                             new SqlParameter("@IsActive", tranportMasterModel.IsActive),
                             new SqlParameter("@InActiveDate", tranportMasterModel.InActiveDate),
                             new SqlParameter("@BankAcName", tranportMasterModel.BankAcName ),
@@ -138,7 +70,7 @@ namespace FleetMasters.Repository
                             new SqlParameter("@LoggedInUser", tranportMasterModel.LoggedInUser),
 
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "TransportMaster_Insert", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TransportMasterSave", param);
                     string TptCode = "";
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
@@ -155,11 +87,9 @@ namespace FleetMasters.Repository
                                     {
                                         new SqlParameter("@Dtlid",  tranportMasterModel.TransportLocationList[i].Dtlid),
                                         new SqlParameter("@TptCode", TptCode),
-                                        new SqlParameter("@LocId", tranportMasterModel.TransportLocationList[i].LocId),
-                                       // new SqlParameter("@Expmt", tripMasterModel.MiscList[i].MiscAmount),
-                                      
+                                        new SqlParameter("@LocId", tranportMasterModel.TransportLocationList[i].LocId),                                      
                                     };
-                                    var statusMisc = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "TransportLocation_Insert", paramMisc);
+                                    var statusMisc = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TransportLocationSave", paramMisc);
                                     responseModel.Status = Convert.ToBoolean(statusMisc.Tables[0].Rows[0]["Status"]);
                                     responseModel.Message = Convert.ToString(statusMisc.Tables[0].Rows[0]["Message"]);
 
@@ -170,9 +100,6 @@ namespace FleetMasters.Repository
                                     }
                                 }
                             }
-
-                            // AdBlue Details insert or update
-                            //  if (tripMasterModel.AdblueList.Count > 0 && tripMasterModel.AdblueList[0].AdbluefillingStation != "")
                             if (tranportMasterModel.TransportStatesList.Count > 0 && tranportMasterModel.TransportStatesList[0].StateCode != "")
                             {
                                 for (int i = 0; i < tranportMasterModel.TransportStatesList.Count; i++)
@@ -182,9 +109,8 @@ namespace FleetMasters.Repository
                                         new SqlParameter("@Dtlid",tranportMasterModel.TransportStatesList[i].Dtlid),
                                         new SqlParameter("@TptCode", TptCode),
                                         new SqlParameter("@StateCode", tranportMasterModel.TransportStatesList[i].StateCode),
-                                    
                                     };
-                                    var statusAdBlue = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "TransportStates_Insert", paramAdBlue);
+                                    var statusAdBlue = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TransportStatesSave", paramAdBlue);
                                     responseModel.Status = Convert.ToBoolean(statusAdBlue.Tables[0].Rows[0]["Status"]);
                                     responseModel.Message = Convert.ToString(statusAdBlue.Tables[0].Rows[0]["Message"]);
 
@@ -201,12 +127,11 @@ namespace FleetMasters.Repository
                                 {
                                     SqlParameter[] paramAdBlue =
                                     {
-                                       new SqlParameter("@Dtlid", tranportMasterModel.TransportVehTypesList[i].Dtlid),
-                                          new SqlParameter("@TptCode", TptCode),
+                                        new SqlParameter("@Dtlid", tranportMasterModel.TransportVehTypesList[i].Dtlid),
+                                        new SqlParameter("@TptCode", TptCode),
                                         new SqlParameter("@VehTypeId", tranportMasterModel.TransportVehTypesList[i].VehTypeId),
-
                                     };
-                                    var statusAdBlue = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "TransportVehTypes_Insert", paramAdBlue);
+                                    var statusAdBlue = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TransportVehTypesSave", paramAdBlue);
                                     responseModel.Status = Convert.ToBoolean(statusAdBlue.Tables[0].Rows[0]["Status"]);
                                     responseModel.Message = Convert.ToString(statusAdBlue.Tables[0].Rows[0]["Message"]);
 
@@ -218,15 +143,12 @@ namespace FleetMasters.Repository
                                 }
                             }
                         }
-                        else { transaction.Rollback(); }
 
                         if (responseModel.Status)
                         {
                             responseModel.Message = "Transport Saved Successfully";
                             transaction.Commit();
-                        }
-                       
-
+                        }      
                         else
                         {
                             transaction.Rollback();
@@ -256,15 +178,11 @@ namespace FleetMasters.Repository
                 {
                     SqlParameter[] param =
                         {
-                            new SqlParameter("@TptCode", request.strRequest),
-                            
+                            new SqlParameter("@TptCode", request.strRequest),                            
                         };
 
-                    var resultData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "TransportMasterInnerGridList_Select", param);
-                   // tripSheetInnerGridList.Incentive = "0";
-                    //LR Details
-                 
-                    //Diseal Details
+                    var resultData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getTransportMasterInnerGridList", param);
+                   
                     if (resultData != null && resultData.Tables[0].Rows.Count > 0)
                     {
                         for (int i = 0; i < resultData.Tables[0].Rows.Count; i++)
@@ -273,14 +191,13 @@ namespace FleetMasters.Repository
                             {
                                 Dtlid = Convert.ToString(resultData.Tables[0].Rows[i]["Dtlid"]),
                                 TptCode = Convert.ToString(resultData.Tables[0].Rows[i]["TptCode"]),
-                                LocId = Convert.ToString(resultData.Tables[0].Rows[i]["LocId"]),
-                               
+                                LocId = Convert.ToString(resultData.Tables[0].Rows[i]["LocId"]),                               
                             });
                         }
                     }
                    
 
-                    //Misc Details
+                    //State Details
                     if (resultData != null && resultData.Tables[1].Rows.Count > 0)
                     {
                         for (int i = 0; i < resultData.Tables[1].Rows.Count; i++)
@@ -294,7 +211,7 @@ namespace FleetMasters.Repository
                         }
                     }
 
-                    //Adblue Details 
+                    //Vehicle type Details 
                     if (resultData != null && resultData.Tables[2].Rows.Count > 0)
                     {
                         for (int i = 0; i < resultData.Tables[2].Rows.Count; i++)
@@ -312,20 +229,9 @@ namespace FleetMasters.Repository
             }
             catch (Exception ex)
             {
-                // Log exception on database
-                //ExceptionModel exceptionModel = new()
-                //{
-                //    ExceptionMessage = Convert.ToString(ex.Message),
-                //    ExceptionType = Convert.ToString(ex.GetType().Name),
-                //    ExceptionSource = Convert.ToString(ex.StackTrace)
-                //};
-
-                //ExceptionRepository exception = new(dbconnection);
-                //await exception.SaveExceptionDetails(exceptionModel);
             }
             return transportMasterInnerGridList;
         }
-
         public async Task<ResponseModel> TransportMasterDelete(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
@@ -380,7 +286,7 @@ namespace FleetMasters.Repository
                             new SqlParameter("@SortOrder", request.SortOrder),
                             new SqlParameter("@Search", request.Search)
                         };
-                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "TransportMasterList_Select", param);
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getTransportMasterList", param);
 
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
@@ -391,7 +297,6 @@ namespace FleetMasters.Repository
                             {
                                 TptCode = Convert.ToString(dataSet.Tables[0].Rows[i]["TptCode"]),
                                 TptName = Convert.ToString(dataSet.Tables[0].Rows[i]["TptName"]),
-
                                 Address1 = Convert.ToString(dataSet.Tables[0].Rows[i]["Address1"]),
                                 Address2 = Convert.ToString(dataSet.Tables[0].Rows[i]["Address2"]),
                                 Address3 = Convert.ToString(dataSet.Tables[0].Rows[i]["Address3"]),
@@ -413,6 +318,9 @@ namespace FleetMasters.Repository
                                 WhatsappMblNo = Convert.ToString(dataSet.Tables[0].Rows[i]["WhatsappMblNo"]),
                                 BranchCode = Convert.ToString(dataSet.Tables[0].Rows[i]["BranchCode"]),
                                 Remarks = Convert.ToString(dataSet.Tables[0].Rows[i]["Remarks"]),
+                                PanValid = Convert.ToString(dataSet.Tables[0].Rows[i]["PanValid"]),
+                                AadharLinked = Convert.ToString(dataSet.Tables[0].Rows[i]["AadharLinked"]),
+                                ItFiled = Convert.ToString(dataSet.Tables[0].Rows[i]["ItFiled"]),
                                 IsActive = Convert.ToString(dataSet.Tables[0].Rows[i]["IsActive"]),
                                 InActiveDate = Convert.ToString(dataSet.Tables[0].Rows[i]["InActiveDate"]),
                                 BankAcName = Convert.ToString(dataSet.Tables[0].Rows[i]["BankAcName"]),
@@ -437,16 +345,6 @@ namespace FleetMasters.Repository
             }
             catch (Exception ex)
             {
-                // Log exception on database
-                //ExceptionModel exceptionModel = new()
-                //{
-                //    ExceptionMessage = Convert.ToString(ex.Message),
-                //    ExceptionType = Convert.ToString(ex.GetType().Name),
-                //    ExceptionSource = Convert.ToString(ex.StackTrace)
-                //};
-
-                //ExceptionRepository exception = new(dbconnection);
-                //await exception.SaveExceptionDetails(exceptionModel);
             }
             return tranportMastersList;
         }

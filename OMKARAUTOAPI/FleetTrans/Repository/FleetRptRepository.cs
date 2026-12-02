@@ -563,6 +563,7 @@ namespace FleetTrans.Repository
                             new SqlParameter("@ToDate",             request.ToDate),
                             new SqlParameter("@DocRenewalID",       request.FilterStr1),
                             new SqlParameter("@VehicleMasterid",    request.FilterStr2),
+                            new SqlParameter("@ReportType",         request.FilterStr3),
                         };
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDocRenewalRptList", param);
 
@@ -577,6 +578,7 @@ namespace FleetTrans.Repository
                                 TransDate = Convert.ToString(dataSet.Tables[0].Rows[i]["TransDate"]),
                                 VehicleNo = Convert.ToString(dataSet.Tables[0].Rows[i]["VehicleNo"]),
                                 ValidFromDt = Convert.ToString(dataSet.Tables[0].Rows[i]["ValidFromDt"]),
+                                ValidToDt = Convert.ToString(dataSet.Tables[0].Rows[i]["ValidToDt"]),
                                 NetAmount = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmount"]),
                                 DocumentRefNo = Convert.ToString(dataSet.Tables[0].Rows[i]["DocumentRefNo"]),
                             });
@@ -611,6 +613,7 @@ namespace FleetTrans.Repository
                             new SqlParameter("@ToDate",             request.ToDate),
                             new SqlParameter("@DocRenewalID",       request.FilterStr1),
                             new SqlParameter("@VehicleMasterid",    request.FilterStr2),
+                            new SqlParameter("@ReportType",         request.FilterStr3),
                         };
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDocRenewalRptExcel", param);
 
@@ -1087,7 +1090,7 @@ namespace FleetTrans.Repository
 
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
-                        var filter = "Vehicle Freight Outstanding Report " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
 
                         response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Vehicle Freight Outstanding Report", filter);
 
@@ -1118,9 +1121,9 @@ namespace FleetTrans.Repository
                             new SqlParameter("@Search",             request.Search),
                             new SqlParameter("@FromDate",           request.FromDate),
                             new SqlParameter("@ToDate",             request.ToDate),
-                            new SqlParameter("@VehicleMasterId",          request.FilterStr),
-                            new SqlParameter("@Party",          request.FilterStr1),
-                            new SqlParameter("@RptType",          request.FilterStr2),
+                            new SqlParameter("@VehicleMasterId",    request.FilterStr),
+                            new SqlParameter("@Party",              request.FilterStr1),
+                            new SqlParameter("@RptType",            request.FilterStr2),
 
                         };
 
@@ -1456,32 +1459,57 @@ namespace FleetTrans.Repository
                                 }
                                 if (request.FilterStr1 == "S")
                                 {
-                                    ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                    ws.Cell(row, 2).Value = dt.Rows[j]["PurchaseDate"].ToString();
-                                    ws.Cell(row, 3).Value = dt.Rows[j]["purchaseType"].ToString();
-                                    ws.Cell(row, 4).Value = dt.Rows[j]["VendorInvNo"].ToString();
-                                    ws.Cell(row, 5).Value = dt.Rows[j]["VendorInvDt"].ToString();
-                                    ws.Cell(row, 6).Value = dt.Rows[j]["TotalTyresAmt"].ToString();
-                                    ws.Cell(row, 7).Value = dt.Rows[j]["TotalSgstAmt"].ToString();
-                                    ws.Cell(row, 8).Value = dt.Rows[j]["TotalCgstAmt"].ToString();
-                                    ws.Cell(row, 9).Value = dt.Rows[j]["TotalIgstAmt"].ToString();
-                                    ws.Cell(row, 10).Value = dt.Rows[j]["NetAmount"].ToString();
+                                    //ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                    //ws.Cell(row, 2).Value = dt.Rows[j]["PurchaseDate"].ToString();
+                                    //ws.Cell(row, 3).Value = dt.Rows[j]["purchaseType"].ToString();
+                                    //ws.Cell(row, 4).Value = dt.Rows[j]["VendorInvNo"].ToString();
+                                    //ws.Cell(row, 5).Value = dt.Rows[j]["VendorInvDt"].ToString();
+                                    //ws.Cell(row, 6).Value = dt.Rows[j]["TotalTyresAmt"].ToString();
+                                    //ws.Cell(row, 7).Value = dt.Rows[j]["TotalSgstAmt"].ToString();
+                                    //ws.Cell(row, 8).Value = dt.Rows[j]["TotalCgstAmt"].ToString();
+                                    //ws.Cell(row, 9).Value = dt.Rows[j]["TotalIgstAmt"].ToString();
+                                    //ws.Cell(row, 10).Value = dt.Rows[j]["NetAmount"].ToString();
+
+                                    ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                    ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["PurchaseDate"].ToString());
+                                    ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["purchaseType"].ToString());
+                                    ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VendorInvNo"].ToString());
+                                    ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["VendorInvDt"].ToString());
+                                    ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["TotalTyresAmt"].ToString());
+                                    ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["TotalSgstAmt"].ToString());
+                                    ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["TotalCgstAmt"].ToString());
+                                    ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["TotalIgstAmt"].ToString());
+                                    ws.Cell(row, 10).SetValue<string>(dt.Rows[j]["NetAmount"].ToString());
                                 }
                                 else
                                 {
 
-                                    ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                    ws.Cell(row, 2).Value = dt.Rows[j]["PurchaseDate"].ToString();
-                                    ws.Cell(row, 3).Value = dt.Rows[j]["purchaseType"].ToString();
-                                    ws.Cell(row, 4).Value = dt.Rows[j]["VendorInvNo"].ToString();
-                                    ws.Cell(row, 5).Value = dt.Rows[j]["VendorInvDt"].ToString();
-                                    ws.Cell(row, 6).Value = dt.Rows[j]["TyreNo"].ToString();
-                                    ws.Cell(row, 7).Value = dt.Rows[j]["BrandName"].ToString();
-                                    ws.Cell(row, 8).Value = dt.Rows[j]["TotalTyresAmt"].ToString();
-                                    ws.Cell(row, 9).Value = dt.Rows[j]["TotalSgstAmt"].ToString();
-                                    ws.Cell(row, 10).Value = dt.Rows[j]["TotalCgstAmt"].ToString();
-                                    ws.Cell(row, 11).Value = dt.Rows[j]["TotalIgstAmt"].ToString();
-                                    ws.Cell(row, 12).Value = dt.Rows[j]["NetAmount"].ToString();
+                                    //ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                    //ws.Cell(row, 2).Value = dt.Rows[j]["PurchaseDate"].ToString();
+                                    //ws.Cell(row, 3).Value = dt.Rows[j]["purchaseType"].ToString();
+                                    //ws.Cell(row, 4).Value = dt.Rows[j]["VendorInvNo"].ToString();
+                                    //ws.Cell(row, 5).Value = dt.Rows[j]["VendorInvDt"].ToString();
+                                    //ws.Cell(row, 6).Value = dt.Rows[j]["TyreNo"].ToString();
+                                    //ws.Cell(row, 7).Value = dt.Rows[j]["BrandName"].ToString();
+                                    //ws.Cell(row, 8).Value = dt.Rows[j]["TotalTyresAmt"].ToString();
+                                    //ws.Cell(row, 9).Value = dt.Rows[j]["TotalSgstAmt"].ToString();
+                                    //ws.Cell(row, 10).Value = dt.Rows[j]["TotalCgstAmt"].ToString();
+                                    //ws.Cell(row, 11).Value = dt.Rows[j]["TotalIgstAmt"].ToString();
+                                    //ws.Cell(row, 12).Value = dt.Rows[j]["NetAmount"].ToString();
+
+                                    ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                    ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["PurchaseDate"].ToString());
+                                    ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["purchaseType"].ToString());
+                                    ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VendorInvNo"].ToString());
+                                    ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["VendorInvDt"].ToString());
+                                    ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                    ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                    ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["TotalTyresAmt"].ToString());
+                                    ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["TotalSgstAmt"].ToString());
+                                    ws.Cell(row, 10).SetValue<string>(dt.Rows[j]["TotalCgstAmt"].ToString());
+                                    ws.Cell(row, 11).SetValue<string>(dt.Rows[j]["TotalIgstAmt"].ToString());
+                                    ws.Cell(row, 12).SetValue<string>(dt.Rows[j]["NetAmount"].ToString());
+
                                 }
                                 row++;
                             }
@@ -1668,13 +1696,23 @@ namespace FleetTrans.Repository
                                     VehicleNo = dt.Rows[j]["CurrentVehicleNo"].ToString();
                                 }
 
-                                ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
-                                ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
-                                ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
-                                ws.Cell(row, 4).Value = dt.Rows[j]["Kmr"].ToString();
-                                ws.Cell(row, 5).Value = dt.Rows[j]["TyreRunKM"].ToString();
-                                ws.Cell(row, 6).Value = dt.Rows[j]["TyreRunKM_RGR"].ToString();
-                                ws.Cell(row, 7).Value = dt.Rows[j]["TyreReGrouped"].ToString();
+                                //ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
+                                //ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
+                                //ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
+                                //ws.Cell(row, 4).Value = dt.Rows[j]["Kmr"].ToString();
+                                //ws.Cell(row, 5).Value = dt.Rows[j]["TyreRunKM"].ToString();
+                                //ws.Cell(row, 6).Value = dt.Rows[j]["TyreRunKM_RGR"].ToString();
+                                //ws.Cell(row, 7).Value = dt.Rows[j]["TyreReGrouped"].ToString();
+
+
+                                ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["CurrentStatusDate"].ToString());
+                                ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["Kmr"].ToString());
+                                ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["TyreRunKM"].ToString());
+                                ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["TyreRunKM_RGR"].ToString());
+                                ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["TyreReGrouped"].ToString());
+
 
                                 row++;
                             }
@@ -1864,18 +1902,31 @@ namespace FleetTrans.Repository
 
                             for (j = 0; j < dt.Rows.Count; j++)
                             {
-                                ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                ws.Cell(row, 2).Value = dt.Rows[j]["ActivateDate"].ToString();
-                                ws.Cell(row, 3).Value = dt.Rows[j]["RefNo"].ToString();
-                                ws.Cell(row, 4).Value = dt.Rows[j]["VehicleNo"].ToString();
-                                ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
-                                ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
-                                ws.Cell(row, 7).Value = dt.Rows[j]["TyrePosition"].ToString();
-                                ws.Cell(row, 8).Value = dt.Rows[j]["FittedBy"].ToString();
-                                ws.Cell(row, 9).Value = dt.Rows[j]["InspectedBy"].ToString();
-                                ws.Cell(row, 10).Value = dt.Rows[j]["Kmr"].ToString();
-                                ws.Cell(row, 11).Value = dt.Rows[j]["NetAmt"].ToString();
-                                ws.Cell(row, 12).Value = dt.Rows[j]["TyreCostAmt"].ToString();
+                                //    ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                //    ws.Cell(row, 2).Value = dt.Rows[j]["ActivateDate"].ToString();
+                                //    ws.Cell(row, 3).Value = dt.Rows[j]["RefNo"].ToString();
+                                //    ws.Cell(row, 4).Value = dt.Rows[j]["VehicleNo"].ToString();
+                                //    ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
+                                //    ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
+                                //    ws.Cell(row, 7).Value = dt.Rows[j]["TyrePosition"].ToString();
+                                //    ws.Cell(row, 8).Value = dt.Rows[j]["FittedBy"].ToString();
+                                //    ws.Cell(row, 9).Value = dt.Rows[j]["InspectedBy"].ToString();
+                                //    ws.Cell(row, 10).Value = dt.Rows[j]["Kmr"].ToString();
+                                //    ws.Cell(row, 11).Value = dt.Rows[j]["NetAmt"].ToString();
+                                //    ws.Cell(row, 12).Value = dt.Rows[j]["TyreCostAmt"].ToString();
+
+                                ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["ActivateDate"].ToString());
+                                ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["RefNo"].ToString());
+                                ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VehicleNo"].ToString());
+                                ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["TyrePosition"].ToString());
+                                ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["FittedBy"].ToString());
+                                ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["InspectedBy"].ToString());
+                                ws.Cell(row, 10).SetValue<string>(dt.Rows[j]["Kmr"].ToString());
+                                ws.Cell(row, 11).SetValue<string>(dt.Rows[j]["NetAmt"].ToString());
+                                ws.Cell(row, 12).SetValue<string>(dt.Rows[j]["TyreCostAmt"].ToString());
 
                                 row++;
                             }
@@ -2065,18 +2116,32 @@ namespace FleetTrans.Repository
 
                             for (j = 0; j < dt.Rows.Count; j++)
                             {
-                                ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                ws.Cell(row, 2).Value = dt.Rows[j]["DeActivateDate"].ToString();
-                                ws.Cell(row, 3).Value = dt.Rows[j]["RefNo"].ToString();
-                                ws.Cell(row, 4).Value = dt.Rows[j]["VehicleNo"].ToString();
-                                ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
-                                ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
-                                ws.Cell(row, 7).Value = dt.Rows[j]["RemovedBy"].ToString();
-                                ws.Cell(row, 8).Value = dt.Rows[j]["InspectedBy"].ToString();
-                                ws.Cell(row, 9).Value = dt.Rows[j]["Kmr"].ToString();
-                                ws.Cell(row, 10).Value = dt.Rows[j]["UsableAmount"].ToString();
-                                ws.Cell(row, 11).Value = dt.Rows[j]["RemoveStatus"].ToString();
-                                ws.Cell(row, 12).Value = dt.Rows[j]["Remarks"].ToString();
+                                //ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                //ws.Cell(row, 2).Value = dt.Rows[j]["DeActivateDate"].ToString();
+                                //ws.Cell(row, 3).Value = dt.Rows[j]["RefNo"].ToString();
+                                //ws.Cell(row, 4).Value = dt.Rows[j]["VehicleNo"].ToString();
+                                //ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
+                                //ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
+                                //ws.Cell(row, 7).Value = dt.Rows[j]["RemovedBy"].ToString();
+                                //ws.Cell(row, 8).Value = dt.Rows[j]["InspectedBy"].ToString();
+                                //ws.Cell(row, 9).Value = dt.Rows[j]["Kmr"].ToString();
+                                //ws.Cell(row, 10).Value = dt.Rows[j]["UsableAmount"].ToString();
+                                //ws.Cell(row, 11).Value = dt.Rows[j]["RemoveStatus"].ToString();
+                                //ws.Cell(row, 12).Value = dt.Rows[j]["Remarks"].ToString();
+
+
+                                ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["DeActivateDate"].ToString());
+                                ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["RefNo"].ToString());
+                                ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VehicleNo"].ToString());
+                                ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["RemovedBy"].ToString());
+                                ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["InspectedBy"].ToString());
+                                ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["Kmr"].ToString());
+                                ws.Cell(row, 10).SetValue<string>(dt.Rows[j]["UsableAmount"].ToString());
+                                ws.Cell(row, 11).SetValue<string>(dt.Rows[j]["RemoveStatus"].ToString());
+                                ws.Cell(row, 12).SetValue<string>(dt.Rows[j]["Remarks"].ToString());
 
                                 row++;
                             }
@@ -2263,15 +2328,24 @@ namespace FleetTrans.Repository
 
                             for (j = 0; j < dt.Rows.Count; j++)
                             {
-                                ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                ws.Cell(row, 2).Value = dt.Rows[j]["RegroupIssDate"].ToString();
-                                ws.Cell(row, 3).Value = dt.Rows[j]["IssueIncharge"].ToString();
-                                ws.Cell(row, 4).Value = dt.Rows[j]["VendorName"].ToString();
-                                ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
-                                ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
-                                ws.Cell(row, 7).Value = dt.Rows[j]["TyreUsableAmt"].ToString();
-                                ws.Cell(row, 8).Value = dt.Rows[j]["TyreRecdStatus"].ToString();
-                                ws.Cell(row, 9).Value = dt.Rows[j]["Remarks"].ToString();
+                                //ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                //ws.Cell(row, 2).Value = dt.Rows[j]["RegroupIssDate"].ToString();
+                                //ws.Cell(row, 3).Value = dt.Rows[j]["IssueIncharge"].ToString();
+                                //ws.Cell(row, 4).Value = dt.Rows[j]["VendorName"].ToString();
+                                //ws.Cell(row, 5).Value = dt.Rows[j]["TyreNo"].ToString();
+                                //ws.Cell(row, 6).Value = dt.Rows[j]["BrandName"].ToString();
+                                //ws.Cell(row, 7).Value = dt.Rows[j]["TyreUsableAmt"].ToString();
+                                //ws.Cell(row, 8).Value = dt.Rows[j]["TyreRecdStatus"].ToString();
+                                //ws.Cell(row, 9).Value = dt.Rows[j]["Remarks"].ToString();
+                                ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["RegroupIssDate"].ToString());
+                                ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["IssueIncharge"].ToString());
+                                ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VendorName"].ToString());
+                                ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["TyreUsableAmt"].ToString());
+                                ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["TyreRecdStatus"].ToString());
+                                ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["Remarks"].ToString());
 
                                 row++;
                             }
@@ -2457,16 +2531,26 @@ namespace FleetTrans.Repository
 
                             for (j = 0; j < dt.Rows.Count; j++)
                             {
-                                ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
-                                ws.Cell(row, 2).Value = dt.Rows[j]["RecdDate"].ToString();
-                                ws.Cell(row, 3).Value = dt.Rows[j]["VendorName"].ToString();
-                                ws.Cell(row, 4).Value = dt.Rows[j]["VendorBillNo"].ToString();
-                                ws.Cell(row, 5).Value = dt.Rows[j]["VendorBillDt"].ToString();
-                                ws.Cell(row, 6).Value = dt.Rows[j]["TyreNo"].ToString();
-                                ws.Cell(row, 7).Value = dt.Rows[j]["BrandName"].ToString();
-                                ws.Cell(row, 8).Value = dt.Rows[j]["RegroupAmount"].ToString();
-                                ws.Cell(row, 9).Value = dt.Rows[j]["RegroupDoneYN"].ToString();
-                                ws.Cell(row, 10).Value = dt.Rows[j]["Remarks"].ToString();
+                                //ws.Cell(row, 1).Value = dt.Rows[j]["BranchName"].ToString();
+                                //ws.Cell(row, 2).Value = dt.Rows[j]["RecdDate"].ToString();
+                                //ws.Cell(row, 3).Value = dt.Rows[j]["VendorName"].ToString();
+                                //ws.Cell(row, 4).Value = dt.Rows[j]["VendorBillNo"].ToString();
+                                //ws.Cell(row, 5).Value = dt.Rows[j]["VendorBillDt"].ToString();
+                                //ws.Cell(row, 6).Value = dt.Rows[j]["TyreNo"].ToString();
+                                //ws.Cell(row, 7).Value = dt.Rows[j]["BrandName"].ToString();
+                                //ws.Cell(row, 8).Value = dt.Rows[j]["RegroupAmount"].ToString();
+                                //ws.Cell(row, 9).Value = dt.Rows[j]["RegroupDoneYN"].ToString();
+                                //ws.Cell(row, 10).Value = dt.Rows[j]["Remarks"].ToString();
+                                ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["BranchName"].ToString());
+                                ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["RecdDate"].ToString());
+                                ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["VendorName"].ToString());
+                                ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["VendorBillNo"].ToString());
+                                ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["VendorBillDt"].ToString());
+                                ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                ws.Cell(row, 8).SetValue<string>(dt.Rows[j]["RegroupAmount"].ToString());
+                                ws.Cell(row, 9).SetValue<string>(dt.Rows[j]["RegroupDoneYN"].ToString());
+                                ws.Cell(row, 10).SetValue<string>(dt.Rows[j]["Remarks"].ToString());
 
                                 row++;
                             }
@@ -2627,8 +2711,8 @@ namespace FleetTrans.Repository
 
                             ws.Cell(6, 1).Value = "Trans Date";
                             ws.Cell(6, 2).Value = "Tyre Status";
-                            ws.Range(6, 3, 5, colcnt).Merge();
-                            ws.Range(6, 3, 5, colcnt).Value = "Vehicle No";
+                            ws.Range(6, 3, 6, colcnt).Merge();
+                            ws.Range(6, 3, 6, colcnt).Value = "Vehicle No";
 
                             ws.Range(6, 1, 6, colcnt).Style.Font.Bold = true;
                             ws.Range(6, 1, 6, colcnt).Style.Font.FontSize = 12;
@@ -2847,21 +2931,33 @@ namespace FleetTrans.Repository
                                 }
                                 if (request.FilterStr1 == "N")
                                 {
-                                    ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
-                                    ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
-                                    ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
-                                    ws.Cell(row, 4).Value = dt.Rows[j]["CurrentTyreStatus"].ToString();
-                                    ws.Cell(row, 5).Value = dt.Rows[j]["VehicleNo"].ToString();
+                                    //ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
+                                    //ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
+                                    //ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
+                                    //ws.Cell(row, 4).Value = dt.Rows[j]["CurrentTyreStatus"].ToString();
+                                    //ws.Cell(row, 5).Value = dt.Rows[j]["VehicleNo"].ToString();
+                                    ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                    ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                    ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["CurrentStatusDate"].ToString());
+                                    ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["CurrentTyreStatus"].ToString());
+                                    ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["VehicleNo"].ToString());
                                 }
                                 else
                                 {
-                                    ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
-                                    ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
-                                    ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
-                                    ws.Cell(row, 4).Value = dt.Rows[j]["CurrentTyreStatus"].ToString();
-                                    ws.Cell(row, 5).Value = dt.Rows[j]["VehicleNo"].ToString();
-                                    ws.Cell(row, 6).Value = dt.Rows[j]["RecdDate"].ToString();
-                                    ws.Cell(row, 7).Value = dt.Rows[j]["RegroupAmount"].ToString();
+                                    //ws.Cell(row, 1).Value = dt.Rows[j]["TyreNo"].ToString();
+                                    //ws.Cell(row, 2).Value = dt.Rows[j]["BrandName"].ToString();
+                                    //ws.Cell(row, 3).Value = dt.Rows[j]["CurrentStatusDate"].ToString();
+                                    //ws.Cell(row, 4).Value = dt.Rows[j]["CurrentTyreStatus"].ToString();
+                                    //ws.Cell(row, 5).Value = dt.Rows[j]["VehicleNo"].ToString();
+                                    //ws.Cell(row, 6).Value = dt.Rows[j]["RecdDate"].ToString();
+                                    //ws.Cell(row, 7).Value = dt.Rows[j]["RegroupAmount"].ToString();
+                                    ws.Cell(row, 1).SetValue<string>(dt.Rows[j]["TyreNo"].ToString());
+                                    ws.Cell(row, 2).SetValue<string>(dt.Rows[j]["BrandName"].ToString());
+                                    ws.Cell(row, 3).SetValue<string>(dt.Rows[j]["CurrentStatusDate"].ToString());
+                                    ws.Cell(row, 4).SetValue<string>(dt.Rows[j]["CurrentTyreStatus"].ToString());
+                                    ws.Cell(row, 5).SetValue<string>(dt.Rows[j]["VehicleNo"].ToString());
+                                    ws.Cell(row, 6).SetValue<string>(dt.Rows[j]["RecdDate"].ToString());
+                                    ws.Cell(row, 7).SetValue<string>(dt.Rows[j]["RegroupAmount"].ToString());
                                 }
                                 row++;
                             }
@@ -3934,7 +4030,6 @@ namespace FleetTrans.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetCostPerVehicleRptExcel(ReportRequestModel request)
         {
             ResponseModel response = new();
@@ -3958,6 +4053,199 @@ namespace FleetTrans.Repository
                         var filter = "Cost Per Vehicle Date : " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
 
                         response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Cost Per Vehicle Report", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        public async Task<ResponseModel> GetExpensesRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                            new SqlParameter("@FromDate",   request.FromDate),
+                            new SqlParameter("@ToDate",     request.ToDate),
+                            new SqlParameter("@TruckNo",    request.Search),
+                            
+                    };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getExpensesRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+
+                        var filter = "From : " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "LR Expenses Report", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        public async Task<ResponseModel> GetMpayRequestsRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                            new SqlParameter("@FromDate",           request.FromDate),
+                            new SqlParameter("@ToDate",             request.ToDate),
+                            new SqlParameter("@Branch",             request.Search),
+                            new SqlParameter("@VehicleMasterID",    request.FilterStr),
+
+                    };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getMpayRequestsRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From : " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Mpay Requests Report", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        public async Task<ResponseModel> DailyVehicleStatusRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate",           request.FromDate),
+                            new SqlParameter("@ToDate",             request.ToDate),
+                            new SqlParameter("@VehicleGroupId",      request.FilterStr),
+
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDailyVehicleStatusRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy") + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+                        var rptname = "Daily Status Report";
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], rptname, filter);
+
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        public async Task<ResponseModel> LoadMemoRegisterRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@Branch",         request.Search),
+                            new SqlParameter("@Origin",         request.FilterStr),
+                            new SqlParameter("@Destination",    request.FilterStr1),
+                            new SqlParameter("@Party",          request.FilterStr2),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLoadMemoRegisterExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
+                        filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Load Memo Register", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        public async Task<ResponseModel> GetVehicleStatusUpdateReportExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                           new SqlParameter("@PageNumber", request.PageNumber),
+                            new SqlParameter("@PageSize", request.PageSize),
+                            new SqlParameter("@SortColumn", request.SortColumn),
+                            new SqlParameter("@SortOrder", request.SortOrder),
+                            new SqlParameter("@Search", request.Search),
+                            new SqlParameter("@FromDate", request.FromDate),
+                            new SqlParameter("@ToDate", request.ToDate),
+                            new SqlParameter("@VehicleGroupId", request.FilterStr),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getVehicleStatusUpdateReportExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "";
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Vehicle Status Update Report", filter);
                     }
                     else
                     {

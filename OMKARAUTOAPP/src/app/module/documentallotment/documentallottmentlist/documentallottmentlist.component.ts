@@ -23,6 +23,7 @@ export class Documentallottmentlistcomponent {
   deleteStatus = false;
   viewStatus = false; 
   dashboard: string ="";
+  year: string ="";
   branchList: Dropdownmodel[] = [];
   dtOptions: DataTables.Settings = {};
   @ViewChild(DataTableDirective)
@@ -66,6 +67,10 @@ export class Documentallottmentlistcomponent {
     if(!this.viewStatus){      
       this.route.navigate([this.dashboard]);
     }
+    var yearIDData = sessionStorage.getItem('yearID')?.toString();
+    if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
+      this.year = yearIDData;
+    }
     this.formFilter = this.formBuilder.group({
       branchCode: new FormControl('',),
       docType: new FormControl('',),
@@ -76,6 +81,7 @@ export class Documentallottmentlistcomponent {
 
     this.filter.search = "";
     this.filter.sortColumn = "";
+    this.filter.sortOrder = this.year;
 
     this.sharedService.loading = true;
     this.documentallotmentList();
@@ -163,6 +169,7 @@ export class Documentallottmentlistcomponent {
     var selecteddata = this.formFilter.getRawValue();
     this.filter.search = selecteddata.branchCode;
     this.filter.sortColumn = selecteddata.docType;
+    this.filter.sortOrder = this.year;
 
     this.sharedService.loading=true;
     this.documentallotmentList();

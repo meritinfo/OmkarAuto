@@ -30,16 +30,16 @@ export class ClassificationMasterService {
   getClassificationMasterDetails() {
     return this.selectedclassificationmaster;
   }
+  clearClassificationMasterDetails() {
+    this.selectedclassificationmaster = new Classificationmastermodel();
+  }
   classificationMasterDelete(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/ClassificationMasterDelete', req, this.httpOptions);
   }
   checkDuplicateClass(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/CheckDuplicateClass', req, this.httpOptions);
   }
-  clearClassificationMasterDetails() {
-    this.selectedclassificationmaster = new Classificationmastermodel();
-  }
- classificationmasterSubmitted(user:Classificationmastermodel): Observable<Responsemodel> {
+  classificationmasterSubmitted(user:Classificationmastermodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/ClassificationMasterSave', user, this.httpOptions);
   }
   getClassificationMasterList(filter: Filtermodel): Observable<Classificationmasterlistmodel> {

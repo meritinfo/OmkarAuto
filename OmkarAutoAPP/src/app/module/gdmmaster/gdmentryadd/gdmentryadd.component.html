@@ -1,0 +1,371 @@
+<div class="main-content">
+    <div class="page-content">
+       <div class="container-fluid">
+          <!-- start page title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                        <h4 class="mb-sm-0 font-size-18">Goods Despatch Memo</h4>
+                    </div>
+                </div>
+            </div>
+          <!-- end page title -->
+            <form (keydown.enter)="$event.preventDefault()"[formGroup]="formGdm">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body"> 
+                               
+                                <div class="row">                                   
+                                    <!-- <div class="col-sm-4">
+                                        <div class="mb-3">
+                                            <label>Alpha: </label><span style="color: red">*</span> 
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="alpha" 
+                                            [ngClass]="{ 'is-invalid': userSubmitted && (f['alpha'].invalid) }">
+                                        </div>
+                                  
+                                    </div>   -->
+                                         <div class="col-sm-3">
+                                        <div class="mb-3">                                           
+                                            <label >Branch: </label><span style="color: red">*</span>  
+                                            <select class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="gdmBranch">
+                                                <option *ngFor="let branch of branchList" value={{branch.dataId}}>
+                                                    {{branch.dataName}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-2">
+                                        <div class="mb-2">
+                                            <label>GDM No:</label><span style="color: red">*</span> 
+                                            <input uppercaseonly type="text" class="form-control" 
+                                                formControlName="gdmNo" numbersonly (change) ="chkChallanDuplicate()"
+                                                [ngClass]="{ 'is-invalid': userSubmitted && (f['gdmNo'].invalid) }">
+                                        </div>
+                                    </div> 
+                                    <!-- <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>GDM No:</label><span style="color: red">*</span> 
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="gdmNo" 
+                                            [ngClass]="{ 'is-invalid': userSubmitted && (f['gdmNo'].invalid) }">
+                                        </div>
+                                    </div>  -->
+                                    <div class="col-sm-2">
+                                         <div class="mb-3">                                           
+                                            <label >GDM Date: </label><span style="color: red">*</span>  
+                                            <input type="date"  autofocus="autofocus" class="form-control"
+                                                formControlName="gdmDate" max="{{maxDate}}"                                         
+                                                [ngClass]="{ 'is-invalid': userSubmitted && (f['gdmDate'].invalid) }">
+                                        </div>
+                                    </div>   
+                                </div> 
+                                <div class="row">   
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>From Place: </label><span style="color: red">*</span> 
+                                            <div class="ng-autocomplete">
+                                                <ng-autocomplete [data]="locationList"
+                                                    [searchKeyword]="keywordLocation"  
+                                                    formControlName="gdmFromPlace"
+                                                    (inputChanged)='onChangeSearch($event)'
+                                                    (inputFocused)='onFocused($event)' 
+                                                    [itemTemplate]="itemTemplate"
+                                                    [notFoundTemplate]="notFoundTemplate"
+                                                    [customFilter]="startWithFilter">
+                                                </ng-autocomplete>
+
+                                                <ng-template #itemTemplate let-item>
+                                                    <a [innerHTML]="item.dataName"></a>
+                                                </ng-template>
+
+                                                <ng-template #notFoundTemplate let-notFound>
+                                                    <div [innerHTML]="notFound"></div>
+                                                </ng-template>
+                                            </div>
+                                        </div> 
+                                    </div>  
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>To Place: </label><span style="color: red">*</span>  
+                                            <div class="ng-autocomplete">
+                                                <ng-autocomplete [data]="locationList"
+                                                    [searchKeyword]="keywordLocation"  
+                                                    formControlName="gdmToPlace"
+                                                    (inputChanged)='onChangeSearch($event)'
+                                                    (inputFocused)='onFocused($event)' 
+                                                    [itemTemplate]="itemTemplate"
+                                                    [notFoundTemplate]="notFoundTemplate"
+                                                    [customFilter]="startWithFilter">
+                                                </ng-autocomplete>
+
+                                                <ng-template #itemTemplate let-item>
+                                                    <a [innerHTML]="item.dataName"></a>
+                                                </ng-template>
+
+                                                <ng-template #notFoundTemplate let-notFound>
+                                                    <div [innerHTML]="notFound"></div>
+                                                </ng-template>
+                                            </div>
+                                        </div> 
+                                    </div>                             
+                                    <!-- <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Vendor State </label><span style="color: red">*</span> 
+                                            <select class="form-control form-select ng-pristine ng-touched"formControlName="vendorState"      
+                                            [ngClass]="{ 'is-invalid': userSubmitted && (f['vendorState'].invalid) }">
+                                                <option *ngFor="let state of stateList" value={{state.dataId}}>
+                                                   {{state.dataName}}
+                                                </option>
+                                             </select>
+                                        </div>
+                                    </div>   -->
+                                    <div class="col-sm-2">
+                                        <div class="mb-2">
+                                            <label>GDM Status </label><span style="color: red">*</span>                                           
+                                            <select id="formrow-inputState" 
+                                            class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="gdmStatus" >
+                                                <option value="N">Normal</option>      
+                                                <option value="L">Local</option> 
+                                                <option value="C">Cancel</option>                                                                                                                                       
+                                            </select>
+                                        </div>
+                                    </div>   
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Truck No: </label><span style="color: red">*</span>
+                                            <input uppercaseonly type="text" class="form-control" maxlength="15"
+                                            formControlName="truckNo"  (change)="chkTruckNo($event)"
+                                            [ngClass]="{ 'is-invalid': userSubmitted && (f['truckNo'].invalid) }">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Owner Name: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="ownerName">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Owner Pan: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="ownerPan">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Engine No: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="engineNo">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Chasis No: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="chasisNo">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Driver Name: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="driverName">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Driver Phone: </label>
+                                            <input numbersonly type="text" class="form-control" 
+                                            formControlName="driverPhone" >
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>license No: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="licenseNo">
+                                        </div>
+                                    </div> 
+                                    <div class="col-sm-3">
+                                        <div class="mb-3">
+                                            <label>Lic ValidUpto: </label>
+                                            <input uppercaseonly type="text" class="form-control" 
+                                            formControlName="licValidUpto" >
+                                        </div>
+                                    </div> 
+                                </div>             
+                            </div>                  
+                            <!-- end card body -->
+                        </div>                     
+                        <!-- end card -->
+                    </div>
+                </div>  
+                <div class="ng-untouched ng-pristine ng-valid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="overflow-x">
+                                        <table class="table table-bordered dt-responsive nowrap w-100 no-border-table half-width">
+                                            <tr>
+                                                <th><label for="formrow-inputCity">Gc Year</label></th>
+                                                <th><label for="formrow-inputCity">Gc Book</label></th>
+                                                <th><label for="formrow-inputCity">Gc Note No</label></th>
+                                                <th><label for="formrow-inputCity">Cn Pkgs</label></th>
+                                                <th><label for="formrow-inputCity">Cn Act Wt</label></th>
+                                                <th><label for="formrow-inputCity">GDM Pkgs</label></th>
+                                                <th><label for="formrow-inputCity">GDM Wt</label></th>
+                                                <th><label for="formrow-inputCity">Remarks</label></th>
+                                                <th><label for="formrow-inputCity">Action</label></th> 
+                                            </tr>
+                                            <tr formArrayName="arrayList"
+                                                    *ngFor="let arrayData of formTyreArray.controls; let i = index">
+                                                <div [formGroupName]="i" class="grid-table">
+                                                    <td>                                                        
+                                                        <select class="form-control form-select ng-pristine ng-touched"formControlName="gcYear"   
+                                                            class="form-control form-select ng-pristine ng-touched"   
+                                                            [ngClass]="">
+                                                            <option *ngFor="let vehi of yearList" value={{vehi.dataId}}>
+                                                               {{vehi.dataName}}
+                                                            </option>
+                                                        </select>  
+                                                    </td>
+                                                    <td>   
+                                                        <select formControlName="gcBook" 
+                                                            class="form-control form-select ng-pristine ng-touched">
+                                                            <option *ngFor="let dl of branchList" value={{dl.dataId}}>
+                                                                {{dl.dataName}}
+                                                            </option>
+                                                        </select>      
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control"
+                                                            formControlName="gcNoteNo" (change)="onGcNoteChange(i,$event)">
+                                                        <input type="hidden" class="form-control" 
+                                                            formControlName="consignmentID"> 
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control" 
+                                                        formControlName="cnPkgs" decimalonly> 
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="cnActWt" decimalonly> 
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control" (change)="onPkgsChange()"
+                                                        formControlName="gdmPkgs" decimalonly> 
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control" (change)="onActWtChange()"
+                                                        formControlName="gdmWt" decimalonly> 
+                                                    </td>
+                                                    <td>                                     
+                                                        <input autoclose="false" class="form-control" uppercaseonly
+                                                        formControlName="remarks"> 
+                                                    </td>                                                   
+                                                    <td>                                     
+                                                        <div class="col-lg-4 details-button">
+                                                            <button *ngIf="i === formTyreArray.controls.length-1" type="button"
+                                                                class="btn btn-add" (click)="addItem(i)"></button>
+                                                            <button *ngIf="formTyreArray.controls.length > 1"
+                                                                (click)="removeItem(i)" class="btn btn-delete"></button>
+                                                        </div>   
+                                                    </td>
+                                                </div>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>                    
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="mb-3">
+                                <label>Total GDM Pkgs:  </label>
+                                <input type="text" class="form-control" decimalonly
+                                formControlName="totalGdmPkgs" >
+                            </div>
+                        </div> 
+                        <div class="col-sm-2">
+                            <div class="mb-3">
+                                <label>Total GDM Wt: </label>
+                                <input type="text" class="form-control" decimalonly
+                                formControlName="totalGdmWt" >
+                            </div>
+                        </div> 
+                    </div>  
+                    <div class="row">                                                               
+                        <div class="col-sm-6">
+                            <div class="mb-3">
+                                <label>Delivery Remarks: </label>
+                                <input  uppercaseonly type="text" class="form-control" maxlength="250" 
+                                formControlName="deliveryRemarks" >
+                            </div>
+                        </div>     
+                        <div class="col-sm-6">
+                            <div class="mb-3">
+                                <label>Remarks: </label>
+                                <input  uppercaseonly type="text" class="form-control" maxlength="250" 
+                                formControlName="remarks" >
+                            </div>
+                        </div> 
+                        <!-- <div class="col-sm-3">
+                            <div class="mb-3">
+                                <label>Branch Code: </label>
+                                <select class="form-control form-select ng-pristine ng-touched"formControlName="branchCode"
+                                    [ngClass]="{ 'is-invalid': formSubmitted && (f['branchCode'].invalid) }">
+                                    <option *ngFor="let branch of branchList" value={{branch.dataId}}>
+                                        {{branch.dataName}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>                                -->
+                    </div>                     
+                </div>    
+                  <!-- <div class="row">                    
+                    <div class="col-lg-5">
+                        <div class="mb-3">
+                            <label style="color: blue"> 
+                                <h6><b>Created By:</b>  {{ this.createdBy }} </h6> 
+                            </label>                                                 
+                        </div>
+                    </div>                   
+                    <div class="col-lg-5">
+                        <div class="mb-3">
+                            <label style="color: blue"> 
+                                <h6><b>Modified By:</b> {{ this.modifiedBy}} </h6> 
+                            </label>                                                 
+                        </div>
+                    </div>
+                    end col 
+                </div>        -->
+                <div class="row text-right">
+                    <div class="col-lg-12">
+                        <div class="tex">
+                            <button class="btn btn-primary w-md" 
+                             *ngIf="((editMode && editStatus) || (!editMode && createStatus)) && !userSubmitted"
+                                (click)="submitGdmMasterForm()">Save</button>&nbsp;                            
+                            <button class="btn btn-danger w-md m-2" *ngIf="editMode && deleteStatus"
+                                (click)="gdmMasterDelete()">Delete</button>&nbsp;
+                            <button class="btn btn-secondary w-md" (click)="exit()">Exit</button>
+                        </div>
+                    </div>
+                    <!-- end col -->
+                </div> 
+            </form>
+           <!-- end row -->
+        </div>
+        <!-- container-fluid -->
+    </div>
+     <!-- End Page-content -->
+</div>
+
+
+

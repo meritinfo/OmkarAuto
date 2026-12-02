@@ -10,6 +10,7 @@ namespace FleetMasters.Models
     {
         public string? DriverMasterID { get; set; }
         public string? DriverName { get; set; }
+        public string? DriverCode { get; set; }
         public string? FatherName { get; set; }
         public string? DateOfBirth { get; set; }
         public string? Age { get; set; }

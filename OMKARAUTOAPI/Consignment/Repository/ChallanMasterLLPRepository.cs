@@ -1,4 +1,5 @@
 ﻿using Consignment.Models;
+using DocumentFormat.OpenXml.Drawing;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.Models;
@@ -393,6 +394,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@ChallanId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChallanMstDeleteLLP", param);
 
@@ -518,7 +520,7 @@ namespace Consignment.Repository
             return responseModel;
         }
 
-        public async Task<ChallanMasterModelLLP> GetBrokerPanDetails(RequestModel request)
+        public async Task<ChallanMasterModelLLP> GetBrokerPanDetailsllp(RequestModel request)
         {
             ChallanMasterModelLLP challanDetail = new ChallanMasterModelLLP();
             try
@@ -528,8 +530,9 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@Broker", request.strRequest),
+                            new SqlParameter("@YearId", request.strRequest1),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBrokerPanDetails", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBrokerPanDetailsllp", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {

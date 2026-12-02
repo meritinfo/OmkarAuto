@@ -10,5 +10,6 @@ namespace Shared.Models
     {
         public int CurrentPage { get; set; }
         public int TotalCount { get; set; }
+        public decimal TotalAmount { get; set; }
     }
 }

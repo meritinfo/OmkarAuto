@@ -191,10 +191,11 @@ export class BillsubmitmasteraddComponent {
     // this.requestmodel.strRequest = selectedData.submitStn;
     // this.requestmodel.strRequest1 = this.year;
     // this.commonService.getBillSubmitSeries(this.requestmodel).subscribe((res: Responsemodel) => {
-      this.responseDetails = res;
-      this.formUser.patchValue({
-        submitNo: res.message
-      });
+      if (res.status) {
+        this.formUser.patchValue({
+          submitNo: res.message
+        });
+      }
     });
   }  
 
@@ -231,7 +232,7 @@ export class BillsubmitmasteraddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   searchStatement(): void {
@@ -374,7 +375,8 @@ export class BillsubmitmasteraddComponent {
 
   billSubmitMasterDelete(): void {
     if(this.selectedBillSubmitMasterDetail.submitMstId   != '' ){
-      this.requestmodel.strRequest =this.selectedBillSubmitMasterDetail.submitMstId 
+      this.requestmodel.strRequest =this.selectedBillSubmitMasterDetail.submitMstId ;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.billSubmitMasterService.billSubmitMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

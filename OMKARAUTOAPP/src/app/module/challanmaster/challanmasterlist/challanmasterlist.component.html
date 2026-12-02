@@ -14,20 +14,44 @@
                 <div class="col-sm-12 col-md-12">
                     <form (keydown.enter)="$event.preventDefault()"[formGroup]="formFilter">
                         <div class="row">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="mb-3">
                                     <label for="formrow-inputState">From Date</label>
                                     <input type="date" class="form-control" formControlName="fromDate" 
                                     min="{{minDate}}" max="{{maxDate}}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="mb-3">
                                     <label for="formrow-inputState">To Date</label>
                                     <input type="date" class="form-control" formControlName="toDate" 
                                     min="{{minDate}}" max="{{maxDate}}">
                                 </div>
                             </div>
+                            <div class="col-lg-5">
+                                <div class="mb-3">
+                                    <label for="formrow-inputZip">Broker : </label>
+                                    <span style="color: red">*</span>
+                                    <div class="ng-autocomplete">
+                                        <ng-autocomplete [data]="brokerList" formControlName="brokerId"
+                                            [searchKeyword]="keywordLocation"
+                                            (inputChanged)='onChangeSearch($event)'
+                                            (inputFocused)='onFocused($event)' 
+                                            [itemTemplate]="itemTemplate"
+                                            [notFoundTemplate]="notFoundTemplate" 
+                                            [customFilter]="startWithFilter">
+                                        </ng-autocomplete>
+                                        <ng-template #itemTemplate let-item>
+                                            <a [innerHTML]="item.dataName"></a>
+                                        </ng-template>
+                                        <ng-template #notFoundTemplate let-notFound>
+                                            <div [innerHTML]="notFound"></div>
+                                        </ng-template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
                             <div class="col-md-2">
                                 <div class="mb-3">
                                     <label for="formrow-inputState">Vehicle No</label>
@@ -42,18 +66,17 @@
                             </div>   
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary"   
+                                    <button class="btn btn-primary" id="searchBtn" 
                                     (click)="search()"><span>Search</span></button>
                                 </div>
+                            </div>                                      
+                            <div class="col-lg-2 text-right">
+                                <button class="btn btn-primary buttons-html5" type="button" 
+                                    style="margin-top:25px" *ngIf="createStatus" 
+                                (click)="challanAdd()"><span>New</span></button>
                             </div>
                         </div>
                     </form>
-                </div>
-            </div>
-            <div class="row top-controls">
-                <div class="col-sm-12 col-md-12 text-right">
-                    <button class="btn btn-primary buttons-html5" type="button" *ngIf="createStatus" 
-                    (click)="challanAdd()"><span>New</span></button>
                 </div>
             </div>
             <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -69,6 +92,8 @@
                                 <th>truckNo </th>
                                 <th>Action</th>
                                 <th>Action</th>
+                                <th>Action</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody *ngIf="allChallan.challanList?.length != 0">
@@ -78,8 +103,7 @@
                                         (click)="getChallanDetails(cn)"></button>                               
                                 </td>
                                 <td>
-                                    <button type="button" 
-                                        class="btn btn-primary btn-floating"  
+                                    <button type="button" class="btn btn-primary btn-floating"  
                                     (click)="download(cn)" >
                                         <i class="fas fa-download"></i></button>   
                                 </td>  
@@ -89,6 +113,8 @@
                                 <td>{{ cn.fPlace }}</td>
                                 <td>{{ cn.tPlace }}</td>
                                 <td>{{ cn.truckNo }}</td> 
+                                <td>{{ cn.broker }}</td> 
+                                <td>{{ cn.totalHire }}</td> 
                             </tr>
                         </tbody>
                         <tbody *ngIf="allChallan.challanList?.length == 0">
@@ -96,6 +122,12 @@
                                 <td colspan="3" class="no-data-available">No data!</td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2">Total Hire:</th>
+                                <th id="totalAmount">0.00</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

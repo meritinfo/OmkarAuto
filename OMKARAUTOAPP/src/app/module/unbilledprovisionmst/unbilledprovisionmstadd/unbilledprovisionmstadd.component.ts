@@ -68,12 +68,7 @@ export class UnbilledprovisionmstaddComponent {
         this.deleteStatus = privilegeStatus.deleteYN.toLowerCase() === "y" ? true : false;
         this.viewStatus = privilegeStatus.viewYN.toLowerCase() === "y" ? true : false;
       }
-    }
-    const today = new Date();
-    const month = today.getMonth();
-    const year = today.getFullYear();
-    today.setMonth(month - 1);
-    
+    }    
         
     var yearIDData = sessionStorage.getItem('yearID')?.toString();
     if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
@@ -102,11 +97,15 @@ export class UnbilledprovisionmstaddComponent {
       this.route.navigate(['/']);
     }
     
+    const today = new Date(this.loginDate);
+    const month = today.getMonth();
+    today.setMonth(month - 1);
+    
     this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
     this.maxDate = this.commonService.getCurrentFiscalYear(this.loginDate).eDate.toLocaleDateString('en-CA').toString();
     
     if(today<this.commonService.getCurrentFiscalYear(this.loginDate).sDate){
-      this.fromDate = this.minDate ;
+      this.fromDate = this.minDate;
     }
     else{
       this.fromDate = today.toLocaleDateString('en-CA').toString();
@@ -203,7 +202,8 @@ export class UnbilledprovisionmstaddComponent {
 
   provisionDelete(): void {
     if(this.selectedUnbilledprovision.id != '' ){
-     this.requestmodel.strRequest =this.selectedUnbilledprovision.id
+      this.requestmodel.strRequest =this.selectedUnbilledprovision.id;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
         this.unbilledProvisionMstService.unbillprovisionDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;

@@ -12,10 +12,16 @@ import {Truckmasterlistmodel } from '../models/truckmasterlistmodel';
   providedIn: 'root'
 })
 export class TruckMasterService {
-
-  httpOptions = {
+httpOptions = {
     headers: new HttpHeaders({
-       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
+    headers: new HttpHeaders({
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
   }
   selectedtruckmaster = new Truckmastermodel();
@@ -35,14 +41,14 @@ export class TruckMasterService {
   truckMasterDelete(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetMasters/TruckMasterDelete', req, this.httpOptions);
   }
- truckmasterSubmitted(user:FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetMasters/TruckMasterSave', user, this.httpOptions);
+  truckmasterSubmitted(user:FormData): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetMasters/TruckMasterSave', user, this.httpformOptions);
   }
   getTruckMasterList(filter: Filtermodel): Observable<Truckmasterlistmodel> {
     return this.httpClient.post<Truckmasterlistmodel>(Constants.API_ENDPOINT + 'FleetMasters/GetTruckMasterList', filter, this.httpOptions);
   }
 
-    getTruckMstDetails(filter: Requestmodel): Observable<Truckmastermodel> {
-      return this.httpClient.post<Truckmastermodel>(Constants.API_ENDPOINT + 'FleetMasters/GetTruckMasterDetails', filter, this.httpOptions);
-    } 
+  getTruckMstDetails(filter: Requestmodel): Observable<Truckmastermodel> {
+    return this.httpClient.post<Truckmastermodel>(Constants.API_ENDPOINT + 'FleetMasters/GetTruckMasterDetails', filter, this.httpOptions);
+  } 
 }

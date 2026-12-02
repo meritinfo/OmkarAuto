@@ -18,6 +18,8 @@ export class Dprvehiplacedmodel {
     vehAdd1 : string = "";
     vehAdd2 : string = "";
     ownerPan : string = "";
+    chasisNo: string = "";
+    engineNo: string = "";
     vehOwnerMobile : string = "";
     vehInsValidDate : string = "";
     vehFitValidDate : string = "";

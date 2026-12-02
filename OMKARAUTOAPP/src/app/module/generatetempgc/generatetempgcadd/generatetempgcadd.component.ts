@@ -45,8 +45,8 @@ export class GeneratetempgcaddComponent {
   gstByList: Dropdownmodel[] = [];
   locationList: Dropdownmodel[] = [];
   empList: Dropdownmodel[] = [];
-  cnorCneeList: Dropdownmodel[] = [];
-   cnorList: Dropdownmodel[] = [];
+  cneeList: Dropdownmodel[] = [];
+  cnorList: Dropdownmodel[] = [];
   stateList: Dropdownmodel[] = [];
   classList: Dropdownmodel[] = [];
   contentList: Dropdownmodel[] = [];
@@ -186,8 +186,6 @@ export class GeneratetempgcaddComponent {
     this.getContentList();
     this.getPartyList();
     this.getEmpList();
-    this.getCnorCneeList();
-     this.getCnorList();
     this.getFcmRcmConfig();
 
     this.formUser = this.formBuilder.group({
@@ -275,6 +273,10 @@ export class GeneratetempgcaddComponent {
 
     this.selectedTempgcDetails = this.generatetempgcService.getTempgcDetails();
     
+    if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){ 
+      this.getCnorList(this.selectedTempgcDetails.fromPlace);
+      this.getCneeList(this.selectedTempgcDetails.toPlace);
+    }
     setTimeout(() => {
         this.uploadedVehRcDoc = Constants.UploadFolderPath + 'tempGc/vehRcDoc/' + this.selectedTempgcDetails.vehRcDoc;
         this.uploadedVehPanDoc = Constants.UploadFolderPath + 'tempGc/vehPanDoc/' + this.selectedTempgcDetails.vehPanDoc;
@@ -299,7 +301,7 @@ export class GeneratetempgcaddComponent {
           fromPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.fromPlace),
           toPlace: this.locationList.find(e => e.dataId == this.selectedTempgcDetails.toPlace),        
           cnorId: this.cnorList.find(e => e.dataId == this.selectedTempgcDetails.cnorId),
-          cneeId: this.cnorCneeList.find(e => e.dataId == this.selectedTempgcDetails.cneeId),                  
+          cneeId: this.cneeList.find(e => e.dataId == this.selectedTempgcDetails.cneeId),                  
         });  
         if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){        
           this.getTempGcInnerGridList();
@@ -389,7 +391,7 @@ export class GeneratetempgcaddComponent {
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   // convenience getter for easy access to contact form fields
@@ -585,22 +587,33 @@ export class GeneratetempgcaddComponent {
       this.empList = res;
     });
   }
-  getCnorCneeList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.cnorCneeList = res;
-    });
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
   }
-    getCnorList(): void {
-    this.commonService.GetCnorList().subscribe((res) => {
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
+
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
       this.cnorList = res;
     });
   }
 
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
+    });
+  }  
+
   addItem(index: number): void {
     var selectedDataVal= this.formUser.getRawValue();
-
-    if (this.formArray.value[index].invNo != "" && this.formArray.value[index].invDate != "" 
-    && this.formArray.value[index].invValue != "") {
+    if (selectedDataVal.arrayList[index].invNo != "" && selectedDataVal.arrayList[index].invDate != "" 
+    && selectedDataVal.arrayList[index].invValue != "") {
       this.formArray.push(this.createInitialArray()); 
     }
     else {
@@ -617,6 +630,7 @@ export class GeneratetempgcaddComponent {
   deletetempgcDetailsForm(): void {
     if(this.selectedTempgcDetails.tempGcId != '' && this.selectedTempgcDetails.tempGcId != '0' ){   
       this.requestmodel.strRequest = this.selectedTempgcDetails.tempGcId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {   
         this.sharedService.loading=true;
         this.generatetempgcService.tempgcDelete(this.requestmodel).subscribe((res: Responsemodel) => {

@@ -115,6 +115,17 @@
                                         </div>
                                         <div class="col-lg-3">
                                             <div class="mb-3">
+                                                <label for="formrow-inputCity">Party Submit Loc</label><span style="color: red"> * </span>                                                                                             
+                                                <select class="form-control form-select ng-pristine ng-touched"formControlName="partySubmitLoc" 
+                                                    [ngClass]="{ 'is-invalid': formSubmitted && (f['partySubmitLoc'].invalid) }">
+                                                    <option *ngFor="let branch of branchList" value={{branch.dataId}}>
+                                                        {{branch.dataName}}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3">
+                                            <div class="mb-3">
                                                  <div class="mb-2">
                                                     <input type="checkbox" formControlName="suppYN" id="suppYN" 
                                                         value="Y" (change)="onSuppYNChange($event)" class="form-check-input" >
@@ -145,6 +156,7 @@
                                     <div class="overflow-x"  *ngIf="showButton">
                                         <table class="table table-bordered dt-responsive nowrap w-100 no-border-table full-grid-width">
                                             <tr>
+                                                <th><label for="formrow-inputCity"></label></th>
                                                 <th><label for="formrow-inputCity">Year</label></th>
                                                 <th><label for="formrow-inputZip">Booking Place </label></th>
                                                 <th><label for="formrow-inputCity">Cn No.</label></th>
@@ -164,6 +176,14 @@
                                             <tr formArrayName="arrayList"
                                                 *ngFor="let arrayData of formArray.controls; let i = index">
                                                 <div [formGroupName]="i" class="grid-table">
+                                                    <td>
+                                                        <div class="col-lg-4 details-button">
+                                                            <button *ngIf="(i === formArray.controls.length-1)" type="button"
+                                                                class="btn btn-add" (click)="addItem(i)"></button>
+                                                            <button *ngIf="(formArray.controls.length > 1)"
+                                                                (click)="removeItem(i)" class="btn btn-delete"></button>
+                                                        </div>                                        
+                                                    </td>
                                                     <td>
                                                         <select class="form-control form-select ng-pristine ng-touched"
                                                         formControlName="gcYear"> 
@@ -326,6 +346,14 @@
                                         </div>
                                     </div>
                                     <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Round Off</label>
+                                                <input negdecimalonly autoclose="false" type="text" class="form-control"
+                                                (change)="calculateTotal()"
+                                                    formControlName="roundOffAmt">
+                                            </div>
+                                        </div> 
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputCity">Grand Total</label><span style="color: red"> * </span>

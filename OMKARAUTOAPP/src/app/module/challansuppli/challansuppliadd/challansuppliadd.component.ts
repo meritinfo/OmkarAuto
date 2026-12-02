@@ -78,8 +78,8 @@ export class ChallansuppliaddComponent {
       this.branch = userData3;
     }
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -98,7 +98,7 @@ export class ChallansuppliaddComponent {
     if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
       this.loginDate = loginDate;
     }
-    var mindt = new Date("2025-03-31");
+    var mindt = new Date("2026-03-31");
     var logdt = new Date(this.loginDate);
 
     if(logdt>mindt){
@@ -266,7 +266,7 @@ export class ChallansuppliaddComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
  
@@ -274,6 +274,7 @@ export class ChallansuppliaddComponent {
     if(this.selectedChallanDetails.challanId != '' ){      
       this.sharedService.loading = true;
       this.requestmodel.strRequest =this.selectedChallanDetails.challanId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.challanmasterService.challanDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

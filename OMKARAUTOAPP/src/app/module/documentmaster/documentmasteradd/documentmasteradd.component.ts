@@ -21,7 +21,7 @@ import { Dropdownmodel } from 'src/app/models/dropdownmodel';
   styleUrls: ['./documentmasteradd.component.css']
 })
 export class DocumentmasteraddComponent {
-   loggedInUserID: string = '';
+    loggedInUserID: string = '';
     formUser!: FormGroup;
     formSubmitted = false;
     branch : string = '';
@@ -35,7 +35,7 @@ export class DocumentmasteraddComponent {
     editStatus = false;
     deleteStatus = false;
     viewStatus = false; 
-  dashboard: string ="";
+    dashboard: string ="";
     responseDetails = new Responsemodel();
     branchList: Dropdownmodel[] = [];
     

@@ -1,0 +1,212 @@
+<div class="main-content">
+    <div class="page-content">
+       <div class="container-fluid">
+          <!-- start page title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                        <h4 class="mb-sm-0 font-size-18">TDS Payable Entry</h4>
+                    </div>
+                </div>
+            </div>
+          <!-- end page title -->
+            <form (keydown.enter)="$event.preventDefault()"[formGroup]="formUser">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body"> 
+                                <div class="row">                                    
+                                    <div class="col-sm-2">
+                                        <div class="mb-3">  
+                                            <label for="formrow-inputCity">Branch</label><span style="color: red">*</span>    
+                                            <select class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="branchCode" 
+                                                [ngClass]="{ 'is-invalid': userSubmitted && (f['branchCode'].invalid) }" >
+                                                <option *ngFor="let branch of branchList" value={{branch.dataId}}>
+                                                    {{branch.dataName}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div> 
+                                    <div class="col-lg-2">
+                                        <div class="mb-3">
+                                            <label for="formrow-inputState">Ded Date</label><span style="color: red">*</span>    
+                                            <input type="date" class="form-control" formControlName="dedDate"
+                                                min="{{minDate}}" max="{{maxDate}}"
+                                                [ngClass]="{ 'is-invalid': userSubmitted && (f['dedDate'].invalid) }" >
+                                        </div>
+                                    </div>                              
+                                </div> 
+                                <div class="row">  
+                                    <div class="col-lg-2">  
+                                        <div class="mb-3">  
+                                            <label for="formrow-inputCity">TDS Section</label><span style="color: red">*</span>    
+                                            <select class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="tdsSection" 
+                                                [ngClass]="{ 'is-invalid': userSubmitted && (f['tdsSection'].invalid) }" >
+                                                <option *ngFor="let branch of tdsSectionList" value={{branch.dataId}}>
+                                                    {{branch.dataName}}
+                                                </option>
+                                            </select>
+                                        </div>                 
+                                    </div>                                
+                                    <div class="col-sm-4">
+                                        <div class="mb-3">
+                                            <label>TDS Ledger Ac </label><span style="color: red">*</span>   
+                                            <div class="ng-autocomplete">
+                                                <ng-autocomplete [data]="tdsLedgerAcList"
+                                                    [searchKeyword]="keywordLocation"  
+                                                    (inputChanged)='onChangeSearch($event)'
+                                                    (inputFocused)='onFocused($event)'
+                                                    [itemTemplate]="itemTemplate"
+                                                    [notFoundTemplate]="notFoundTemplate"
+                                                    [customFilter]="startWithFilter"
+                                                    formControlName="tdsLedgerAc" 
+                                                    [ngClass]="{ 'is-invalid': userSubmitted && (f['tdsLedgerAc'].invalid) }">
+                                                </ng-autocomplete>
+
+                                                <ng-template #itemTemplate let-item>
+                                                    <a [innerHTML]="item.dataName"></a>
+                                                </ng-template>
+
+                                                <ng-template #notFoundTemplate let-notFound>
+                                                    <div [innerHTML]="notFound"></div>
+                                                </ng-template>
+                                            </div>
+                                        </div>
+                                    </div>  
+                                </div>    
+                            </div>                  
+                            <!-- end card body -->
+                        </div>                     
+                        <!-- end card -->
+                    </div>
+                </div>  
+                <div class="ng-untouched ng-pristine ng-valid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                        <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                            <tr>
+                                                <td><label for="formrow-inputCity">TDS On Account Of</label></td>
+                                                <td><label for="formrow-inputCity">Remarks</label></td>
+                                                <td><label for="formrow-inputCity">Gross Amt</label></td>
+                                                <td><label for="formrow-inputCity">Ded Pct</label></td>
+                                                <td><label for="formrow-inputCity">TDS Amt</label></td>
+                                                <td><label for="formrow-inputCity"></label></td>
+                                            </tr>
+                                            <tr formArrayName="arrayList"
+                                                    *ngFor="let arrayData of formArray.controls; let i = index">
+                                                <div [formGroupName]="i" class="grid-table">
+                                                    <td>   
+                                                        <div class="ng-autocomplete">
+                                                            <ng-autocomplete [data]="tdsOnAccountList"
+                                                                [searchKeyword]="keywordLocation"  
+                                                                [itemTemplate]="itemTemplate"
+                                                                [notFoundTemplate]="notFoundTemplate"
+                                                                [customFilter]="startWithFilter"
+                                                                formControlName="tdsOnAccountOf" >
+                                                            </ng-autocomplete>
+                                                            <ng-template #itemTemplate let-item>
+                                                                <a [innerHTML]="item.dataName"></a>
+                                                            </ng-template>
+                                                            <ng-template #notFoundTemplate let-notFound>
+                                                                <div [innerHTML]="notFound"></div>
+                                                            </ng-template>
+                                                        </div>
+                                                    </td>
+                                                    <td>                                                     
+                                                        <input uppercaseonly autocomplete="off" autoclose="false" class="form-control"
+                                                        formControlName="remarks"> 
+                                                    </td>
+                                                    <td>                                 
+                                                        <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                        formControlName="grossAmt" (change)="calTot()">  
+                                                    </td>
+                                                    <td>                                      
+                                                        <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                        formControlName="dedPct" (change)="calTot()">  
+                                                    </td>
+                                                    <td>                                  
+                                                        <input autoclose="false" class="form-control"
+                                                        formControlName="tdsAmt"> 
+                                                    </td>
+                                                    <td>                                 
+                                                        <div class="col-lg-4 details-button">
+                                                            <button *ngIf="i === formArray.controls.length-1" type="button"
+                                                                class="btn btn-add" (click)="addItem(i)"></button>
+                                                            <button *ngIf="formArray.controls.length > 1"
+                                                                (click)="removeItem(i)" class="btn btn-delete"></button>
+                                                        </div>   
+                                                    </td>
+                                                </div>
+                                            </tr>
+                                        </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="mb-3">
+                            <label>Total Gross Amount:  </label>
+                            <input type="text" class="form-control" decimalonly
+                            formControlName="totalGrossAmt" >
+                        </div>
+                    </div> 
+                    <div class="col-sm-2">
+                        <div class="mb-3">
+                            <label>Total TDS Amt: </label>
+                            <input type="text" class="form-control" decimalonly
+                            formControlName="totalTdsAmt" >
+                        </div>
+                    </div>                                                                                                              
+                    <div class="col-lg-3">
+                        <div class="mb-3">
+                            <label style="color: red"> 
+                                <h6>Fin Doc Series: {{ this.seriesDoc}} </h6> 
+                            </label>                                                 
+                        </div>
+                    </div>                        
+                </div>   
+                <div class="row">                    
+                    <div class="col-lg-5">
+                        <div class="mb-3">
+                            <label style="color: blue"> 
+                                <h6><b>Created By:</b>  {{ this.createdBy }} </h6> 
+                            </label>                                                 
+                        </div>
+                    </div>                   
+                    <div class="col-lg-5">
+                        <div class="mb-3">
+                            <label style="color: blue"> 
+                                <h6><b>Modified By:</b> {{ this.modifiedBy}} </h6> 
+                            </label>                                                 
+                        </div>
+                    </div>
+                    <!-- end col -->
+                </div>       
+                <div class="row text-right">
+                    <div class="col-lg-12">
+                        <div class="tex">
+                            <button class="btn btn-primary w-md" 
+                             *ngIf="((editMode && editStatus) || (!editMode && createStatus)) && !userSubmitted"
+                                (click)="TdspayableentrySubmitted()">Save</button>&nbsp;                            
+                            <button class="btn btn-danger w-md m-2" *ngIf="editMode && deleteStatus"
+                                (click)="TdspayableentryDelete()">Delete</button>&nbsp;
+                            <button class="btn btn-secondary w-md" (click)="exit()">Exit</button>
+                        </div>
+                    </div>
+                    <!-- end col -->
+                </div> 
+            </form>
+           <!-- end row -->
+        </div>
+        <!-- container-fluid -->
+    </div>
+     <!-- End Page-content -->
+</div>
+
+

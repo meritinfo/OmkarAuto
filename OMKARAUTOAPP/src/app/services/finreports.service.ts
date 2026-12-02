@@ -107,4 +107,18 @@ export class FinreportsService {
   getMonthlyAdminExpRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/GetMonthlyAdminExpRptExcel', filter, this.httpOptions);
   } 
+  getJvPrintPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/GetJvPrintPdf', filter, this.httpOptions);
+  } 
+  
+  getFinRefTypes(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetFinRefTypes', null, this.httpOptions);
+  }  
+  getDayBookDetailRptList(filter: Reportmodel): Observable<Ledgerrptlistmodel> {
+    return this.httpClient.post<Ledgerrptlistmodel>(Constants.API_ENDPOINT + 'FinTrans/GetDayBookDetailRptList', filter, this.httpOptions);
+  } 
+  getDayBookDetailRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/GetDayBookDetailRptExcel', filter, this.httpOptions);
+  } 
+
 }

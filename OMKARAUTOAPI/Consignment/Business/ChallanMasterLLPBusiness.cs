@@ -39,9 +39,9 @@ namespace Consignment.Business
         {
             return await challanRepository.ChkPanDeclaration(requestModel);
         }
-        public async Task<ChallanMasterModelLLP> GetBrokerPanDetails(RequestModel request)
+        public async Task<ChallanMasterModelLLP> GetBrokerPanDetailsllp(RequestModel request)
         {
-            return await challanRepository.GetBrokerPanDetails(request);
+            return await challanRepository.GetBrokerPanDetailsllp(request);
         }
 
     }

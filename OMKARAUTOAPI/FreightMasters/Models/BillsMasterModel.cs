@@ -20,6 +20,7 @@ namespace FreightMasters.Models
         public string? PartyCode { get; set; }
         public string? PartyGstLocation { get; set; }
         public string? CollBranch { get; set; }
+        public string? PartySubmitLoc { get; set; }        
         public string? GstType { get; set; }
         public string? GstBy { get; set; }        
         public string? TotalFreight { get; set; }
@@ -44,6 +45,7 @@ namespace FreightMasters.Models
         public string? TotalIgstAmt { get; set; }
         public string? TotalNonGstAmt1 { get; set; }
         public string? TotalNonGstAmt2 { get; set; }
+        public string? RoundOffAmt { get; set; }        
         public string? TotalGtotal { get; set; }
         public string? BillRemarks { get; set; }
         public string? EnlcosedDocs { get; set; }

@@ -57,8 +57,8 @@ export class DebitnoteaddComponent {
     this.debitmodel = new Debitnotemodel();
 
 
-}
-ngOnInit(): void {
+  }
+  ngOnInit(): void {
     var menuData = sessionStorage.getItem('menulist')?.toString();
     if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
       var privilegeData = JSON.parse(menuData);
@@ -308,7 +308,7 @@ ngOnInit(): void {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getYearList(): void {
@@ -316,10 +316,12 @@ ngOnInit(): void {
       this.yearList = res;
     });
   }
-   deleteDebitForm(): void {
+   
+  deleteDebitForm(): void {
       if (this.selectedDebitDetails.dnId != '') {
         this.sharedService.loading = true;
         this.requestmodel.strRequest = this.selectedDebitDetails.dnId;
+        this.requestmodel.strRequest1 = this.loggedInUserID;
         if (confirm("Are you sure, you want to delete this?")) {
           this.debitNoteService.debitNoteDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

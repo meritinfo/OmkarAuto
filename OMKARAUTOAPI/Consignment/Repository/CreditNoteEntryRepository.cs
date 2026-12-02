@@ -1,4 +1,5 @@
 ﻿using Consignment.Models;
+using DocumentFormat.OpenXml.Drawing;
 using Microsoft.Extensions.Options;
 using Shared.Models;
 using SqlHelper.Models;
@@ -61,6 +62,7 @@ namespace Consignment.Repository
                         new SqlParameter("@CnSgstAmt", creditNoteEntryModel.CnSgstAmt),
                         new SqlParameter("@CnCgstAmt", creditNoteEntryModel.CnCgstAmt),
                         new SqlParameter("@CnIgstAmt", creditNoteEntryModel.CnIgstAmt),
+                        new SqlParameter("@RoundOffAmt", creditNoteEntryModel.RoundOffAmt),                        
                         new SqlParameter("@TotalCreditAmt", creditNoteEntryModel.TotalCreditAmt),
                         new SqlParameter("@CreditNoteRemarks", creditNoteEntryModel.CreditNoteRemarks),
                         new SqlParameter("@DebitAc", creditNoteEntryModel.DebitAc),
@@ -110,6 +112,7 @@ namespace Consignment.Repository
                     {                       
                         creditNote.BillDate = Convert.ToString(dataSet.Tables[0].Rows[0]["BillDate"]);
                         creditNote.BillType = Convert.ToString(dataSet.Tables[0].Rows[0]["BillType"]);
+                        creditNote.BlTp = Convert.ToString(dataSet.Tables[0].Rows[0]["BlTp"]);
                         creditNote.BillsMasterId = Convert.ToString(dataSet.Tables[0].Rows[0]["BillsMasterId"]);
                         creditNote.BillGstBy = Convert.ToString(dataSet.Tables[0].Rows[0]["BillGstBy"]);
                         creditNote.BillGstType = Convert.ToString(dataSet.Tables[0].Rows[0]["BillGstType"]);
@@ -193,6 +196,7 @@ namespace Consignment.Repository
                                 BillSlNo = Convert.ToString(dataSet.Tables[0].Rows[i]["BillSlNo"]),
                                 BillDate = Convert.ToString(dataSet.Tables[0].Rows[i]["BillDate"]),
                                 BillType = Convert.ToString(dataSet.Tables[0].Rows[i]["BillType"]),
+                                BlTp = Convert.ToString(dataSet.Tables[0].Rows[i]["BlTp"]),
                                 BillsMasterId = Convert.ToString(dataSet.Tables[0].Rows[i]["BillsMasterId"]),
                                 BillGstBy = Convert.ToString(dataSet.Tables[0].Rows[i]["BillGstBy"]),
                                 BillGstType = Convert.ToString(dataSet.Tables[0].Rows[i]["BillGstType"]),
@@ -208,6 +212,7 @@ namespace Consignment.Repository
                                 CnSgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["CnSgstAmt"]),
                                 CnCgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["CnCgstAmt"]),
                                 CnIgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["CnIgstAmt"]),
+                                RoundOffAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["RoundOffAmt"]),
                                 TotalCreditAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalCreditAmt"]),
                                 CreditNoteRemarks = Convert.ToString(dataSet.Tables[0].Rows[i]["CreditNoteRemarks"]),
                                // FinDocid = Convert.ToString(dataSet.Tables[0].Rows[i]["FinDocid"]),
@@ -257,6 +262,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@CnId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CreditNoteDelete", param);
 

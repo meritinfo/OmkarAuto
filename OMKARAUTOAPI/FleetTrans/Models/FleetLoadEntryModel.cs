@@ -60,5 +60,9 @@ namespace FleetTrans.Models
         public string? ExtrasNarr { get; set; }
         public string? MiscNarr { get; set; }
         public string? OthersNarr { get; set; }
+        public string? LoadingReportDate { get; set; }
+        public string? DespatchDate { get; set; }
+        public string? UnLoadingReportDate { get; set; }
+        public string? DeliveryDate { get; set; }
     }
 }

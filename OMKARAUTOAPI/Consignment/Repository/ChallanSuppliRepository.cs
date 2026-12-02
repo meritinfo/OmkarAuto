@@ -41,6 +41,7 @@ namespace Consignment.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             challanList.Add(new ChallanMasterModel
@@ -76,6 +77,7 @@ namespace Consignment.Repository
 
                         challanMasterList.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -163,6 +165,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@ChallanId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChallanSuppliDelete", param);
 
@@ -189,11 +192,6 @@ namespace Consignment.Repository
         public async Task<ResponseModel> CheckDuplicateChallanSuppli(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -204,25 +202,17 @@ namespace Consignment.Repository
                             new SqlParameter("@ChallanNo", requestModel.strRequest1),
                             new SqlParameter("@YearId", requestModel.strRequest2),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChkDuplicateChallanSuppli", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_ChkDuplicateChallanSuppli", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }

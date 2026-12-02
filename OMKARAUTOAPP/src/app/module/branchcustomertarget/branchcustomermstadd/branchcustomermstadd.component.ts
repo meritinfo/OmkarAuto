@@ -144,12 +144,12 @@ export class BranchcustomermstaddComponent {
   }
 
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   addItem(index: number): void {
     var selectedDataVal= this.formRatesMaster.getRawValue()
-    if (this.formRatesArray.value[index].accountId!= "" && this.formRatesArray.value[index].targetAmt!= "") 
+    if (selectedDataVal.arrayList[index].accountId!= "" && selectedDataVal.arrayList[index].targetAmt!= "") 
     {
       this.formRatesArray.push(this.createInitialArray()); 
     }

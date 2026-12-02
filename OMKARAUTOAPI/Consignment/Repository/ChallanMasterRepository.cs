@@ -2,19 +2,24 @@
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.Models;
+using Shared.Repository;
 using SqlHelper.Models;
+using System.Data;
 using System.Data.SqlClient;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace Consignment.Repository
 {
     public class ChallanMasterRepository : IChallanMasterRepository
     {
         private readonly IOptions<DBModel> dbconnection;
+        private ISharedRepository sharedRepository;
 
-        public ChallanMasterRepository(IOptions<DBModel> _dbconnection)
+        public ChallanMasterRepository(IOptions<DBModel> _dbconnection, ISharedRepository _sharedRepository)
         {
             dbconnection = _dbconnection;
+            sharedRepository = _sharedRepository;
         }
         public async Task<ResponseModel> ChallanMasterSave(ChallanMasterModel challan)
         {
@@ -125,6 +130,19 @@ namespace Consignment.Repository
                                     i = challan.ChallanDtls.Count;
                                 }
                             }
+                            if (responseModel.Status)
+                            {
+                                for (int i = 0; i < challan.ChallanGdm.Count; i++)
+                                {
+                                    challan.ChallanGdm[i].ChallanId = ChallanId.ToString();
+                                    responseModel = await ChallanGdmDtlSave(transaction, challan.ChallanGdm[i]);
+                                    if (!responseModel.Status)
+                                    {
+                                        transaction.Rollback();
+                                        i = challan.CnList.Count;
+                                    }
+                                }
+                            }
                         }
                         if (responseModel.Status)
                         {
@@ -194,6 +212,42 @@ namespace Consignment.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> ChallanGdmDtlSave(SqlTransaction transaction, ChallanGdmDetailModel challanGdm)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@ChallanId",  challanGdm.ChallanId),
+                            new SqlParameter("@GdmYear", challanGdm.GdmYear),
+                            new SqlParameter("@GdmBook", challanGdm.GdmBook),
+                            new SqlParameter("@GdmNo", challanGdm.GdmNo),
+                            new SqlParameter("@GdmMasterID", challanGdm.GdmMasterID),
+                            new SqlParameter("@GdmPkgs", challanGdm.GdmPkgs),
+                            new SqlParameter("@GdmWt", challanGdm.GdmWt)
+
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChallanGdmDtlSave", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return responseModel;
+        }
         public async Task<ChallanListModel> GetChallanMasterList(ReportRequestModel request)
         {
             ChallanListModel challanMasterList = new();
@@ -221,6 +275,7 @@ namespace Consignment.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             challanList.Add(new ChallanMasterModel
@@ -303,6 +358,7 @@ namespace Consignment.Repository
                                 Cbranch = Convert.ToString(dataSet.Tables[0].Rows[i]["Cbranch"]),
                                 FPlace = Convert.ToString(dataSet.Tables[0].Rows[i]["FPlace"]),
                                 TPlace = Convert.ToString(dataSet.Tables[0].Rows[i]["TPlace"]),
+                                Broker = Convert.ToString(dataSet.Tables[0].Rows[i]["Broker"]),
                             });
                         }
 
@@ -310,6 +366,7 @@ namespace Consignment.Repository
 
                         challanMasterList.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -327,6 +384,9 @@ namespace Consignment.Repository
             ChallanMasterModel challanModel = new()
             {
                 ChallanDtls = new List<ChallanDetailModel>(),
+                ChallanGdm = new List<ChallanGdmDetailModel>(),
+                CnList = new List<ConsignmentModel>(),
+                LhpmList = new List<ConsignmentLhpmModel>(),
             };
 
             try
@@ -340,8 +400,20 @@ namespace Consignment.Repository
 
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getChallanInnerGrid", param);
 
-                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    if (dataSet != null && (dataSet.Tables[0].Rows.Count > 0 || dataSet.Tables[1].Rows.Count > 0))
                     {
+                        DataTable table1 = dataSet.Tables[0];
+                        DataTable table2 = dataSet.Tables[1];
+
+                        if (table1.Columns.Contains("GdmNo"))
+                        {
+                            dataSet.Tables.Remove(table1);
+                            dataSet.Tables.Remove(table2);
+
+                            dataSet.Tables.Add(table2);
+                            dataSet.Tables.Add(table1);
+                        }
+                       
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             challanModel.ChallanDtls.Add(new ChallanDetailModel
@@ -358,6 +430,23 @@ namespace Consignment.Repository
                                 ChallanWT = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanWT"]),
                             });
                         }
+                        for (int i = 0; i < dataSet.Tables[1].Rows.Count; i++)
+                        {
+                            challanModel.ChallanGdm.Add(new ChallanGdmDetailModel
+                            {
+                                ChallanId = Convert.ToString(dataSet.Tables[1].Rows[i]["ChallanId"]),
+                                GdmYear = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmYear"]),
+                                GdmBook = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmBook"]),
+                                GdmNo = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmNo"]),
+                                GdmMasterID = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmMasterID"]),
+                                Fplace = Convert.ToString(dataSet.Tables[1].Rows[i]["Fplace"]),
+                                Tplace = Convert.ToString(dataSet.Tables[1].Rows[i]["Tplace"]),
+                                GdmDate = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmDate"]),
+                                GdmPkgs = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmPkgs"]),
+                                GdmWt = Convert.ToString(dataSet.Tables[1].Rows[i]["GdmWt"]),
+                            });
+                        }
+                        
                     }
                 }
             }
@@ -382,6 +471,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@ChallanId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser",  requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChallanMstDelete", param);
 
@@ -439,11 +529,6 @@ namespace Consignment.Repository
         public async Task<ResponseModel> CheckDuplicateChallan(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -454,25 +539,17 @@ namespace Consignment.Repository
                             new SqlParameter("@ChallanNo", requestModel.strRequest1),
                             new SqlParameter("@YearId", requestModel.strRequest2),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChkDuplicateChallan", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_ChkDuplicateChallan", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
-                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);                        
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }
@@ -510,6 +587,51 @@ namespace Consignment.Repository
                             BookingDate = Convert.ToString(dataSet.Tables[0].Rows[0]["BookingDate"]),
                             ChallanPkgs = Convert.ToString(dataSet.Tables[0].Rows[0]["ChallanPkgs"]),
                             ChallanWT = Convert.ToString(dataSet.Tables[0].Rows[0]["ChallanWT"]),
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return challanModel;
+        }
+        public async Task<ChallanMasterModel> GetChallanGdmSearchDetail(RequestModel requestModel)
+        {
+            ChallanMasterModel challanModel = new()
+            {
+                ChallanDtls = new List<ChallanDetailModel>(),
+                ChallanGdm = new List<ChallanGdmDetailModel>(),
+            };
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                        new SqlParameter("@GdmYear", requestModel.strRequest),
+                        new SqlParameter("@GdmBook",requestModel.strRequest1),
+                        new SqlParameter("@GdmNo",requestModel.strRequest2),
+                    };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getChallanGdmSearchDetail", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        challanModel.ChallanGdm.Add(new ChallanGdmDetailModel
+                        {
+                            GdmYear = Convert.ToString(dataSet.Tables[0].Rows[0]["YearId"]),
+                            GdmBook = Convert.ToString(dataSet.Tables[0].Rows[0]["GdmBranch"]),
+                            GdmNo = Convert.ToString(dataSet.Tables[0].Rows[0]["GdmNo"]),
+                            GdmMasterID = Convert.ToString(dataSet.Tables[0].Rows[0]["GdmMasterID"]),
+                            Fplace = Convert.ToString(dataSet.Tables[0].Rows[0]["Fplace"]),
+                            Tplace = Convert.ToString(dataSet.Tables[0].Rows[0]["Tplace"]),
+                            GdmDate = Convert.ToString(dataSet.Tables[0].Rows[0]["GdmDate"]),
+                            GdmPkgs = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalGdmPkgs"]),
+                            GdmWt = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalGdmWt"]),
+                            TruckNo = Convert.ToString(dataSet.Tables[0].Rows[0]["TruckNo"]),
                         });
                     }
                 }
@@ -604,6 +726,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@PanNo", request.strRequest),
+                            new SqlParameter("@YearId", request.strRequest2),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getPanUsedDetails", param);
 
@@ -614,25 +737,37 @@ namespace Consignment.Repository
                         res.name = Convert.ToString(statusData.Tables[0].Rows[0]["OwnerName"]);
                         res.isValid = Convert.ToString(statusData.Tables[0].Rows[0]["ValidYN"])=="Y" ? true : false;
                         res.aadhaarSeedingStatusCode = Convert.ToString(statusData.Tables[0].Rows[0]["AadharYN"]);
+                        res.panStatusCode = Convert.ToString(statusData.Tables[0].Rows[0]["DeclarationYN"]);
 
                         panresult.result = res;
                     }
                     else
                     {
                         var panNo = request.strRequest;
-                        string URL = "http://www.fcube.net/panapi/api.php";
+                        //string URL = "http://www.fcube.net/panapi/api.php";
 
-                        string urlParameters = "?pan=" + panNo;
+                        //string urlParameters = "?pan=" + request.strRequest;
 
-                        HttpClient client = new()
+                        //HttpClient client = new()
+                        //{
+                        //    BaseAddress = new Uri(URL)
+                        //};
+
+                        //client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                        //HttpResponseMessage response = client.GetAsync(urlParameters).Result;
+                        var req = await sharedRepository.GetCompanyShortCode();
+                        if (req != null)
                         {
-                            BaseAddress = new Uri(URL)
-                        };
+                            request.strRequest2 = req.Message;
+                        }
 
-                        client.DefaultRequestHeaders.Accept.Add(
-                            new MediaTypeWithQualityHeaderValue("application/json"));
+                        var baseurl = await sharedRepository.GetMisApiUrl();
+                        string URL = baseurl.Message + "/GetPanApiDetails";
+                        using HttpClient client = new HttpClient();
 
-                        HttpResponseMessage response = client.GetAsync(urlParameters).Result;
+                        HttpResponseMessage response = await client.PostAsJsonAsync(URL, request);
+
                         if (response.IsSuccessStatusCode)
                         {
                             var result = await response.Content.ReadAsStringAsync();
@@ -738,6 +873,46 @@ namespace Consignment.Repository
                             new SqlParameter("@GCNoteNo",request.strRequest2),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChkChallanPrepForLr", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        if (responseModel.Status) { transaction.Commit(); }
+                        else { transaction.Rollback(); }
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> CheckChallanPrepForGdm(RequestModel request)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@GdmYear", request.strRequest),
+                            new SqlParameter("@GdmBook",request.strRequest1),
+                            new SqlParameter("@GdmNo",request.strRequest2),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChkChallanPrepForGdm", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
@@ -1121,6 +1296,34 @@ namespace Consignment.Repository
 
             }
             return challan;
+        }
+        public async Task<ChallanMasterModel> GetBrokerPanDetails(RequestModel request)
+        {
+            ChallanMasterModel challanDetail = new ChallanMasterModel();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@Broker", request.strRequest),
+                            new SqlParameter("@YearId", request.strRequest1),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBrokerPanDetails", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        challanDetail.BrokerMblNo = Convert.ToString(statusData.Tables[0].Rows[0]["BrokerMblNo"]);
+                        challanDetail.VehicleOwnerName = Convert.ToString(statusData.Tables[0].Rows[0]["VehicleOwnerName"]);
+                        challanDetail.VehicleOwnerPanNo = Convert.ToString(statusData.Tables[0].Rows[0]["VehicleOwnerPanNo"]);
+                        challanDetail.DeclarationYN = Convert.ToString(statusData.Tables[0].Rows[0]["DeclarationYN"]);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return challanDetail;
         }
 
     }

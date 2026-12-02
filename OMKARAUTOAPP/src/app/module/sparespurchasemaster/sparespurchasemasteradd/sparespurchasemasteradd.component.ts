@@ -175,12 +175,13 @@ export class SparespurchasemasteraddComponent {
     this.formUser.controls["netAmount"].disable();  
     this.formUser.controls['totItemNetAmount'].disable(); 
     this.formUser.controls["gstInputTaken"].disable(); 
-    this.formUser.controls["pmtType"].disable();
+    //this.formUser.controls["pmtType"].disable();
     this.formUser.controls['neftPmt'].disable();
     this.formUser.controls['chequeNo'].disable();
     this.formUser.controls['chequeDate'].disable();
 
     if (this.selectedSparesPurchaseMasterDetail.spTransId  != '') {
+      this.formUser.controls["pmtType"].disable();
       this.getCreditAcList(this.selectedSparesPurchaseMasterDetail.pmtType);
       this.formUser.controls['nonVendor'].disable(); 
       this.formUser.controls['vendorId'].disable(); 
@@ -294,7 +295,7 @@ export class SparespurchasemasteraddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getStateList(): void {
@@ -496,7 +497,8 @@ export class SparespurchasemasteraddComponent {
 
   sparesMasterDelete(): void {
     if(this.selectedSparesPurchaseMasterDetail.spTransId  != '' ){
-    this.requestmodel.strRequest =this.selectedSparesPurchaseMasterDetail.spTransId 
+      this.requestmodel.strRequest =this.selectedSparesPurchaseMasterDetail.spTransId ;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.sparesPurchaseMasterService.SparesPurchaseMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

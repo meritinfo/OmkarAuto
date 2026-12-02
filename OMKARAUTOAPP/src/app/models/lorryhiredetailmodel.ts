@@ -32,8 +32,18 @@ export class Lorryhiredetailmodel {
     totalBalance: string = "";	
     balPaid	: string = "";
     balDed	: string = "";
-    balDue : string = "";
-    
-    
-
+    balDue : string = "";  
+    // verifiedYN: string = "";  
+	// verifiedDate: string = "";  
+	// verifiedBy: string = "";  
+	// approvedYN: string = "";  
+	// approvedDate: string = "";  
+	// approvedBy: string = "";  
+	// downloadYN: string = "";  
+	// downloadDate: string = "";  
+	// downloadBy: string = "";  
+	 bankDoneYN: string = "";  
+	// bankDoneDate: string = "";  
+	// bankDoneBy: string = "";  
+    selected: boolean = false;
 }

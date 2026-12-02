@@ -77,6 +77,28 @@ export class BillsMasterService {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetBillLnTPdf', filter, this.httpOptions);
   }
 
+  getFleetBillGsrPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillGsrPdf', filter, this.httpOptions);
+  }
+  
+  getBillJcPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetBillJcPdf', filter, this.httpOptions);
+  }
+
+  getBillGenJcPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetBillGenJcPdf', filter, this.httpOptions);
+  }
+
+  getBillAmulPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetBillAmulPdf', filter, this.httpOptions);
+  }
+
+  getFleetBillJcPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillJcPdf', filter, this.httpOptions);
+  }
+  getLoadBillJcPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetLoadBillJcPdf', filter, this.httpOptions);
+  }
   getBillEnqDetails(filter: Requestmodel): Observable<Billsmastermodel> {
     return this.httpClient.post<Billsmastermodel>(Constants.API_ENDPOINT + 'FreightMasters/GetBillEnqDetails', filter, this.httpOptions);
   }

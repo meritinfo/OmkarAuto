@@ -1,7 +1,7 @@
 <p>bankreconcilation works!</p>
 <div class="main-content">
     <div class="page-content">
-        <div class="container-fluid">
+        <div class="container-fluid"> 
             <!-- start page title -->
             <div class="row">
                 <div class="col-12">
@@ -24,7 +24,7 @@
                                                 (click)="getBankrecData()"><span>Show</span></button>
                                             </div>
                                         </div>                                                                                          
-                                        <div class="col-lg-3">
+                                        <div class="col-lg-3" *ngIf="lockOpBal!='Y'">
                                             <div class="mt-3">
                                                 <button class="btn btn-primary" 
                                                 (click)="refreshForm()"><span>Refresh & Show</span></button>
@@ -46,7 +46,7 @@
                             <div class="card">
                                 <div class="card-body">
                                     <h4 class="card-title mb-4" style="color: red;"> Details</h4>
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <td class="col-lg-7">
                                                 <label for="formrow-inputZip">

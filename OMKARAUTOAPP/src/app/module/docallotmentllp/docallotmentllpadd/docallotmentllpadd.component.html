@@ -28,14 +28,23 @@
                         <div class="col-lg-3">
                             <div class="mb-3">
                                 <label for="formrow-inputCity">Doc Type</label><span style="color: red">*</span>    
-                                <select id="formrow-inputState" class="form-control" 
+                                <!-- <select id="formrow-inputState" class="form-control" 
                                         formControlName="docType"  (change)="getSeries()"
                                         class="form-control form-select ng-pristine ng-touched"
                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['docType'].invalid) }"> 
                                         <option value="CN">Consignment</option>
-                                        <!-- <option value="CH">Challan</option> -->
+                                      
                                         <option value="BL">Bill</option>                                      
-                                </select>                                                
+                                </select>                                                 -->
+                                 <select formControlName="docType"  
+                                    (change)="getSeries()"    
+                                    class="form-control form-select ng-pristine ng-touched"
+                                    [ngClass]="{ 'is-invalid': formSubmitted && (f['docType'].invalid) }">
+                                    <!-- <option value="">Select </option> -->
+                                    <option *ngFor="let dl of typeList" value={{dl.dataId}}>
+                                        {{dl.dataName}}
+                                    </option>
+                                </select> 
                             </div>                                              
                         </div>
                     </div>

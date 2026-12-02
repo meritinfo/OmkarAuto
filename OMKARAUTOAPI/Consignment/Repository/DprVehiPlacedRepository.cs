@@ -1,11 +1,13 @@
 ﻿using Consignment.Models;
 using Microsoft.Extensions.Options;
-using SqlHelper.Models;
-using System.Data.SqlClient;
-using Shared.Models;
 using Newtonsoft.Json;
+using Shared.Models;
 using Shared.Repository;
+using SqlHelper.Models;
+using System;
+using System.Data.SqlClient;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace Consignment.Repository
 {
@@ -194,6 +196,8 @@ namespace Consignment.Repository
                         dprVehi.VehInsValidDate     = Convert.ToString(dataSet.Tables[0].Rows[0]["InsuranceDt"]);
                         dprVehi.VehPermitValidDate  = Convert.ToString(dataSet.Tables[0].Rows[0]["NationalPermitDt"]);
                         dprVehi.VehFitValidDate     = Convert.ToString(dataSet.Tables[0].Rows[0]["FitnessDt"]);
+                        dprVehi.ChasisNo            = Convert.ToString(dataSet.Tables[0].Rows[0]["ChasisNo"]);
+                        dprVehi.EngineNo            = Convert.ToString(dataSet.Tables[0].Rows[0]["EngineNo"]);
                     }
                     else
                     {
@@ -242,19 +246,29 @@ namespace Consignment.Repository
             try
             {
 
-                string URL = "http://www.fcube.net/truckno/signzy/api.php";
-               
-                string urlParameters = "?vehicleNumber=" + request.strRequest + "";
+                //string URL = "http://www.fcube.net/truckno/signzy/api.php";
 
-                HttpClient client = new()
+                //string urlParameters = "?vehicleNumber=" + request.strRequest + "";
+
+                //HttpClient client = new()
+                //{
+                //    BaseAddress = new Uri(URL)
+                //};
+
+                //client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                //HttpResponseMessage response = client.GetAsync(urlParameters).Result;
+                var req = await sharedRepository.GetCompanyShortCode();
+                if (req != null)
                 {
-                    BaseAddress = new Uri(URL)
-                };
+                    request.strRequest2 = req.Message;
+                }
+                var baseurl = await sharedRepository.GetMisApiUrl();
+                string URL = baseurl.Message + "/GetTruckApiDetails";
+                using HttpClient client = new HttpClient();
 
-                client.DefaultRequestHeaders.Accept.Add(
-                    new MediaTypeWithQualityHeaderValue("application/json"));
+                HttpResponseMessage response = await client.PostAsJsonAsync(URL, request);
 
-                HttpResponseMessage response = client.GetAsync(urlParameters).Result;
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadAsStringAsync();
@@ -374,8 +388,6 @@ namespace Consignment.Repository
             {
                 if (dbconnection != null)
                 {
-
-
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBrokerList", null);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
@@ -708,6 +720,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@VehiclePlacedId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser", requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_DprVehiPlacedDelete", param);
 

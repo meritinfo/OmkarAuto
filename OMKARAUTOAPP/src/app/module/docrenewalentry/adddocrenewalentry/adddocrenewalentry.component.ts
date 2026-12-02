@@ -161,10 +161,11 @@ export class AdddocrenewalentryComponent {
       subTotal: new FormControl('0',),
       roundOff: new FormControl('0',),
       netAmount: new FormControl('0',[Validators.required]),
+      cashBackAmount: new FormControl('0',),
       creditAc: new FormControl('',[Validators.required]),
       neftPmt: new FormControl('',),
-      chequeNo: new FormControl('',[Validators.required]),
-      chequeDt: new FormControl('',[Validators.required]),
+      chequeNo: new FormControl('',),
+      chequeDt: new FormControl('',),
       finDocID: new FormControl('',),
       attach1: new FormControl('',),
       attach2: new FormControl('',),
@@ -180,12 +181,7 @@ export class AdddocrenewalentryComponent {
     this.formDocEntry.controls['igstAmt2'].disable();
     this.formDocEntry.controls['subTotal'].disable();
     this.formDocEntry.controls['netAmount'].disable();
-    
-    this.formDocEntry.controls['chequeNo'].clearValidators();      
-    this.formDocEntry.controls['chequeDt'].clearValidators();  
-    this.formDocEntry.controls['chequeNo'].updateValueAndValidity();
-    this.formDocEntry.controls['chequeDt'].updateValueAndValidity();
-      
+          
     setTimeout(() => {
       if (this.selectedDocRenewalEntryDetails.docRenewalEntryId != '') {
         this.attach1 = Constants.UploadFolderPath + 'docrenewal/attach1/' + this.selectedDocRenewalEntryDetails.attach1;
@@ -291,7 +287,7 @@ export class AdddocrenewalentryComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -509,7 +505,8 @@ export class AdddocrenewalentryComponent {
   deleteDocRenewalEntryForm(): void {
     if(this.selectedDocRenewalEntryDetails.docRenewalEntryId != '' ){
       this.sharedService.loading=true;
-      this.requestmodel.strRequest =this.selectedDocRenewalEntryDetails.docRenewalEntryId 
+      this.requestmodel.strRequest =this.selectedDocRenewalEntryDetails.docRenewalEntryId ;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.docrenewalEntryService.DocrenewalEntryDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -588,33 +585,33 @@ export class AdddocrenewalentryComponent {
     this.docRenewalentryModel.renewalCompany    = selectedDataVal.renewalCompany.toString().toUpperCase();
     this.docRenewalentryModel.validFromDt       = selectedDataVal.validFromDt;
     this.docRenewalentryModel.validToDt         = selectedDataVal.validToDt;
-    this.docRenewalentryModel.basicAmt          = selectedDataVal.basicAmt;
-    this.docRenewalentryModel.sgstPct           = selectedDataVal.sgstPct;
-    this.docRenewalentryModel.sgstAmt           = selectedDataVal.sgstAmt;
-    this.docRenewalentryModel.cgstPct           = selectedDataVal.cgstPct;
-    this.docRenewalentryModel.cgstAmt           = selectedDataVal.cgstAmt;
-    this.docRenewalentryModel.igstPct           = selectedDataVal.igstPct;
-    this.docRenewalentryModel.igstAmt           = selectedDataVal.igstAmt;
+    this.docRenewalentryModel.basicAmt          = selectedDataVal.basicAmt.toString();
+    this.docRenewalentryModel.sgstPct           = selectedDataVal.sgstPct.toString();
+    this.docRenewalentryModel.sgstAmt           = selectedDataVal.sgstAmt.toString();
+    this.docRenewalentryModel.cgstPct           = selectedDataVal.cgstPct.toString();
+    this.docRenewalentryModel.cgstAmt           = selectedDataVal.cgstAmt.toString();
+    this.docRenewalentryModel.igstPct           = selectedDataVal.igstPct.toString();
+    this.docRenewalentryModel.igstAmt           = selectedDataVal.igstAmt.toString();
     this.docRenewalentryModel.hsnCode1          = selectedDataVal.hsnCode1.toString().toUpperCase();
-    this.docRenewalentryModel.basicAmt2         = selectedDataVal.basicAmt2;
-    this.docRenewalentryModel.sgstPct2          = selectedDataVal.sgstPct2;
-    this.docRenewalentryModel.sgstAmt2          = selectedDataVal.sgstAmt2;
-    this.docRenewalentryModel.cgstPct2          = selectedDataVal.cgstPct2;
-    this.docRenewalentryModel.cgstAmt2          = selectedDataVal.cgstAmt2;
-    this.docRenewalentryModel.igstPct2          = selectedDataVal.igstPct2;
-    this.docRenewalentryModel.igstAmt2          = selectedDataVal.igstAmt2;
+    this.docRenewalentryModel.basicAmt2         = selectedDataVal.basicAmt2.toString();
+    this.docRenewalentryModel.sgstPct2          = selectedDataVal.sgstPct2.toString();
+    this.docRenewalentryModel.sgstAmt2          = selectedDataVal.sgstAmt2.toString();
+    this.docRenewalentryModel.cgstPct2          = selectedDataVal.cgstPct2.toString();
+    this.docRenewalentryModel.cgstAmt2          = selectedDataVal.cgstAmt2.toString();
+    this.docRenewalentryModel.igstPct2          = selectedDataVal.igstPct2.toString();
+    this.docRenewalentryModel.igstAmt2          = selectedDataVal.igstAmt2.toString();
     this.docRenewalentryModel.hsnCode2          = selectedDataVal.hsnCode2.toString().toUpperCase();
-    this.docRenewalentryModel.nonGstAmount      = selectedDataVal.nonGstAmount;
+    this.docRenewalentryModel.nonGstAmount      = selectedDataVal.nonGstAmount.toString();
     this.docRenewalentryModel.nonGstAmtDesc     = selectedDataVal.nonGstAmtDesc.toString().toUpperCase();
-    this.docRenewalentryModel.subTotal          = selectedDataVal.subTotal;
-    this.docRenewalentryModel.roundOff          = selectedDataVal.roundOff;
-    this.docRenewalentryModel.netAmount         = selectedDataVal.netAmount;
+    this.docRenewalentryModel.subTotal          = selectedDataVal.subTotal.toString();
+    this.docRenewalentryModel.roundOff          = selectedDataVal.roundOff.toString();
+    this.docRenewalentryModel.netAmount         = selectedDataVal.netAmount.toString();
+    this.docRenewalentryModel.cashBackAmount    = selectedDataVal.cashBackAmount.toString();
     this.docRenewalentryModel.pmtType           = selectedDataVal.pmtType;
     this.docRenewalentryModel.creditAc          = selectedDataVal.creditAc;
     this.docRenewalentryModel.neftPmt           = selectedDataVal.neftPmt;
     this.docRenewalentryModel.chequeNo          = selectedDataVal.chequeNo;
     this.docRenewalentryModel.chequeDt          = chqDt;
-    this.docRenewalentryModel.finDocID          = selectedDataVal.finDocID;
     this.docRenewalentryModel.remarks           = selectedDataVal.remarks.toString().toUpperCase();
     this.docRenewalentryModel.branchCode        = selectedDataVal.branchCode;    
     this.docRenewalentryModel.attach1           = selectedDataVal.attach1;

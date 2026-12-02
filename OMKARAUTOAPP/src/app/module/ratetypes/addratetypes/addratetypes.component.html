@@ -14,53 +14,44 @@
             <div class="row">
                <div class="col-lg-12">
                   <div class="card">
-                     <div class="card-body">
-                                
+                     <div class="card-body">                                
                         <div class="row">
-                          <div class="col-lg-2">
-                              <div class="mb-4"><label for="formrow-inputCity">Rate Desc  Name</label> <span style="color: red">*</span>
+                           <div class="col-lg-2">
+                              <div class="mb-4">
+                                 <label for="formrow-inputCity">Rate Desc  Name</label> 
+                                 <span style="color: red">*</span>
                               </div>
-                             </div>
-                             <div class="col-lg-4">
+                           </div>
+                           <div class="col-lg-4">
                               <div class="mb-4">
                                 <input type="text"  autofocus="autofocus" class="form-control"
                                   uppercaseonly formControlName="rateDesc"  (change)="checkDuplicateRate()"
 
                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['rateDesc'].invalid) }">
                               </div>
-                          </div>
-                       </div>
-                       <div class="row">
-                          <div class="col-lg-2">
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="col-lg-2">
                               <div class="mb-4">
-                                  <label for="formrow-inputState">Rate Method</label> <span style="color: red">*</span>
-                                </div>
-                             </div>
-                         
-                             <div class="col-lg-4">
-                                <div class="mb-4">
-                                  <select id="scope"  class="form-control form-select ng-pristine ng-touched" formControlName="rateMethod"  
+                                 <label for="formrow-inputState">Rate Method</label> <span style="color: red">*</span>
+                              </div>
+                           </div>                         
+                           <div class="col-lg-4">
+                              <div class="mb-4">
+                                 <select id="scope"  class="form-control form-select ng-pristine ng-touched" 
+                                    formControlName="rateMethod"  
                                   [ngClass]="{ 'is-invalid': formSubmitted && (f['rateDesc'].invalid) }">
-                                   <option value="RTF">Rate = Freight</option>
-                                   <option value="CRF">Charge Wt * Rate = Freight </option>
-                                   <option value="PRF">Package * Rate = Freight </option>
-                                   <option value="KRF">KMS * Rate = Freight </option>
-                                   <option value="KCRF">KMS * Wt * Rate = Freight</option>
-                                   <option value="KPRF">KMS * Package * Rate = Freight 
-                                 </option>
-                               </select>
+                                    <option value="RTF">Rate = Freight</option>
+                                    <option value="CRF">Charge Wt * Rate = Freight </option>
+                                    <option value="PRF">Package * Rate = Freight </option>
+                                    <option value="KRF">KMS * Rate = Freight </option>
+                                    <option value="KCRF">KMS * Wt * Rate = Freight</option>
+                                    <option value="KPRF">KMS * Package * Rate = Freight </option>
+                                 </select>
                               </div>
                           </div>
-                       </div>
-                          
-                              
-                                  
-                          
-                         
-                             
-                                
-                          
-                
+                       </div>                
                      </div>
                      <!-- end card body -->
                   </div>

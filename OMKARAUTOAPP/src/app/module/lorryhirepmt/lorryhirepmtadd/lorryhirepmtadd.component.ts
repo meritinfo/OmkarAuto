@@ -23,6 +23,8 @@ export class LorryhirepmtaddComponent {
   chlnDtlsShow=false;
   chlnNo:string = '';
   chlnDt:string = '';
+  truckNo:string = '';
+  dest:string = '';
   totHire:string = '';
   totAdv:string = '';
   adPd:string = '';
@@ -396,23 +398,6 @@ export class LorryhirepmtaddComponent {
       this.creditacList = res;
     });
   }
-
-  chkOnacMandatory(){
-    this.requestmodel.strRequest = "lorryhirepmtadd";
-    this.requestmodel.strRequest1 = "onAcBranchYN";
-    this.commonService.chkMandatoryRequired(this.requestmodel).subscribe((res) => {
-      if(res.status){
-        if(res.message=="Y"){
-          this.onAcBranchShow =true; 
-        }
-        else{
-          this.onAcBranchShow =false; 
-        }
-      };
-    });
-
-  }
-
   
   chkMandatoryRequired(){
     this.requestmodel.strRequest = "lorryhirepmtadd";
@@ -425,7 +410,10 @@ export class LorryhirepmtaddComponent {
         else{
           this.formUser.controls['chequePayeeName'].clearValidators(); 
         }
-        this.formUser.controls['chequePayeeName'].updateValueAndValidity(); 
+        this.formUser.controls['chequePayeeName'].updateValueAndValidity();  
+        if(res.message=="H"){
+          this.formUser.controls['chequePayeeName'].disable();
+        }
       };
     });
 
@@ -508,7 +496,7 @@ export class LorryhirepmtaddComponent {
   }
 
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   addItem(i: number): void {
@@ -563,17 +551,19 @@ export class LorryhirepmtaddComponent {
       this.requestmodel.strRequest = arr[i].challanId.toString();
       this.lorryhirepmtService.getLHChallanDetails(this.requestmodel).subscribe((res) => {
         this.chlnDtlsShow = true;
-        this.chlnNo = res.lhpmDetails[0].challanNo;
-        this.chlnDt = res.lhpmDetails[0].challanDt;
-        this.totHire = res.lhpmDetails[0].hireAmt;
-        this.totAdv = res.lhpmDetails[0].totalAdvance;
-        this.adPd = res.lhpmDetails[0].advPaid;
-        this.adDed = res.lhpmDetails[0].advDed;
-        this.adDue = res.lhpmDetails[0].advDue;
-        this.totBal = res.lhpmDetails[0].totalBalance;
-        this.blpd = res.lhpmDetails[0].balPaid;
-        this.blDed = res.lhpmDetails[0].balDed;
-        this.blDue = res.lhpmDetails[0].balDue;
+        this.chlnNo = arr[i].challanNo;
+        this.chlnDt = res.challanDt;
+        this.totHire = arr[i].hireAmt;
+        this.truckNo = res.truckNo;
+        this.dest = res.dest;
+        this.totAdv = res.totalAdvance;
+        this.adPd = res.advPaid;
+        this.adDed = res.advDed;
+        this.adDue = res.advDue;
+        this.totBal = res.totalBalance;
+        this.blpd = res.balPaid;
+        this.blDed = res.balDed;
+        this.blDue = res.balDue;
         this.brkr = arr[i].broker.toString();
       });
     }      
@@ -716,8 +706,7 @@ export class LorryhirepmtaddComponent {
         this.formArray.controls[i].get("challanNo")?.setValue("");
         return;
       }
-    }
-    
+    }    
 
     this.challanInputDtls.search = selectedData.pmtType;
     this.challanInputDtls.filterStr = selectedData.arrayList[i].abType ;
@@ -811,11 +800,7 @@ export class LorryhirepmtaddComponent {
 
   calTotal(j:number,clmn: string){
     var selectedDataVal = this.formUser.getRawValue();
-    var due = 0,totPaid = 0,
-        tot = 0, totHire = 0, tothamali = 0, totdeten = 0, 
-        totother = 0, totother2 = 0, totother3 = 0, 
-        totlhpm = 0, totrec = 0, totothded = 0, totothded2 = 0, tottds = 0
-   
+    var due = 0,totPaid = 0   
     
     if(selectedDataVal.arrayList[j].dueAmt!=''){
       due = due + parseFloat(selectedDataVal.arrayList[j].dueAmt);
@@ -1137,6 +1122,19 @@ export class LorryhirepmtaddComponent {
           'balPaid'	:  "",
           'balDed'	:  "",
           'balDue' :  "",
+          // 'verifiedYN': "",
+          // 'verifiedDate':"",
+          // 'verifiedBy': "",
+          // 'approvedYN': "",
+          // 'approvedDate':"",
+          // 'approvedBy': "",
+          // 'downloadYN': "",
+          // 'downloadDate':"",
+          // 'downloadBy': "",
+           'bankDoneYN': "",
+          // 'bankDoneDate':"",
+          // 'bankDoneBy': "",
+          'selected':true,
         });
       }
     }

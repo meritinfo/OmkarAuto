@@ -43,5 +43,9 @@ namespace FinanceMaster.Business
         {
             return await cnorCneeGstRepository.GetCnorList();
         }
+        public async Task<List<DropDownListModel>> GetCnorCneeList(RequestModel request)
+        {
+            return await cnorCneeGstRepository.GetCnorCneeList(request);
+        }
     }
 }

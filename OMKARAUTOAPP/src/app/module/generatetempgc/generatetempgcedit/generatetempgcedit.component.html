@@ -76,6 +76,7 @@
                                                     [itemTemplate]="itemTemplate" 
                                                     [notFoundTemplate]="notFoundTemplate"
                                                     [customFilter]="startWithFilter"
+                                                    (selected)='selectFromEvent($event)'
                                                     [ngClass]="{'is-invalid': formSubmitted && (f['fromPlace'].invalid)}" >
                                                 </ng-autocomplete>
                                                 <ng-template #itemTemplate let-item>
@@ -95,6 +96,7 @@
                                                 <ng-autocomplete [data]="locationList" 
                                                     formControlName="toPlace"
                                                     [searchKeyword]="keywordLocation"
+                                                    (selected)='selectToEvent($event)'
                                                     [itemTemplate]="itemTemplate" 
                                                     [notFoundTemplate]="notFoundTemplate"
                                                     [customFilter]="startWithFilter"
@@ -291,7 +293,7 @@
                                         <div class="mb-3">
                                             <label for="formrow-inputZip">Consignee: </label>
                                             <div class="ng-autocomplete">
-                                                <ng-autocomplete [data]="cnorCneeList" 
+                                                <ng-autocomplete [data]="cneeList" 
                                                     formControlName="cneeId"
                                                     (selected)='selectCneeEvent($event)'
                                                     [searchKeyword]="keywordLocation"
@@ -646,7 +648,7 @@
                             <div class="card">
                                 <div class="card-body">
                                     <h4 class="card-title mb-4">Invoice Information</h4>
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <td class="col-lg-2">
                                                 <label for="formrow-inputZip">
@@ -698,7 +700,7 @@
                             <div class="card">
                                 <div class="card-body">
                                     <h4 class="card-title mb-4">Seal Information</h4>
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <td class="col-lg-2">
                                                 <label for="formrow-inputZip">

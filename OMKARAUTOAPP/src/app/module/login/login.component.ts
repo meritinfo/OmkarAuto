@@ -3,6 +3,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Router } from '@angular/router';
 import { Loginmodel } from 'src/app/models/loginmodel';
 import { LoggedinUsermodel } from 'src/app/models/loggedinusermodel';
+import { Dropdownmodel } from 'src/app/models/dropdownmodel';
 import { SharedService } from 'src/app/services/shared.service';
 import { CommonService } from 'src/app/services/common.service';
 import { Responsemodel } from 'src/app/models/responsemodel';
@@ -25,6 +26,7 @@ export class LoginComponent implements OnInit {
   shdlMsg:string ="";
   scheduleDetails = new Schedulemodel();
   responseDetails = new Responsemodel();
+    vehicleList: Dropdownmodel[] = [];
   companyname: string = '';
   shortCode: string = '';
 
@@ -51,7 +53,7 @@ export class LoginComponent implements OnInit {
       this.login= false;
       this.shdlMsg = 'Another project is open' ;
     }
-    
+    //this.getDataList();
     this.getScheduleDetails();
     this.getCompanyDetails();
     this.sharedService.loggedInStatus = false;

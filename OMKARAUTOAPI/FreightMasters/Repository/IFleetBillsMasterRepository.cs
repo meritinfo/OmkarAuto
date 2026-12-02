@@ -15,6 +15,7 @@ namespace FreightMasters.Repository
         Task<BillsMasterSearchListModel> GetFleetBillsMasterSearchList(RequestModel request);
         Task<ResponseModel> GetFleetBillPdf(ReportRequestModel request);
         Task<ResponseModel> GetFleetBillGsrPdf(ReportRequestModel request);
+        Task<ResponseModel> GetFleetBillJcPdf(ReportRequestModel request);
 
     }
 }

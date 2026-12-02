@@ -155,11 +155,6 @@ namespace FreightMasters.Repository
         public async Task<ResponseModel> CheckDuplicateBillType(RequestModel requestModel)
         {
             ResponseModel responseModel = new();
-
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -168,25 +163,17 @@ namespace FreightMasters.Repository
                         {
                             new SqlParameter("@BillTypeDesc", requestModel.strRequest),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CheckDuplicateBillType", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_CheckDuplicateBillType", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                         responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
                 responseModel.Status = false;
                 responseModel.Message = ex.Message;
             }
@@ -232,17 +219,19 @@ namespace FreightMasters.Repository
             }
             return responseModel;
         }
-
-        public async Task<List<DropDownListModel>> GetBillTypesList()
+        public async Task<List<DropDownListModel>> GetBillTypesList(RequestModel request)
         {
             List<DropDownListModel> creditacList = new();
             try
             {
                 if (dbconnection != null)
                 {
+                    SqlParameter[] param =
+                       {
+                            new SqlParameter("@YearId", request.strRequest),
+                        };
 
-
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillTypeList", null);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillTypeList", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {

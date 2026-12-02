@@ -101,11 +101,21 @@
                                                  </select>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Vender GST</label><span style="color: red">*</span> 
                                                 <input uppercaseonly maxlength="15" class="form-control" formControlName="vendorGST" 
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['vendorGST'].invalid) }">
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="form-check mt-4">
+                                                <input type="checkbox"  id="eligibleRadio" value="Y"
+                                                    class="form-check-input mt-10" formControlName="inputEligible" >
+                                                <label for="eligibleRadio" class="form-check-label"> Input Eligible
+                                                </label>
                                             </div>
                                         </div>
                                     </div>
@@ -138,14 +148,6 @@
                                                 formControlName="vendorInvDt" class="form-control"
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['vendorInvDt'].invalid) }">
                                         </div>
-                                        <!-- <div class="col-lg-2">
-                                            <div class="form-check mt-4">
-                                                <input type="checkbox"  id="eligibleRadio" value="Y"
-                                                    class="form-check-input mt-10" formControlName="inputEligible" >
-                                                <label for="eligibleRadio" class="form-check-label"> Input Eligible
-                                                </label>
-                                            </div>
-                                        </div> -->
                                     </div>
                                 </div>
                             </div>
@@ -155,7 +157,7 @@
                 <div class="ng-untouched ng-pristine ng-valid">
                     <div class="row">                                 
                         <div class="overflow-x">
-                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table full-width" style="height: 300px;">
+                            <table class="table table-bordered dt-responsive nowrap w-100 no-border-table full-width">
                                 <tr>
                                     <td class="col-lg-6">
                                         <label for="formrow-inputZip" class="narration-input">
@@ -233,6 +235,7 @@
                                                     [searchKeyword]="keywordLocation"  
                                                     (inputChanged)='onChangeSearch($event)'
                                                     (inputFocused)='onFocused($event)'
+                                                    (selected)="selectDebitEvent($event,i)"
                                                     [itemTemplate]="itemTemplate"
                                                     [notFoundTemplate]="notFoundTemplate"
                                                     [customFilter]="startWithFilter"
@@ -244,7 +247,8 @@
                                                 <ng-template #notFoundTemplate let-notFound>
                                                     <div [innerHTML]="notFound"></div>
                                                 </ng-template>
-                                            </div>
+                                            </div>   
+                                            <input type="hidden" formControlName="cnLedger">  
                                         </td>
                                         <td>   
                                             <input uppercaseonly autoclose="false" class="form-control narration-input"
@@ -295,8 +299,8 @@
                                                 formControlName="totAmount" maxlength="15" >
                                         </td>
                                         <td>
-                                            <input uppercaseonly autoclose="false" class="form-control narration-input"
-                                                formControlName="refDocNo" >
+                                            <input uppercaseonly autoclose="false" class="form-control"
+                                                formControlName="refDocNo" (change)="checkLrExists($event,i)">
                                         </td>
                                         <td>
                                             <div class="col-lg-4 details-button">
@@ -376,7 +380,7 @@
                                                 formControlName="tDSAmt">
                                             </div>
                                         </div>
-                                        <div class="col-lg-2">
+                                        <div class="col-lg-4">
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">TDS Account </label>
                                                 <select class="form-control form-select ng-pristine ng-touched"
@@ -409,7 +413,7 @@
                                                 </select>     
                                             </div>
                                         </div>
-                                        <div class="col-lg-3">
+                                        <div class="col-lg-4">
                                             <div class="mb-3"><label for="formrow-inputCity">Credit Account</label>
                                                 <select class="form-control form-select ng-pristine ng-touched"formControlName="creditAc"
                                                 class="form-control form-select ng-pristine ng-touched"

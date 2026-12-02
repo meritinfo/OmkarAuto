@@ -1,4 +1,5 @@
-﻿using FleetTrans.Models;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using FleetTrans.Models;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Shared.Models;
@@ -230,33 +231,7 @@ namespace FleetTrans.Repository
                                 }
                             }
                         }
-                        if (responseModel.Status)
-                        {
-                            for (int i = 0; i < tripMasterModel.CmpExpList.Count; i++)
-                            {
-                                SqlParameter[] paramcmp =
-                                {
-                                    new SqlParameter("@TripId",     MasterID),
-                                    new SqlParameter("@EnrouteExpId", tripMasterModel.CmpExpList[i].EnrouteExpId),
-                                    new SqlParameter("@ExpId",  tripMasterModel.CmpExpList[i].ExpId),
-                                    new SqlParameter("@ExpParticulars",  tripMasterModel.CmpExpList[i].ExpParticulars),
-                                    new SqlParameter("@ExpAmt",  tripMasterModel.CmpExpList[i].ExpAmt),
 
-                                };
-                                var statusDatadr = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripCmpExpDetailsSave", paramcmp);
-
-                                if (statusDatadr != null && statusDatadr.Tables[0].Rows.Count > 0)
-                                {
-                                    responseModel.Status = Convert.ToBoolean(statusDatadr.Tables[0].Rows[0]["Status"]);
-                                    responseModel.Message = Convert.ToString(statusDatadr.Tables[0].Rows[0]["Message"]);
-                                    if (!responseModel.Status)
-                                    {
-                                        i = tripMasterModel.CmpExpList.Count;
-                                        transaction.Rollback();
-                                    }
-                                }
-                            }
-                        }
                         
                         if (responseModel.Status)
                         {
@@ -296,7 +271,8 @@ namespace FleetTrans.Repository
                             new SqlParameter("@FromDate",   request.FromDate),
                             new SqlParameter("@ToDate",     request.ToDate),
                             new SqlParameter("@Branch",     request.FilterStr),
-                            new SqlParameter("@Vehicle",    request.FilterStr1)
+                            new SqlParameter("@Vehicle",    request.FilterStr1),
+                            new SqlParameter("@DriverMasterID", request.FilterStr2),
                         };
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getTripMasterList", param);
 
@@ -316,6 +292,7 @@ namespace FleetTrans.Repository
                                 EndDate = Convert.ToString(dataSet.Tables[0].Rows[i]["EndDate"]),
                                 StmtDate = Convert.ToString(dataSet.Tables[0].Rows[i]["StmtDate"]),
                                 TripStatus = Convert.ToString(dataSet.Tables[0].Rows[i]["TripStatus"]),
+                                TripType = Convert.ToString(dataSet.Tables[0].Rows[i]["TripType"]),
                                 DriverMasterID = Convert.ToString(dataSet.Tables[0].Rows[i]["DriverMasterID"]),
                                 DefinedMileage = Convert.ToString(dataSet.Tables[0].Rows[i]["DefinedMileage"]),
                                 EmptyMileage= Convert.ToString(dataSet.Tables[0].Rows[i]["EmptyMileage"]),
@@ -339,6 +316,8 @@ namespace FleetTrans.Repository
                                 TotalBhattaDays = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalBhattaDays"]),
                                 BhattaRate = Convert.ToString(dataSet.Tables[0].Rows[i]["BhattaRate"]),
                                 BhattaAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["BhattaAmt"]),
+                                TotalLoading = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalLoading"]),
+                                TotalUnloading = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalUnloading"]),
                                 OnTimeIncentiveAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OnTimeIncentiveAmt"]),
                                 MultiDelIncentiveAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["MultiDelIncentiveAmt"]),
                                 PenaltyChargedToDr = Convert.ToString(dataSet.Tables[0].Rows[i]["PenaltyChargedToDr"]),
@@ -347,6 +326,7 @@ namespace FleetTrans.Repository
                                 TripBalance = Convert.ToString(dataSet.Tables[0].Rows[i]["TripBalance"]),
                                 RecdFromDriver = Convert.ToString(dataSet.Tables[0].Rows[i]["RecdFromDriver"]),
                                 PaidToDriver = Convert.ToString(dataSet.Tables[0].Rows[i]["PaidToDriver"]),
+                                TotalAdblueExp = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalAdblueExp"]),
                                 NetTripBalance = Convert.ToString(dataSet.Tables[0].Rows[i]["NetTripBalance"]),
                                 FastagAmount = Convert.ToString(dataSet.Tables[0].Rows[i]["FastagAmount"]),
                                 TripTotalFreight = Convert.ToString(dataSet.Tables[0].Rows[i]["TripTotalFreight"]),
@@ -399,6 +379,7 @@ namespace FleetTrans.Repository
                 DieselList = new List<DieselDetails>(),
                 FasttagList = new List<FasttagDetails>(),
                 CmpExpList = new List<TripCmpExpDetails>(),
+                AdblueList = new List<AdblueDetails>(),
             };
             try
             {
@@ -437,6 +418,7 @@ namespace FleetTrans.Repository
                         {
                             tripSheetInnerGridList.RouteList.Add(new RouteDetails
                             {
+                                RefTbl = Convert.ToString(resultData.Tables[1].Rows[i]["RefTbl"]),
                                 LoadId  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadId"]),
                                 LoadBranch  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadBranch"]),
                                 LoadDate  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadDate"]),
@@ -500,6 +482,22 @@ namespace FleetTrans.Repository
                             });
                         }
                     }
+                    //Adblue Details
+                    if (resultData != null && resultData.Tables[5].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < resultData.Tables[5].Rows.Count; i++)
+                        {
+                            tripSheetInnerGridList.AdblueList.Add(new AdblueDetails
+                            {  
+                                PmtId = Convert.ToString(resultData.Tables[5].Rows[i]["PmtId"]),
+                                IssueBranch = Convert.ToString(resultData.Tables[5].Rows[i]["PmtBranch"]),
+                                IssueDate = Convert.ToString(resultData.Tables[5].Rows[i]["PmtDate"]),
+                                IssueParticulars = Convert.ToString(resultData.Tables[5].Rows[i]["Remarks"]),
+                                AdblueLtrs = Convert.ToString(resultData.Tables[5].Rows[i]["QtyLtrs"]),
+                                AdblueAmt = Convert.ToString(resultData.Tables[5].Rows[i]["AmountPaid"]),
+                            });
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -518,6 +516,7 @@ namespace FleetTrans.Repository
                 FasttagList = new List<FasttagDetails>(),
                 DrExpList = new List<TripDrExpDetails>(),
                 CmpExpList= new List<TripCmpExpDetails>(),
+                AdblueList = new List<AdblueDetails>(),
             };
             try
             {
@@ -554,6 +553,7 @@ namespace FleetTrans.Repository
                         {
                             tripSheetInnerGridList.RouteList.Add(new RouteDetails
                             {
+                                RefTbl = Convert.ToString(resultData.Tables[1].Rows[i]["RefTbl"]),
                                 LoadId  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadId"]),
                                 LoadBranch  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadBranch"]),
                                 LoadDate  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadDate"]),
@@ -567,6 +567,8 @@ namespace FleetTrans.Repository
                                 LoadWt  = Convert.ToString(resultData.Tables[1].Rows[i]["LoadWt"]),
                                 UnloadWt = Convert.ToString(resultData.Tables[1].Rows[i]["UnloadWt"]),
                                 HireAmt = Convert.ToString(resultData.Tables[1].Rows[i]["HireAmt"]),
+                                AmtLd = Convert.ToString(resultData.Tables[1].Rows[i]["AmtLd"]),
+                                AmtUnLd = Convert.ToString(resultData.Tables[1].Rows[i]["AmtUnLd"]),
                                 ReportDate = Convert.ToString(resultData.Tables[1].Rows[i]["ReportDate"]),
                                 UnloadDate = Convert.ToString(resultData.Tables[1].Rows[i]["UnloadDate"]),
                                 DetenDays = Convert.ToString(resultData.Tables[1].Rows[i]["DetenDays"]),
@@ -574,7 +576,6 @@ namespace FleetTrans.Repository
                             });
                         }
                     }
-
                     //Diesel Details
                     if (resultData != null && resultData.Tables[2].Rows.Count > 0)
                     {
@@ -591,7 +592,6 @@ namespace FleetTrans.Repository
                             });
                         }
                     }
-
                     //FastTag Details
                     if (resultData != null && resultData.Tables[3].Rows.Count > 0)
                     {
@@ -606,7 +606,6 @@ namespace FleetTrans.Repository
                             });
                         }
                     }
-
                     //Driver Exp Details
                     if (resultData != null && resultData.Tables[4].Rows.Count > 0)
                     {
@@ -621,8 +620,6 @@ namespace FleetTrans.Repository
                             });
                         }
                     }
-
-
                     //Company Exp Details
                     if (resultData != null && resultData.Tables[5].Rows.Count > 0)
                     {
@@ -635,6 +632,21 @@ namespace FleetTrans.Repository
                                 ExpParticulars = Convert.ToString(resultData.Tables[5].Rows[i]["ExpParticulars"]),
                                 ExpAmt = Convert.ToString(resultData.Tables[5].Rows[i]["ExpAmt"]),
 
+                            });
+                        }
+                    }
+                    if (resultData != null && resultData.Tables[6].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < resultData.Tables[6].Rows.Count; i++)
+                        {
+                            tripSheetInnerGridList.AdblueList.Add(new AdblueDetails
+                            {
+                                PmtId = Convert.ToString(resultData.Tables[6].Rows[i]["PmtId"]),
+                                IssueBranch = Convert.ToString(resultData.Tables[6].Rows[i]["IssueBranch"]),
+                                IssueDate = Convert.ToString(resultData.Tables[6].Rows[i]["IssueDate"]),
+                                IssueParticulars = Convert.ToString(resultData.Tables[6].Rows[i]["IssueParticulars"]),
+                                AdblueLtrs = Convert.ToString(resultData.Tables[6].Rows[i]["AdblueLtrs"]),
+                                AdblueAmt = Convert.ToString(resultData.Tables[6].Rows[i]["AdblueAmt"]),
                             });
                         }
                     }
@@ -661,6 +673,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@TripId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser", requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripMasterDelete", param);
 
@@ -755,7 +768,7 @@ namespace FleetTrans.Repository
                 {
 
 
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "DriverList_Select", null);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDriverList", null);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
@@ -853,6 +866,8 @@ namespace FleetTrans.Repository
                             new SqlParameter("@VehicleMasterID", request.FilterStr),
                             new SqlParameter("@TripNo", request.FilterStr1),
                             new SqlParameter("@YearID", request.FilterStr2),
+                            new SqlParameter("@DriverMasterId", request.FilterStr3),
+                            new SqlParameter("@StmtDate", request.Search),
                         };
 
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_GetTripOpeningBal", param);
@@ -911,7 +926,6 @@ namespace FleetTrans.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> TripMasterGSafeSave(TripMasterModel tripMasterModel)
         {
             ResponseModel responseModel = new();
@@ -935,6 +949,7 @@ namespace FleetTrans.Repository
                             new SqlParameter("@EndDate" , tripMasterModel.EndDate),
                             new SqlParameter("@StmtDate" , tripMasterModel.StmtDate),
                             new SqlParameter("@TripStatus" , tripMasterModel.TripStatus),
+                            new SqlParameter("@TripType" , tripMasterModel.TripType),
                             new SqlParameter("@DriverMasterID" , tripMasterModel.DriverMasterID),
                             new SqlParameter("@DefinedMileage" , tripMasterModel.DefinedMileage),
                             new SqlParameter("@ClosingKMR" , tripMasterModel.ClosingKMR),
@@ -946,9 +961,12 @@ namespace FleetTrans.Repository
                             new SqlParameter("@DieselPassedAmt" , tripMasterModel.DieselPassedAmt),
                             new SqlParameter("@OpBalDriver" , tripMasterModel.OpBalDriver),
                             new SqlParameter("@PaidDriverAdvance" , tripMasterModel.PaidDriverAdvance),
+                            new SqlParameter("@TotalAdblueExp" , tripMasterModel.TotalAdblueExp),
                             new SqlParameter("@FreightCollByDriver" , tripMasterModel.FreightCollByDriver),
                             new SqlParameter("@ExpensesByDriver" , tripMasterModel.ExpensesByDriver),
                             new SqlParameter("@BhattaAmt" , tripMasterModel.BhattaAmt),
+                            new SqlParameter("@TotalLoading" , tripMasterModel.TotalLoading),
+                            new SqlParameter("@TotalUnloading" , tripMasterModel.TotalUnloading),
                             new SqlParameter("@OnTimeIncentiveAmt" , tripMasterModel.OnTimeIncentiveAmt),
                             new SqlParameter("@MultiDelIncentiveAmt" , tripMasterModel.MultiDelIncentiveAmt),
                             new SqlParameter("@PenaltyChargedToDr" , tripMasterModel.PenaltyChargedToDr),
@@ -959,6 +977,7 @@ namespace FleetTrans.Repository
                             new SqlParameter("@PaidToDriver" , tripMasterModel.PaidToDriver),                            
                             new SqlParameter("@NetTripBalance" , tripMasterModel.NetTripBalance),
                             new SqlParameter("@FastagAmount" , tripMasterModel.FastagAmount),
+                            new SqlParameter("@ExpensesByComp" , tripMasterModel.ExpensesByComp),
                             new SqlParameter("@TripTotalFreight" , tripMasterModel.TripTotalFreight),
                             new SqlParameter("@TripTotalExpenses" , tripMasterModel.TripTotalExpenses),
                             new SqlParameter("@TripCloseDt" , tripMasterModel.TripCloseDt),
@@ -1010,6 +1029,7 @@ namespace FleetTrans.Repository
                                 SqlParameter[] paramdr =
                                 {
                                     new SqlParameter("@TripId",         MasterID),
+                                    new SqlParameter("@RefTbl",         tripMasterModel.RouteList[i].RefTbl),
                                     new SqlParameter("@ChallanId",      tripMasterModel.RouteList[i].LoadId),
                                     new SqlParameter("@ChallanNo",      tripMasterModel.RouteList[i].LoadMemoNo),
                                     new SqlParameter("@FromPlace",      tripMasterModel.RouteList[i].LoadingFrom),
@@ -1018,6 +1038,8 @@ namespace FleetTrans.Repository
                                     new SqlParameter("@UnloadWt",       tripMasterModel.RouteList[i].UnloadWt),
                                     new SqlParameter("@ExtDetention",   tripMasterModel.RouteList[i].ExtDetention),
                                     new SqlParameter("@TotalHire",      tripMasterModel.RouteList[i].HireAmt),
+                                    new SqlParameter("@AmtLd",          tripMasterModel.RouteList[i].AmtLd),
+                                    new SqlParameter("@AmtUnLd",        tripMasterModel.RouteList[i].AmtUnLd),
                                     new SqlParameter("@ReportDate",     tripMasterModel.RouteList[i].ReportDate),
                                     new SqlParameter("@UnloadDate",     tripMasterModel.RouteList[i].UnloadDate),
                                     new SqlParameter("@DetenDays",      tripMasterModel.RouteList[i].DetenDays),
@@ -1132,6 +1154,35 @@ namespace FleetTrans.Repository
 
                                 };
                                 var statusDatadr = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripCmpExpDetailsSave", paramcmp);
+
+                                if (statusDatadr != null && statusDatadr.Tables[0].Rows.Count > 0)
+                                {
+                                    responseModel.Status = Convert.ToBoolean(statusDatadr.Tables[0].Rows[0]["Status"]);
+                                    responseModel.Message = Convert.ToString(statusDatadr.Tables[0].Rows[0]["Message"]);
+                                    if (!responseModel.Status)
+                                    {
+                                        i = tripMasterModel.CmpExpList.Count;
+                                        transaction.Rollback();
+                                    }
+                                }
+                            }
+                        }
+                        if (responseModel.Status)
+                        {
+                            for (int i = 0; i < tripMasterModel.AdblueList.Count; i++)
+                            {
+                                SqlParameter[] paramcmp =
+                                {
+                                    new SqlParameter("@TripId",     MasterID),
+                                    new SqlParameter("@PmtId", tripMasterModel.AdblueList[i].PmtId),
+                                    new SqlParameter("@IssueBranch",  tripMasterModel.AdblueList[i].IssueBranch),
+                                    new SqlParameter("@IssueDate",  tripMasterModel.AdblueList[i].IssueDate),
+                                    new SqlParameter("@IssueParticulars",  tripMasterModel.AdblueList[i].IssueParticulars),
+                                    new SqlParameter("@AdblueLtrs",  tripMasterModel.AdblueList[i].AdblueLtrs),
+                                    new SqlParameter("@AdblueAmt",  tripMasterModel.AdblueList[i].AdblueAmt),
+
+                                };
+                                var statusDatadr = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripAdblueSave", paramcmp);
 
                                 if (statusDatadr != null && statusDatadr.Tables[0].Rows.Count > 0)
                                 {

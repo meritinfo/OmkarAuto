@@ -1,0 +1,68 @@
+AUTO WORKSHOP MANAGEMENT SYSTEM - NOTES
+
+1.  JOB CARD MODULE
+
+-   Display all jobs as visual job cards Fields:
+-   Job Card Number
+-   Customer Name
+-   Vehicle / Machine Details
+-   Assigned Mechanic
+-   Priority Level (High, Medium, Low)
+-   Current Status (Inspection, Parts Approval, Maintenance, Completed)
+-   Date Created
+-   Estimated Completion Date
+-   Total Cost
+
+2.  MECHANIC PERFORMANCE MODULE Metrics:
+
+-   Total Jobs Assigned
+-   Completed Jobs
+-   Pending Jobs
+-   Average Completion Time
+-   Customer Rating
+-   Repeat Issues Count
+-   Productivity Score
+
+3.  CUSTOMER NOTIFICATIONS
+-   Status Change Alerts
+-   Approval Reminders
+
+4.  ATTACHMENTS MODULE
+
+-   Upload Images
+-   Upload Videos
+-   Before Repair Photos
+-   After Repair Photos
+
+
+5.  SEARCH & FILTERS Search:
+
+-   Customer Name
+-   Vehicle Number
+
+Filters: - Mechanic - Status - Date Range
+
+-   Advanced Dashboard
+
+6.  INVENTORY MODULE Suggested Features:
+
+-   Parts Stock Management
+-   Stock In / Stock Out
+-   Low Stock Alerts
+-   Supplier Management
+-   Purchase Orders
+-   Parts Usage History
+-   Inventory Valuation
+
+ADDITIONAL RECOMMENDATIONS
+
+Cost Breakdown: - Labour Cost - Parts Cost - Tax - Discount - Final
+Total
+
+Reports: - Daily Revenue - Monthly Revenue - Mechanic Performance
+Report - Parts Consumption Report - Pending Jobs Report
+
+
+
+Dashboard : - Total Open Jobs - Jobs Completed Today - Revenue
+Today - Top Mechanic - Low Stock Items - Customer Satisfaction Rating

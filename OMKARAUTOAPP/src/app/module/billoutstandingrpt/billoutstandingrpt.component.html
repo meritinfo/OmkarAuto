@@ -53,10 +53,21 @@
                                 </div>
                             </div>    
                         </div>
-                        <div class="row">
+                        <div class="row">                              
+                            <div class="col-lg-2">
+                                <div class="mb-4">
+                                    <label for="formrow-inputCity">Customer Type</label>
+                                    <select class="form-control form-select ng-pristine ng-touched"
+                                    (change)="onChangeCust()" formControlName="custType">
+                                        <option value="CK">ALL</option>
+                                        <option value="C">Freight Customers</option>
+                                        <option value="K">Fleet Customers</option>
+                                    </select>
+                                </div>
+                            </div>       
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="formrow-inputCity">Party</label>
+                                    <label for="formrow-inputCity">Party </label>
                                     <div class="ng-autocomplete">
                                         <ng-autocomplete [data]="partyList"
                                             [searchKeyword]="keywordLocation"  
@@ -137,8 +148,10 @@
                                     <input numbersonly autocomplete="off" class="form-control" 
                                     formControlName="age5" maxlength="3">
                                 </div>
-                            </div>          
-                            <div class="col-md-3">
+                            </div>  
+                        </div>
+                        <div class="row">        
+                            <div class="col-md-5">
                                 <div class="mb-3">
                                     <label for="formrow-inputCity">Report Type</label>
                                     <select class="form-control form-select ng-pristine ng-touched"formControlName="rptType" >
@@ -149,19 +162,23 @@
                                         <option value="OS">OutStanding Summary</option>
                                         <option value="OD">OutStanding Detail</option>    
                                         <option value="ODL">OutStanding Detail With LR</option>    
-                                        <option value="ODP">OutStanding Detail Party</option>                                    
+                                        <option value="ODP">OutStanding Detail Party</option>      
+                                        <option value="ODPL">OutStanding Dtl Party Location</option>   
+                                        <option value="ODPS">OutStanding Dtl Party Submit Location</option>  
+                                        <option value="ODLS">OutStanding Dtl Submit Location With LR</option>  
+                                        <option value="OSPS">OutStanding Summ Party Submit Location</option>                                    
                                     </select>
                                 </div>
                             </div>    
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary" 
+                                    <button class="btn btn-primary" id="searchBtn" 
                                         (click)="getShowDetails()"><span>Show Details</span></button>
                                 </div>
                             </div>
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary" 
+                                    <button class="btn btn-primary"  id="searchBtn" 
                                         (click)="getRptExcel()"><span>Download Excel</span></button>
                                 </div>
                             </div>

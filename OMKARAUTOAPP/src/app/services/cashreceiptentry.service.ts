@@ -4,6 +4,7 @@ import { bankreceiptentrymodel } from '../models/bankreceiptentrymodel';
 import { Bankdocnofiltermodel } from 'src/app/models/bankdocnofiltermodel';
 import { Responsemodel } from '../models/responsemodel';
 import { Requestmodel } from '../models/requestmodel';
+import { Reportmodel } from '../models/reportmodel';
 import { Observable } from 'rxjs';
 import { Cashbankfiltermodel } from 'src/app/models/cashbankfiltermodel';
 import { Constants } from '../common/constants';
@@ -65,4 +66,19 @@ export class CashReceiptEntryService {
   checkSubLedgerExists(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/CheckSubLedgerExists', req, this.httpOptions);
   }  
+  getFinDocSeries(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetFinDocSeries', null, this.httpOptions);
+  }
+
+  getFinDocType(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FinTrans/GetFinDocType', null, this.httpOptions);
+  }
+
+  finDocReIndexUpdate(user: bankreceiptentrymodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/FinDocReIndexUpdate', user, this.httpOptions);
+  }
+
+   getReconTrialBalRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+      return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinTrans/GetReconTrialBalRptExcel', filter, this.httpOptions);
+    } 
 }

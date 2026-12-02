@@ -172,6 +172,7 @@
                                             [searchKeyword]="keywordLocation" 
                                             (inputChanged)='onChangeSearch($event)'
                                             (inputFocused)='onFocused($event)' 
+                                            (selected)='selectFromEvent($event)'
                                             [itemTemplate]="itemTemplate"
                                             [notFoundTemplate]="notFoundTemplate" 
                                             [customFilter]="startWithFilter"
@@ -195,6 +196,7 @@
                                             [searchKeyword]="keywordLocation"  
                                             (inputChanged)='onChangeSearch($event)'
                                             (inputFocused)='onFocused($event)' 
+                                            (selected)='selectToEvent($event)'
                                             [itemTemplate]="itemTemplate"
                                             [notFoundTemplate]="notFoundTemplate" 
                                             [customFilter]="startWithFilter"
@@ -232,7 +234,7 @@
                                 </div>
                             </div>
                             <div class="col-lg-2">
-                                <div class="mb-3"><label for="formrow-inputZip">Invoice No</label><span style="color: red">*</span>
+                                <div class="mb-3"><label for="formrow-inputZip">INV/STN/C Note No</label><span style="color: red">*</span>
                                     <input type="text" id="formrow-inputCity" class="form-control"  
                                         formControlName="invoiceNo" (change)="fillgrid()"
                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['invoiceNo'].invalid) }">
@@ -248,7 +250,7 @@
                             </div>
                             <div class="col-lg-2">
                                 <div class="mb-3">
-                                    <label for="formrow-inputState">Invoice Date</label><span style="color: red">*</span>
+                                    <label for="formrow-inputState">INV/STN/C Note Dt</label><span style="color: red">*</span>
                                     <input type="date" autoclose="false"   (change)="fillgrid()"
                                         formControlName="invoiceDate" max="{{maxDate}}" class="form-control"
                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['invoiceDate'].invalid) }">
@@ -258,26 +260,39 @@
                         <div class="row">
                             <div class="col-lg-2">
                                 <div class="mb-3">
-                                    <label for="formrow-inputZip">PO No</label>
+                                    <label for="formrow-inputZip">Indent/DC No</label>
+                                    <input uppercaseonly class="form-control" formControlName="deliveryNo">
+                                </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="mb-3">
+                                    <label for="formrow-inputState">Indent/DC Date</label>
+                                    <input type="date" autoclose="false" 
+                                        formControlName="deliveryDt" max="{{maxDate}}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="mb-3">
+                                    <label for="formrow-inputZip">PO/STO No</label>
                                     <input uppercaseonly class="form-control" formControlName="poNo">
                                 </div>
                             </div>
                             <div class="col-lg-2">
                                 <div class="mb-3">
-                                    <label for="formrow-inputState">PO Date</label>
+                                    <label for="formrow-inputState">PO/STO Date</label>
                                     <input type="date" autoclose="false" 
                                         formControlName="poDt" max="{{maxDate}}" class="form-control">
                                 </div>
                             </div>
                             <div class="col-lg-2">
                                 <div class="mb-3">
-                                    <label for="formrow-inputZip">Bid No</label>
+                                    <label for="formrow-inputZip">GRN/Bid No</label>
                                     <input uppercaseonly class="form-control" formControlName="privateMark">
                                 </div>
                             </div>
                             <div class="col-lg-2">
                                 <div class="mb-3">
-                                    <label for="formrow-inputZip">Work Period</label>
+                                    <label for="formrow-inputZip">Work Period/GAN</label>
                                     <input uppercaseonly class="form-control" formControlName="workPeriod">
                                 </div>
                             </div>
@@ -286,7 +301,7 @@
                             <div class="col-lg-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                        <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                             <tr>
                                                 <td class="col-lg-2">
                                                     <label for="formrow-inputZip">
@@ -305,17 +320,17 @@
                                                 </td>
                                                 <td class="col-lg-2">
                                                     <label for="formrow-inputZip">
-                                                        <h6>Invoice No<span style="color: red">*</span>  </h6>
+                                                        <h6>Invoice No</h6>
                                                     </label>
                                                 </td>
                                                 <td class="col-lg-2">
                                                     <label for="formrow-inputZip">
-                                                        <h6>Inv Date<span style="color: red">*</span>  </h6>
+                                                        <h6>Inv Date </h6>
                                                     </label>
                                                 </td>
                                                 <td class="col-lg-1">
                                                     <label for="formrow-inputZip">
-                                                        <h6>Inv Value<span style="color: red">*</span>  </h6>
+                                                        <h6>Inv Value  </h6>
                                                     </label>
                                                 </td>
                                                 <td class="col-lg-1"></td>
@@ -476,7 +491,7 @@
                                 <div class="mb-3">
                                     <label for="formrow-inputZip">Consignee: </label>
                                     <div class="ng-autocomplete">
-                                        <ng-autocomplete [data]="cnorCneeList" 
+                                        <ng-autocomplete [data]="cneeList" 
                                             formControlName="cneeId"
                                             (selected)='selectCneeEvent($event)'
                                             [searchKeyword]="keywordLocation"
@@ -603,6 +618,18 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-lg-3">
+                                <div class="mb-3">
+                                    <label for="formrow-inputZip">Delivery Type</label><span style="color: red">*</span>
+                                    <select formControlName="delTypeId"
+                                        class="form-control form-select ng-pristine ng-touched"
+                                        [ngClass]="{ 'is-invalid': formSubmitted && (f['delTypeId'].invalid) }">
+                                        <option *ngFor="let dl of deliveryList" value={{dl.dataId}}>
+                                            {{dl.dataName}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                         <div class="row">                                                     
                             <div class="col-lg-2">
@@ -679,6 +706,13 @@
                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['noPackages'].invalid) }">
                                 </div>
                             </div>
+                            <div class="col-lg-2">
+                                <div class="mb-3">
+                                    <label for="formrow-inputZip">KOT Pkgs</label>
+                                    <input numbersonly autocomplete="off" autoclose="false" formControlName="kot_Pkgs"  
+                                        class="form-control">
+                                </div>
+                            </div>
                         </div>        
                         <div class="row">                    
                             <div class="col-lg-5">
@@ -728,6 +762,7 @@
                                     <label for="formrow-inputZip">Rate Type</label><span style="color: red">*</span>
                                     <select formControlName="rateType"
                                         class="form-control form-select ng-pristine ng-touched"
+                                        (change)="getRateMethod($event)"
                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['rateType'].invalid) }">
                                         <option *ngFor="let rate of rateList" value={{rate.dataId}}>
                                             {{rate.dataName}}

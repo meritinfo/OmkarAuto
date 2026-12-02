@@ -300,6 +300,7 @@ namespace FreightMasters.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@MasterId", request.strRequest),
+                            new SqlParameter("@LoggedInUser",  request.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_AddCostRecEntryDelete", param);
 

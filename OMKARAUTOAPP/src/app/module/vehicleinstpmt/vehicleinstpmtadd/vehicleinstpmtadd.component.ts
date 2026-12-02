@@ -271,7 +271,7 @@ export class VehicleinstpmtaddComponent {
   }
 
   startWithFilter = function (vehicleList: Dropdownmodel[], query: string): any[] {
-    return vehicleList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return vehicleList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -296,7 +296,7 @@ export class VehicleinstpmtaddComponent {
       this.formUser.controls['cheqDate'].disable();
     } 
     
-    if(selectedValue=='M') {selectedValue = 'C'}
+    if(selectedValue=='C') {selectedValue = 'M'}
 
     this.getMainAcList(selectedValue);   
   }
@@ -391,7 +391,7 @@ export class VehicleinstpmtaddComponent {
     this.vehicleinstpmtmodel.vehicleMasterid = selectedDataValue.vehicleMasterid.dataId;
     this.vehicleinstpmtmodel.instId = selectedDataValue.instId;
     this.vehicleinstpmtmodel.priAmt = selectedDataValue.priAmt;
-    this.vehicleinstpmtmodel.intAmt = selectedDataValue.intAmt;
+    this.vehicleinstpmtmodel.intAmt = selectedDataValue.intAmt==""?"0":selectedDataValue.intAmt.toString();
     this.vehicleinstpmtmodel.totAmt = selectedDataValue.totAmt;
     this.vehicleinstpmtmodel.remarks = selectedDataValue.remarks.toString().toUpperCase();
     this.vehicleinstpmtmodel.pmtType = selectedDataValue.pmtType;

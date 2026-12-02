@@ -36,6 +36,18 @@
         public string? BalPaid { get; set; }
         public string? BalDed { get; set; }
         public string? BalDue { get; set; }
-
+        //public string? VerifiedYN { get; set; }
+        //public string? VerifiedDate { get; set; }
+        //public string? VerifiedBy { get; set; }
+        //public string? ApprovedYN { get; set; }
+        //public string? ApprovedDate { get; set; }
+        //public string? ApprovedBy { get; set; }
+        //public string? DownloadYN { get; set; }
+        //public string? DownloadDate { get; set; }
+        //public string? DownloadBy { get; set; }
+        public string? BankDoneYN { get; set; }
+        //public string? BankDoneDate { get; set; }
+        //public string? BankDoneBy { get; set; }
+        public bool Selected { get; set; }
     }
 }

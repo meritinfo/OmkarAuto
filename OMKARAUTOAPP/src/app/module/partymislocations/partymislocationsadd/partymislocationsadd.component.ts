@@ -162,8 +162,10 @@ export class PartymislocationsaddComponent {
     });
   }
 
-  addItem(i: number): void {    
-    if (this.formRatesArray.value[i].locationId != "" ) {
+  addItem(i: number): void {  
+      var selectedDataValue = this.formUser.getRawValue();
+  
+    if (selectedDataValue.arrayList[i].locationId != "" ) {
       this.formRatesArray.push(this.createMisArray());
     } 
     else {
@@ -192,7 +194,7 @@ export class PartymislocationsaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getLocationList(): void {

@@ -41,7 +41,7 @@ export class FleetloadentryaddComponent {
   locationList: Dropdownmodel[] = [];
   vehicleList : Dropdownmodel[] = [];
   branchList  : Dropdownmodel[] = [];
-  ccList : Dropdownmodel[] = [];
+  cneeList : Dropdownmodel[] = [];
   cnorList : Dropdownmodel[] = [];
   productList : Dropdownmodel[] = [];
   creditAcList : Dropdownmodel[] = [];
@@ -118,15 +118,12 @@ export class FleetloadentryaddComponent {
     
     this.fromDate = this.minDate ;
     
-    this.sharedService.loading = true;   
+    this.sharedService.loading = true;  
     this.getLocationList();
     this.getBranchList();
     this.getVehicleNoList();
     this.getProductList();
-    this.getCneeCnorList();
-    this.getCnorList();
     this.getCreditAcList();
-    this.chkMandatoryRequired("loadMemoNo");
 
     this.selectedFleetLoadEntryDetails = this.fleetLoadEntryService.getFleetLoadEntryDetails();
     this.formFleetLoad = this.formBuilder.group({   
@@ -168,16 +165,37 @@ export class FleetloadentryaddComponent {
       extrasNarr: new FormControl('',),
       miscNarr: new FormControl('',),
       othersNarr: new FormControl('',),
+      loadingReportDate : new FormControl(this.loginDate,),
+      despatchDate : new FormControl(this.loginDate,),
+      unLoadingReportDate : new FormControl('',),
+      deliveryDate : new FormControl('',),
     });
 
+    this.chkMandatoryRequired("loadMemoNo"); 
+    this.chkMandatoryRequired("productId"); 
+    this.chkMandatoryRequired("qtyWt");
+    this.chkMandatoryRequired("qtyPkgs");     
+    this.chkMandatoryRequired("consignorName");
+    this.chkMandatoryRequired("consigneeName");
+    this.chkMandatoryRequired("hireAmt");
+    this.chkMandatoryRequired("loadingReportDate");
+    this.chkMandatoryRequired("despatchDate");
+    this.chkMandatoryRequired("unLoadingReportDate");
+    this.chkMandatoryRequired("deliveryDate");
+
+    this.getLoadMemoNo();
+    if (this.selectedFleetLoadEntryDetails.loadId != '') {
+      this.getCnorList(this.selectedFleetLoadEntryDetails.fromPlace);
+      this.getCneeList(this.selectedFleetLoadEntryDetails.toPlace);
+    }
     setTimeout(() => {
       this.formFleetLoad.controls['loadBranch'].disable();  
-        this.formFleetLoad.controls['gtotalRs'].disable();  
+      this.formFleetLoad.controls['gtotalRs'].disable();  
       this.formFleetLoad.controls['subTotalRs'].disable();  
-      
 
       if (this.selectedFleetLoadEntryDetails.loadId != '') {
-        this.formFleetLoad.patchValue(this.selectedFleetLoadEntryDetails);    
+        this.formFleetLoad.controls['loadMemoNo'].disable();     
+        this.formFleetLoad.patchValue(this.selectedFleetLoadEntryDetails); 
         this.uploadedAttach = Constants.UploadFolderPath + 'loadmemo/' + this.selectedFleetLoadEntryDetails.attachMemocopy;
         this.formFleetLoad.patchValue({        
           loadDate: this.commonService.formatDate(this.selectedFleetLoadEntryDetails.loadDate),
@@ -185,21 +203,28 @@ export class FleetloadentryaddComponent {
           loadingTo: this.locationList.find(e => e.dataId == this.selectedFleetLoadEntryDetails.loadingTo),
           vehicleMasterId: this.vehicleList.find(e => e.dataId == this.selectedFleetLoadEntryDetails.vehicleMasterId),
           loadFor: this.creditAcList.find(e => e.dataId == this.selectedFleetLoadEntryDetails.loadFor),
+          loadingReportDate : this.commonService.formatDate(this.selectedFleetLoadEntryDetails.loadingReportDate ),
+          despatchDate  : this.commonService.formatDate(this.selectedFleetLoadEntryDetails.despatchDate),
+          unLoadingReportDate   : this.commonService.formatDate(this.selectedFleetLoadEntryDetails.unLoadingReportDate),
+          deliveryDate    : this.commonService.formatDate(this.selectedFleetLoadEntryDetails.deliveryDate ),
         });
         this.editMode = true;
         this.createdBy = this.selectedFleetLoadEntryDetails.createdBy + " " + this.selectedFleetLoadEntryDetails.createdDate;
         this.modifiedBy = this.selectedFleetLoadEntryDetails.modifiedBy + " " + this.selectedFleetLoadEntryDetails.modifiedDate; 
         this.formFleetLoad.controls['loadType'].disable();  
         //if(this.selectedFleetLoadEntryDetails.loadType == "E"||this.selectedFleetLoadEntryDetails.loadType == "M"){
-        if(this.selectedFleetLoadEntryDetails.loadType == "E"){
+        if(this.selectedFleetLoadEntryDetails.loadType == "E"){ 
+          this.formFleetLoad.controls['consignorName'].clearValidators();   
+          this.formFleetLoad.controls['consigneeName'].clearValidators();
+          this.formFleetLoad.controls['productId'].clearValidators();     
+          this.formFleetLoad.controls['consignorName'].updateValueAndValidity();   
+          this.formFleetLoad.controls['consigneeName'].updateValueAndValidity();    
+          this.formFleetLoad.controls['productId'].updateValueAndValidity();   
           this.formFleetLoad.controls['qtyWt'].clearValidators();
           this.formFleetLoad.controls['qtyPkgs'].clearValidators(); 
           this.formFleetLoad.controls['hireAmt'].clearValidators();  
           this.formFleetLoad.controls['loadFor'].clearValidators();   
           this.formFleetLoad.controls['loadMemoNo'].clearValidators();   
-          this.formFleetLoad.controls['consignorName'].clearValidators();   
-          this.formFleetLoad.controls['consigneeName'].clearValidators();  
-          this.formFleetLoad.controls['productId'].clearValidators();     
     
           this.formFleetLoad.patchValue({
             qtyWt : 0,
@@ -208,29 +233,86 @@ export class FleetloadentryaddComponent {
           });
         }
         else{      
+          this.chkMandatoryRequired("consignorName");
+          this.chkMandatoryRequired("consigneeName");
+          this.chkMandatoryRequired("productId");
           this.formFleetLoad.controls['qtyWt'].setValidators([Validators.required]);
           this.formFleetLoad.controls['qtyPkgs'].setValidators([Validators.required]);
           this.formFleetLoad.controls['hireAmt'].setValidators([Validators.required]);
           this.formFleetLoad.controls['loadFor'].setValidators([Validators.required]);
           this.formFleetLoad.controls['loadMemoNo'].setValidators([Validators.required]);
-          this.formFleetLoad.controls['consignorName'].setValidators([Validators.required]);
-          this.formFleetLoad.controls['consigneeName'].setValidators([Validators.required]);
-          this.formFleetLoad.controls['productId'].setValidators([Validators.required]);
         }
         this.formFleetLoad.controls['qtyWt'].updateValueAndValidity();    
         this.formFleetLoad.controls['qtyPkgs'].updateValueAndValidity();    
         this.formFleetLoad.controls['hireAmt'].updateValueAndValidity();   
         this.formFleetLoad.controls['loadFor'].updateValueAndValidity();   
-        this.formFleetLoad.controls['loadMemoNo'].updateValueAndValidity();   
-        this.formFleetLoad.controls['consignorName'].updateValueAndValidity();   
-        this.formFleetLoad.controls['consigneeName'].updateValueAndValidity();  
-        this.formFleetLoad.controls['productId'].updateValueAndValidity();  
+        this.formFleetLoad.controls['loadMemoNo'].updateValueAndValidity(); 
       }    
     }, 2000);
     this.sharedService.loading = false;
   }
 
   get f() { return this.formFleetLoad.controls; }
+
+  
+  getLoadMemoNo() {
+    var selectedData = this.formFleetLoad.getRawValue();
+    this.requestmodel.strRequest = "FLM"
+    if (selectedData.loadBranch == ""){
+      this.requestmodel.strRequest1 = this.branch;
+    }
+    else{
+      this.requestmodel.strRequest1 = selectedData.loadBranch;
+    }
+    this.requestmodel.strRequest2 = this.year;
+    this.requestmodel.strRequest3 = "";
+
+    this.commonService.getDocAutoGenNo(this.requestmodel).subscribe((res: Responsemodel) => {
+    //this.lrentryService.getLrNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+      if (this.responseDetails.status) {
+        this.formFleetLoad.patchValue({
+          loadMemoNo: this.responseDetails.message
+        });
+      }
+     else{
+        this.toasterService.warning(this.responseDetails.message);
+      }
+    });
+  }
+
+  
+
+  chkLoadMemoDuplicate(){
+    var selectedData = this.formFleetLoad.getRawValue();
+    if (selectedData.loadMemoNo==""){
+      this.toasterService.warning("Load Memo No should not be Blank");
+      return;
+    }
+    else{      
+      this.requestmodel.strRequest  = "FLM";
+      this.requestmodel.strRequest1 = selectedData.loadBranch;
+      this.requestmodel.strRequest2 = this.year;
+      this.requestmodel.strRequest3 = "";
+      this.requestmodel.strRequest4 = selectedData.loadMemoNo;
+      this.commonService.checkDuplicateDocNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      // this.requestmodel.strRequest = selectedData.bookingPlace;
+      // this.requestmodel.strRequest1 = selectedData.gcNoteNo;
+      // this.requestmodel.strRequest2 = "";
+      //this.lrentryService.checkDuplicateLr(this.requestmodel).subscribe((res: Responsemodel) => {
+        this.responseDetails = res;
+        if (this.responseDetails.status) {
+          //ignore
+        }
+        else{
+          this.toasterService.warning(this.responseDetails.message);
+          this.formFleetLoad.patchValue({
+            loadMemoNo:"",
+          }); 
+        }
+      });
+    }   
+  }
 
   getCreditAcList(): void {
     //this.requestmodel.strRequest= 'B';
@@ -257,6 +339,9 @@ export class FleetloadentryaddComponent {
           this.formFleetLoad.controls[clm].clearValidators(); 
         }
         this.formFleetLoad.controls[clm].updateValueAndValidity(); 
+        if(res.message=="H"){
+          this.formFleetLoad.controls[clm].disable();
+        }
       };
     });
   }
@@ -266,17 +351,30 @@ export class FleetloadentryaddComponent {
       this.branchList = res;
     });
   }
-
-  getCneeCnorList(): void {
-    this.commonService.GetCneeCnorList().subscribe((res) => {
-      this.ccList = res;
-    });
+  
+  selectFromEvent(item: any) {
+    this.getCnorList(item.dataId);
   }
-    getCnorList(): void {
-    this.commonService.GetCnorList().subscribe((res) => {
+  selectToEvent(item: any) {
+    this.getCneeList(item.dataId);
+  }
+
+  getCnorList(br:string): void {
+    this.requestmodel.strRequest='R';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
       this.cnorList = res;
     });
   }
+
+  getCneeList(br:string): void {
+    this.requestmodel.strRequest = 'E';
+    this.requestmodel.strRequest1 = br;
+    this.commonService.GetCnorCneeList(this.requestmodel).subscribe((res) => {
+      this.cneeList = res;
+    });
+  }  
+
 
   getProductList(): void {
     this.commonService.getProductList().subscribe((res) => {
@@ -302,7 +400,7 @@ export class FleetloadentryaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
 
@@ -400,7 +498,7 @@ export class FleetloadentryaddComponent {
       this.formFleetLoad.controls['hireAmt'].clearValidators();
       this.formFleetLoad.controls['qtyWt'].clearValidators();
       this.formFleetLoad.controls['qtyPkgs'].clearValidators(); 
-     this.formFleetLoad.controls['loadMemoNo'].clearValidators(); 
+      this.formFleetLoad.controls['loadMemoNo'].clearValidators(); 
       
       this.formFleetLoad.patchValue({
         qtyWt : 0,
@@ -413,19 +511,13 @@ export class FleetloadentryaddComponent {
       this.formFleetLoad.controls['hireAmt'].updateValueAndValidity(); 
       this.formFleetLoad.controls['qtyWt'].updateValueAndValidity();    
       this.formFleetLoad.controls['qtyPkgs'].updateValueAndValidity(); 
-      this.formFleetLoad.controls['loadMemoNo'].updateValueAndValidity(); 
     }
     else{    
       this.formFleetLoad.controls['loadFor'].setValidators([Validators.required]);  
-       this.formFleetLoad.controls['loadMemoNo'].setValidators([Validators.required]);       
-      this.chkMandatoryRequired("consignorName");
-      this.chkMandatoryRequired("consigneeName");
-      this.chkMandatoryRequired("productId");
-      this.chkMandatoryRequired("hireAmt");
-      this.chkMandatoryRequired("qtyPkgs");
-      this.chkMandatoryRequired("qtyWt");  
+      this.formFleetLoad.controls['loadMemoNo'].setValidators([Validators.required]);  
     }
-    this.formFleetLoad.controls['loadFor'].updateValueAndValidity();   
+    this.formFleetLoad.controls['loadFor'].updateValueAndValidity();  
+    this.formFleetLoad.controls['loadMemoNo'].updateValueAndValidity();  
   }
 
   exit(): void {
@@ -435,6 +527,7 @@ export class FleetloadentryaddComponent {
   deleteFleetLoadEntryForm(): void {
     if(this.selectedFleetLoadEntryDetails.loadId != '' ){
       this.requestmodel.strRequest = this.selectedFleetLoadEntryDetails.loadId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.fleetLoadEntryService.fleetLoadEntryDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -454,13 +547,19 @@ export class FleetloadentryaddComponent {
   //Submit user form details //
   submitFleetLoadEntryForm(): void {  
     if (this.formFleetLoad.invalid) {
-      this.toasterService.warning("Please Enter Mandatory Fields ");
+      this.toasterService.warning("Please enter mandatory fields");
+
       const controls = this.formFleetLoad.controls;
       for (const name in controls) {
         if (controls[name].invalid) {
-          this.toasterService.warning(name + " Fields is Invalid");   
+          // Convert camelCase key to readable format
+          const readableName = name.replace(/([A-Z])/g, ' $1');
+          const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
+
+          this.toasterService.warning(titleCaseName + " field is invalid");
         }
-      } 
+      }
+
       return;
     }
       
@@ -548,8 +647,10 @@ export class FleetloadentryaddComponent {
     this.fleetLoadEntryModel.extrasNarr = selectedDataVal.extrasNarr.toString().toUpperCase();
     this.fleetLoadEntryModel.miscNarr = selectedDataVal.miscNarr.toString().toUpperCase();
     this.fleetLoadEntryModel.othersNarr = selectedDataVal.othersNarr.toString().toUpperCase();
-
-
+    this.fleetLoadEntryModel.loadingReportDate  = selectedDataVal.loadingReportDate ;
+    this.fleetLoadEntryModel.unLoadingReportDate    = selectedDataVal.unLoadingReportDate   ;
+    this.fleetLoadEntryModel.despatchDate   = selectedDataVal.despatchDate  ;
+    this.fleetLoadEntryModel.deliveryDate    = selectedDataVal.deliveryDate   ;
     let formData = new FormData();
     formData.append('attach', this.attachmentInput.nativeElement.files[0]);
     formData.append('datadetails', JSON.stringify(this.fleetLoadEntryModel));

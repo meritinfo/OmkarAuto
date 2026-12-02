@@ -13,7 +13,14 @@ import { Dropdownmodel } from '../models/dropdownmodel';
   providedIn: 'root'
 })
 export class DprService {
-  httpOptions = {
+ httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
     headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
@@ -36,7 +43,7 @@ export class DprService {
   }
 
   dprSubmitted(dpr: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/DprMasterSave', dpr, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/DprMasterSave', dpr, this.httpformOptions);
   }
 
   getDprList(filter: Reportmodel): Observable<Dprlistmodel> {

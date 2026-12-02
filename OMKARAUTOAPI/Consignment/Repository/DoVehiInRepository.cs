@@ -1,21 +1,26 @@
 ﻿using Consignment.Models;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Shared.Models;
+using Shared.Repository;
 using SqlHelper.Models;
 using System.Data.SqlClient;
-using Shared.Models;
-using Newtonsoft.Json;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace Consignment.Repository
 {
     public class DoVehiInRepository : IDoVehiInRepository
     {
         private readonly IOptions<DBModel> dbconnection;
+        private ISharedRepository sharedRepository;
 
-        public DoVehiInRepository(IOptions<DBModel> _dbconnection)
+        public DoVehiInRepository(IOptions<DBModel> _dbconnection, ISharedRepository _sharedRepository)
         {
             dbconnection = _dbconnection;
+            sharedRepository = _sharedRepository;
         }
+
         public async Task<DoVehicleInListModel> GetDoVehicleInList(ReportRequestModel request)
         {
             DoVehicleInListModel dprMasterList = new();
@@ -291,7 +296,43 @@ namespace Consignment.Repository
             }
             return dos;
         }
-       
+        
+        public async Task<DoVehicleInModel> GetDoVehiDetailsApi(RequestModel request)
+        {
+            DoVehicleInModel dprVehi = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@TruckNo", request.strRequest)
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getVehicleDetails", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        dprVehi.OwnerName = Convert.ToString(dataSet.Tables[0].Rows[0]["OwnerName"]);
+                        dprVehi.PanNo = Convert.ToString(dataSet.Tables[0].Rows[0]["PanNo"]);
+                        dprVehi.Address1 = Convert.ToString(dataSet.Tables[0].Rows[0]["Address1"]);
+                        dprVehi.Address2 = Convert.ToString(dataSet.Tables[0].Rows[0]["Address2"]);
+                        dprVehi.MobileNo = Convert.ToString(dataSet.Tables[0].Rows[0]["MobileNo"]);
+                        dprVehi.InsuranceDt = Convert.ToString(dataSet.Tables[0].Rows[0]["InsuranceDt"]);
+                        dprVehi.PermitDt = Convert.ToString(dataSet.Tables[0].Rows[0]["NationalPermitDt"]);
+                        dprVehi.FitnessDt = Convert.ToString(dataSet.Tables[0].Rows[0]["FitnessDt"]);
+                    }
+                    else
+                    {
+                        dprVehi = await GetTruckDetails(request);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return dprVehi;
+        }
         public async Task<DoVehicleInModel> GetTruckDetails(RequestModel request)
         {
             DoVehicleInModel dprVehi = new();
@@ -300,25 +341,34 @@ namespace Consignment.Repository
             try
             {
 
-                string URL = "http://www.fcube.net/truckno/signzy/api.php";
+                //string URL = "http://www.fcube.net/truckno/signzy/api.php";
 
-                string urlParameters = "?vehicleNumber=" + request.strRequest + "";
+                //string urlParameters = "?vehicleNumber=" + request.strRequest + "";
 
-                HttpClient client = new()
-                {
-                    BaseAddress = new Uri(URL)
-                };
+                //HttpClient client = new()
+                //{
+                //    BaseAddress = new Uri(URL)
+                //};
 
-                client.DefaultRequestHeaders.Accept.Add(
-                    new MediaTypeWithQualityHeaderValue("application/json"));
+                //client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-                HttpResponseMessage response = client.GetAsync(urlParameters).Result;
+                //HttpResponseMessage response = client.GetAsync(urlParameters).Result;
+                var req = await sharedRepository.GetCompanyShortCode();
+                if (req != null) {
+                    request.strRequest2 = req.Message;
+                }
+
+                var baseurl = await sharedRepository.GetMisApiUrl();
+                string URL = baseurl.Message + "/GetTruckApiDetails";
+                using HttpClient client = new HttpClient();
+
+                HttpResponseMessage response = await client.PostAsJsonAsync(URL, request);
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadAsStringAsync();
 
                     var Truckmasterrt = JsonConvert.DeserializeObject<TruckmasterRt>(result);
-                    if (Truckmasterrt != null && Truckmasterrt.result!= null && Truckmasterrt.result.regNo.ToString() != "")
+                    if (Truckmasterrt != null && Truckmasterrt.result != null && Truckmasterrt.result.regNo.ToString() != "")
                     {
                         string stradr = Truckmasterrt.result.permanentAddress.ToString();
                         string[] stradrr = stradr.Split(',');
@@ -340,7 +390,7 @@ namespace Consignment.Repository
                         }
                         else if (stradrr.Length > 3)
                         {
-                            dprVehi.Address1 = stradrr[0].ToString() + ", " +stradrr[1].ToString();
+                            dprVehi.Address1 = stradrr[0].ToString() + ", " + stradrr[1].ToString();
                             dprVehi.Address2 = stradrr[2].ToString() + ", " + stradrr[3].ToString();
                         }
 
@@ -349,53 +399,53 @@ namespace Consignment.Repository
 
                         if (Truckmasterrt.result.rcExpiryDate.ToString() != "NA" || Truckmasterrt.result.rcExpiryDate.ToString() != "")
                             dprVehi.FitnessDt = Truckmasterrt.result.rcExpiryDate.ToString();
-                        if (Truckmasterrt.result.nationalPermitUpto.ToString() != "NA"|| Truckmasterrt.result.nationalPermitUpto.ToString() != "")
+                        if (Truckmasterrt.result.nationalPermitUpto.ToString() != "NA" || Truckmasterrt.result.nationalPermitUpto.ToString() != "")
                             dprVehi.PermitDt = Truckmasterrt.result.nationalPermitUpto.ToString();
-                        if (Truckmasterrt.result.vehicleInsuranceUpto.ToString() != "NA"|| Truckmasterrt.result.vehicleInsuranceUpto.ToString() != "")
+                        if (Truckmasterrt.result.vehicleInsuranceUpto.ToString() != "NA" || Truckmasterrt.result.vehicleInsuranceUpto.ToString() != "")
                             dprVehi.InsuranceDt = Truckmasterrt.result.vehicleInsuranceUpto.ToString();
-                        if (Truckmasterrt.result.regDate.ToString() != "NA"|| Truckmasterrt.result.regDate.ToString() != "")
-                            dprVehi.RegnDate = Truckmasterrt.result.regDate.ToString();
 
-                        dprVehi.ChasisNo = Truckmasterrt.result.chassis.ToString();
-                        dprVehi.EngineNo= Truckmasterrt.result.engine.ToString();
+
+                        var Chassino = Truckmasterrt.result.chassis.ToString();
+                        var Engineno = Truckmasterrt.result.engine.ToString();
                         var Model = Truckmasterrt.result.model.ToString();
+                        var RegDate = Truckmasterrt.result.regDate.ToString();
 
+                        var State = "";
 
                         if (Truckmasterrt.result.splitPermanentAddress.state[0][1].ToString() == "TG")
-                            dprVehi.StateCode = "TS";
+                            State = "TS";
                         else if (Truckmasterrt.result.splitPermanentAddress.state[0][1].ToString() == "UT")
-                            dprVehi.StateCode = "UK";
+                            State = "UK";
                         else if (Truckmasterrt.result.splitPermanentAddress.state[0][1].ToString() == "CT")
-                            dprVehi.StateCode = "CG";
+                            State = "CG";
                         else
-                            dprVehi.StateCode = Truckmasterrt.result.splitPermanentAddress.state[0][1].ToString();
+                            State = Truckmasterrt.result.splitPermanentAddress.state[0][1].ToString();
 
-                       dprVehi.PinCode = Truckmasterrt.result.splitPermanentAddress.pincode.ToString();
+                        var Pincode = Truckmasterrt.result.splitPermanentAddress.pincode.ToString();
 
                         var connection = new SqlConnection(dbconnection.Value.DBConnection);
                         connection.Open();
                         SqlTransaction transaction;
                         transaction = connection.BeginTransaction();
 
-                        var VehInsValidDate = dprVehi.InsuranceDt=="" ? "" : Convert.ToDateTime(dprVehi.InsuranceDt).ToString("yyyy-MM-dd");
-                        var VehFitValidDate = dprVehi.FitnessDt=="" ? "" : Convert.ToDateTime(dprVehi.FitnessDt).ToString("yyyy-MM-dd");
-                        var VehPermitValidDate = dprVehi.PermitDt=="" ? "" : Convert.ToDateTime(dprVehi.PermitDt).ToString("yyyy-MM-dd");
-                        var RegnDate = dprVehi.RegnDate=="" ? "" : Convert.ToDateTime(dprVehi.RegnDate).ToString("yyyy-MM-dd");
-                       
+                        var VehInsValidDate = dprVehi.InsuranceDt == "" ? "" : Convert.ToDateTime(dprVehi.InsuranceDt).ToString("yyyy-MM-dd");
+                        var VehFitValidDate = dprVehi.FitnessDt == "" ? "" : Convert.ToDateTime(dprVehi.FitnessDt).ToString("yyyy-MM-dd");
+                        var VehPermitValidDate = dprVehi.PermitDt == "" ? "" : Convert.ToDateTime(dprVehi.PermitDt).ToString("yyyy-MM-dd");
+                        RegDate = RegDate == "" ? "" : Convert.ToDateTime(RegDate).ToString("yyyy-MM-dd");
 
                         SqlParameter[] param =
                         {
                             new SqlParameter("@TruckNo",            request.strRequest),
-                            new SqlParameter("@RegnDate",           RegnDate),
+                            new SqlParameter("@RegnDate",           RegDate),
                             new SqlParameter("@OwnerName",          dprVehi.OwnerName),
                             new SqlParameter("@Address1",           dprVehi.Address1),
                             new SqlParameter("@Address2",           dprVehi.Address2),
-                            new SqlParameter("@StateCode",          dprVehi.StateCode),
-                            new SqlParameter("@PinCode",            dprVehi.PinCode),
+                            new SqlParameter("@StateCode",          State),
+                            new SqlParameter("@PinCode",            Pincode),
                             new SqlParameter("@PhoneNo",            dprVehi.MobileNo),
                             new SqlParameter("@MobileNo",           dprVehi.MobileNo),
-                            new SqlParameter("@ChasisNo",           dprVehi.ChasisNo),
-                            new SqlParameter("@EngineNo",           dprVehi.EngineNo),
+                            new SqlParameter("@ChasisNo",           Chassino),
+                            new SqlParameter("@EngineNo",           Engineno),
                             new SqlParameter("@Model",              Model),
                             new SqlParameter("@InsValidDate",       VehInsValidDate),
                             new SqlParameter("@FitValidDate",       VehFitValidDate),
@@ -403,12 +453,12 @@ namespace Consignment.Repository
                             new SqlParameter("@LoggedInUser",       request.strRequest1),
                         };
                         var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TruckDetailsSave", param);
-                        
+                        var DprId = "0";
+
                         if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                         {
                             responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
                             responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                            dprVehi.TruckID = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
                         }
                         if (responseModel.Status)
                         {

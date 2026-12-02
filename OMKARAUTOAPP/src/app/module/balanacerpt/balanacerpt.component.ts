@@ -132,6 +132,8 @@ export class BalanacerptComponent {
       branch :   new FormControl(''),
       balanceSheet :   new FormControl(''),
       profitLoss :   new FormControl(''),
+      inclUnBill:new FormControl(''),
+      oldFormat:new FormControl(''),
     }); 
 
     this.formFilter.controls["fromDate"].disable();
@@ -153,6 +155,7 @@ export class BalanacerptComponent {
     this.formFilter.patchValue({
       balanceSheet: "",
       profitLoss: "",
+      oldFormat:"",
       fromDate:this.minDate,
       toDate: this.maxDate
     });
@@ -298,6 +301,8 @@ export class BalanacerptComponent {
     this.filter.filterStr1    = this.year;
     this.filter.filterStr2    = selectedDataVal.balanceSheet?"Y":"N";
     this.filter.filterStr3    = selectedDataVal.profitLoss?"Y":"N";
+    this.filter.sortColumn        = selectedDataVal.inclUnBill?"Y":"N";    
+    this.filter.filterStr6 = selectedDataVal.oldFormat?"Y":"N";    
     if(selectedDataVal.rptType=="OP"){
       if(selectedDataVal.branch ==""){
         this.filter.filterStr4 = "OPC";
@@ -305,6 +310,7 @@ export class BalanacerptComponent {
       else{        
         this.filter.filterStr4 = "OPB";
       }
+      this.filter.filterStr6 = "";
     }
     if(selectedDataVal.rptType=="OD"){
       if(selectedDataVal.branch ==""){

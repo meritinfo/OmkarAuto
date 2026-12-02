@@ -385,7 +385,7 @@ export class TripmasterllpaddComponent {
   }
 
   startWithFilter = function (vehicleList: Dropdownmodel[], query: string): any[] {
-    return vehicleList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return vehicleList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };  
   
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -568,7 +568,7 @@ export class TripmasterllpaddComponent {
   refreshFrieght(){
     this.requestmodel.strRequest= this.selectedTripSheetDetails.tripId;
     var tripTotalFreight = 0;    
-
+    this.formRouteArray.clear();
     this.tripSheetService.getTripMasterInnerGridRefreshList(this.requestmodel).subscribe((res: Tripmastermodel) => {     
       for (let i = 0; i < res.routeList.length; i++) {
         this.formRouteArray.push(this.createRouteArray());
@@ -757,7 +757,8 @@ export class TripmasterllpaddComponent {
   }
 
   deleteTripsheetForm(): void {
-    this.requestmodel.strRequest =this.selectedTripSheetDetails.tripId;
+    this.requestmodel.strRequest =this.selectedTripSheetDetails.tripId;;
+    this.requestmodel.strRequest1 = this.loggedInUserID;
     if (confirm("Are you sure, you want to delete this?")) {
       this.tripSheetService.tripMasterDetailsLlpDelete(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
@@ -831,9 +832,10 @@ export class TripmasterllpaddComponent {
   }
 
   addItem(index: number): void { 
-    if (this.formDrExpTypeArray.value[index].expId != "" && 
-      this.formDrExpTypeArray.value[index].expParticulars != "" && 
-      this.formDrExpTypeArray.value[index].expAmt != "" ) {
+     var selectedDataValue = this.formTripsheet.getRawValue();
+    if (selectedDataValue.arrayList[index].expId != "" && 
+      selectedDataValue.arrayList[index].expParticulars != "" && 
+      selectedDataValue.arrayList[index].expAmt != "" ) {
       this.formDrExpTypeArray.push(this.createTripDrExpArray());      
     } 
     else {
@@ -850,8 +852,9 @@ export class TripmasterllpaddComponent {
   }
 
   addFastItem(index: number): void { 
-    if (this.formFasttagArray.value[index].transDate != "" && 
-      this.formFasttagArray.value[index].ftAmount != "" ) {
+    var selectedDataValue = this.formTripsheet.getRawValue();
+    if (selectedDataValue.fasttagList[index].transDate != "" && 
+      selectedDataValue.fasttagList[index].ftAmount != "" ) {
       this.formFasttagArray.push(this.createFasttagArray());      
     } 
     else {
@@ -973,6 +976,7 @@ export class TripmasterllpaddComponent {
     this.tripsheetmodel.driverList = [];
     this.tripsheetmodel.routeList = [];
     this.tripsheetmodel.dieselList = [];
+    this.tripsheetmodel.adblueList = [];
     this.tripsheetmodel.fasttagList = [];
     this.tripsheetmodel.drExpList = [];
     this.tripsheetmodel.cmpExpList = [];
@@ -996,6 +1000,7 @@ export class TripmasterllpaddComponent {
         var loadingfrom= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingFrom) 
         var loadingto= this.locationList.find(e => e.dataName == selectedDataValue.routeList[i].loadingTo) 
         this.tripsheetmodel.routeList.push({
+          'refTbl': "CN",
           'loadId': selectedDataValue.routeList[i].loadId,
           'loadBranch': selectedDataValue.routeList[i].loadBranch,
           'loadDate':  selectedDataValue.routeList[i].loadDate,
@@ -1010,6 +1015,8 @@ export class TripmasterllpaddComponent {
           'unloadWt':  selectedDataValue.routeList[i].unloadWt,
           'extDetention':'',
           'hireAmt':  selectedDataValue.routeList[i].hireAmt,
+          'amtLd': "",
+          'amtUnLd': "",
           'reportDate':'',
           'unloadDate':'',
           'detenDays':'',

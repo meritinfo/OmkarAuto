@@ -131,7 +131,7 @@ export class TripmarginsummaryrptComponent {
   }
   
   getFltGrpList(): void {
-    this.commonService.getFltGroupList().subscribe((res) => {
+    this.sharedService.getFltGroupList().subscribe((res) => {
       this.fltGrpList = res;
     });
   }
@@ -160,7 +160,7 @@ export class TripmarginsummaryrptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {

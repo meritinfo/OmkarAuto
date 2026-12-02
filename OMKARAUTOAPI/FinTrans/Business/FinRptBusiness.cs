@@ -579,5 +579,17 @@ namespace FinTrans.Business
         {
             return await ledgerRptRepository.GetMonthlyAdminExpRptExcel(request);
         }
+        public async Task<ResponseModel> GetJvPrintPdf(ReportRequestModel request)
+        {
+            return await ledgerRptRepository.GetJvPrintPdf(request);
+        }
+        public async Task<LedgerRptListModel> GetDayBookDetailRptList(ReportRequestModel request)
+        {
+            return await ledgerRptRepository.GetDayBookDetailRptList(request);
+        }
+        public async Task<ResponseModel> GetDayBookDetailRptExcel(ReportRequestModel request)
+        {
+            return await ledgerRptRepository.GetDayBookDetailRptExcel(request);
+        }
     }
 }

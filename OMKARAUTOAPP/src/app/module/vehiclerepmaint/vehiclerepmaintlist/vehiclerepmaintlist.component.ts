@@ -7,7 +7,6 @@ import { VehiclerepmaintMaster } from 'src/app/models/vehiclerepmaintmastermodel
 import { VehiclerepmaintMasterService } from 'src/app/services/vehiclerepmaint.service';
 import { DataTableDirective } from 'angular-datatables';
 import { ToastrService } from 'ngx-toastr';
-
 import { SharedService } from 'src/app/services/shared.service';
 import { CommonService } from 'src/app/services/common.service';
 import { Requestmodel } from 'src/app/models/requestmodel'
@@ -48,7 +47,7 @@ export class VehiclerepmaintlistComponent {
   maxDate: string = '';
   minDate: string = '';
   year: string = '';
-    request: Requestmodel = new Requestmodel();
+  request: Requestmodel = new Requestmodel();
   vehicleList : Dropdownmodel[] = [];
 
   constructor(private vehiclerepmaintMasterService: VehiclerepmaintMasterService,private toastrService : ToastrService,
@@ -88,6 +87,7 @@ export class VehiclerepmaintlistComponent {
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     
     this.fromDate = this.minDate ;
+    this.getVehicleNoList();
 
     this.vehiclerepmaintMasterService.clearVehiclerepmaintMasterDetails();
     this.formFilter = this.formBuilder.group({
@@ -180,6 +180,12 @@ export class VehiclerepmaintlistComponent {
   addVehicleMaintMaster(): void {
     this.route.navigate(['/vehiclerepmaintadd']);
   } 
+  
+  getVehicleNoList(): void {
+    this.commonService.getVehicleIdList().subscribe((res) => {
+      this.vehicleList = res;
+    });
+  }
 
   download(ch: VehiclerepmaintMaster): void {
     this.request.strRequest = ch.vrmTransId;

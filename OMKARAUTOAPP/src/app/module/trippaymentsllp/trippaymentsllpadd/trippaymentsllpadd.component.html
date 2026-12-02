@@ -35,7 +35,7 @@
                                             <div class="mb-3">
                                                 <label for="basicpill-lastname-input">Payment Date</label>
                                                 <span style="color: red">*</span>
-                                                <input type="date" autoclose="false"  max="{{maxDate}}"
+                                                <input type="date" autoclose="false" min="{{minDate}}"  max="{{maxDate}}"
                                                       formControlName="pmtDate"
                                                     [ngClass]="{ 'is-invalid': formSubmitted && (f['pmtDate'].invalid) }" 
                                                     class="form-control">

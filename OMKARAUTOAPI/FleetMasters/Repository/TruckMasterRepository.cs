@@ -136,7 +136,6 @@ namespace FleetMasters.Repository
             }
             return responseModel;
         }
-
         public async Task<TruckMasterList> GetTruckMasterList(PageRequest request)
         {
             TruckMasterList truckMasterList = new();
@@ -226,7 +225,6 @@ namespace FleetMasters.Repository
             }
             return truckMasterList;
         }
-
         public async Task<TruckMasterModel> GetTruckMasterDetails(RequestModel request)
         {
             TruckMasterModel truck = new();
@@ -242,6 +240,7 @@ namespace FleetMasters.Repository
 
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
+                        truck.TruckID          = Convert.ToString(dataSet.Tables[0].Rows[0]["TruckID"]);
                         truck.TruckNo          = Convert.ToString(dataSet.Tables[0].Rows[0]["TruckNo"]);
                         truck.RegnDate         = Convert.ToString(dataSet.Tables[0].Rows[0]["RegnDate"]);
                         truck.OwnerName        = Convert.ToString(dataSet.Tables[0].Rows[0]["OwnerName"]);

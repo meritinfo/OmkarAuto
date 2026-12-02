@@ -17,7 +17,7 @@ import { Dropdownmodel } from 'src/app/models/dropdownmodel';
   styleUrls: ['./openingbalupdate.component.css']
 })
 export class OpeningbalupdateComponent {
-   loggedInUserID: string = '';
+  loggedInUserID: string = '';
   formBankRecEntry!: FormGroup;
   formSubmitted = false;
   year: string = '';
@@ -36,8 +36,9 @@ export class OpeningbalupdateComponent {
      private sharedService: SharedService,
     private consolidatedopnbalService: ConsolidatedopnbalService,
     private toasterService: ToastrService, private commonService: CommonService) {
-}
- ngOnInit(): void {
+  }
+
+  ngOnInit(): void {
     var menuData = sessionStorage.getItem('menulist')?.toString();
     if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
       var privilegeData = JSON.parse(menuData);
@@ -59,8 +60,8 @@ export class OpeningbalupdateComponent {
       this.route.navigate([this.dashboard]);
     }
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -74,15 +75,9 @@ export class OpeningbalupdateComponent {
     else {
       this.route.navigate(['/']);
     }
-    this.getYearList();
 
   }
 
-  getYearList():void{
-    this.commonService.getYearList().subscribe((res) => {
-      this.yearList = res;
-    });
-  } 
   updateForm(): void {    
     this.sharedService.loading = true;
     this.request.strRequest = this.year; 

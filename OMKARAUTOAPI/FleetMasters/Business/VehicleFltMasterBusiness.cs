@@ -1,4 +1,5 @@
-﻿using FleetMasters.Models;
+﻿using DocumentFormat.OpenXml.Office2016.Excel;
+using FleetMasters.Models;
 using FleetMasters.Repository;
 using Shared.Models;
 
@@ -36,10 +37,7 @@ namespace FleetMasters.Business
         {
             return await vehicleFltMasterRepository.GetVehicalTypeGroupList();
         }
-        public async Task<List<DropDownListModel>> GetFltGroupList()
-        {
-            return await vehicleFltMasterRepository.GetFltGroupList();
-        }
+       
         public async Task<List<DropDownListModel>> GetFinCompName()
         {
             return await vehicleFltMasterRepository.GetFinCompName();
@@ -75,6 +73,10 @@ namespace FleetMasters.Business
         public async Task<ResponseModel> GetVehicleMasterExcel(ReportRequestModel request)
         {
             return await vehicleFltMasterRepository.GetVehicleMasterExcel(request);
+        }
+        public async Task<VehicleStatusUpdateModel> GetVehicleStatusInnerGridList(RequestModel request)
+        {
+            return await vehicleFltMasterRepository.GetVehicleStatusInnerGridList(request);
         }
     }
 }

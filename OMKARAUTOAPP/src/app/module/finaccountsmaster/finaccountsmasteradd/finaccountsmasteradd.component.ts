@@ -32,6 +32,8 @@ export class FinaccountsmasteraddComponent {
   panName: string = "";
   createdBy : string = "";
   modifiedBy: string = "";
+  branch: string = "";
+  year: string = "";
 
   responseDetails = new Responsemodel();
   accountTypeList: Dropdownmodel[] = [];
@@ -76,6 +78,14 @@ export class FinaccountsmasteraddComponent {
     }
     else {
       this.route.navigate(['/']);
+    }
+    var userData3 = sessionStorage.getItem('userBranch')?.toString();
+    if (typeof userData3 !== 'undefined' && userData3 !== null && userData3 !== '') {
+      this.branch = userData3;
+    }
+    var yearIDData = sessionStorage.getItem('yearID')?.toString();
+    if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
+      this.year = yearIDData;
     }
     
     this.formAccountMaster = this.formBuilder.group({    
@@ -201,6 +211,9 @@ export class FinaccountsmasteraddComponent {
             this.formAccountMaster.controls['accountPAN'].clearValidators(); 
           }
           this.formAccountMaster.controls['accountPAN'].updateValueAndValidity(); 
+          if(res.message=="H"){
+            this.formAccountMaster.controls['accountPAN'].disable();
+          }
         };
       });
     }    
@@ -222,24 +235,30 @@ export class FinaccountsmasteraddComponent {
     }
     else
     {
-      this.requestmodel.strRequest = pan;
-      this.requestmodel.strRequest1 = this.loggedInUserID;
-        
-      this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res:any) => {
-        var ispanvalid = "N";
-        if (res.result!= null) { 
-          if(res.result.isValid){
-            ispanvalid= "Y";
-            this.panName = res.result.name;
-          }  
-        }        
-        if(ispanvalid=="N"){          
-          this.toasterService.warning("Invalid PAN No...!");
-          this.formAccountMaster.patchValue({
-            accountPAN: "",          
-          });  
-          return;
-        }        
+      this.requestmodel.strRequest = this.branch;      
+      this.challanmasterService.getBranchPanApiUse(this.requestmodel).subscribe((res: Responsemodel) => {
+        if(res.status){
+          this.requestmodel.strRequest = pan;
+          this.requestmodel.strRequest1 = this.loggedInUserID;
+          this.requestmodel.strRequest2 = this.year;
+            
+          this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res:any) => {
+            var ispanvalid = "N";
+            if (res.result!= null) { 
+              if(res.result.isValid){
+                ispanvalid= "Y";
+                this.panName = res.result.name;
+              }  
+            }        
+            if(ispanvalid=="N"){          
+              this.toasterService.warning("Invalid PAN No...!");
+              this.formAccountMaster.patchValue({
+                accountPAN: "",          
+              });  
+              return;
+            }       
+          }); 
+        }    
       }); 
     }
   } 
@@ -331,22 +350,22 @@ export class FinaccountsmasteraddComponent {
   
   //Submit user form details //
   submitFinAccountMasterForm(): void {
-if (this.formAccountMaster.invalid) {
-  this.toasterService.warning("Please enter mandatory fields");
+    if (this.formAccountMaster.invalid) {
+      this.toasterService.warning("Please enter mandatory fields");
 
-  const controls = this.formAccountMaster.controls;
-  for (const name in controls) {
-    if (controls[name].invalid) {
-      // Convert camelCase key to readable format
-      const readableName = name.replace(/([A-Z])/g, ' $1');
-      const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
+      const controls = this.formAccountMaster.controls;
+      for (const name in controls) {
+        if (controls[name].invalid) {
+          // Convert camelCase key to readable format
+          const readableName = name.replace(/([A-Z])/g, ' $1');
+          const titleCaseName = readableName.charAt(0).toUpperCase() + readableName.slice(1);
 
-      this.toasterService.warning(titleCaseName + " field is invalid");
+          this.toasterService.warning(titleCaseName + " field is invalid");
+        }
+      }
+
+      return;
     }
-  }
-
-  return;
-}
     var selectedDataValue = this.formAccountMaster.getRawValue();
    
     this.sharedService.loading = true;

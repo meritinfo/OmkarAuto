@@ -1,6 +1,7 @@
 export class Drivermodel {
     driverMasterID: string = "";
     driverName: string = "";
+    driverCode: string = "";
     fatherName: string = "";
     dateOfBirth: string = "";
     age: string = "";

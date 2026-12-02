@@ -16,6 +16,13 @@ import { Dovehiplacedmodel } from '../models/dovehiplacedmodel';
 export class DovehicleinService {
   httpOptions = {
     headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
+    })
+  }
+  
+  httpformOptions = {
+    headers: new HttpHeaders({
       'Authorization': `Bearer ${sessionStorage.getItem('token')?.toString()}`
     })
   }
@@ -47,7 +54,7 @@ export class DovehicleinService {
     return this.httpClient.post<Dovehicleinmodel>(Constants.API_ENDPOINT + 'Consignment/GetDoVehiDetailsApi', filter, this.httpOptions);
   } 
   doVehicleInSubmitted(dos: FormData): Observable<Responsemodel> {
-    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/DoVehicleInSave', dos, this.httpOptions);
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/DoVehicleInSave', dos, this.httpformOptions);
   }
   
   doVehicleInDelete(req: Requestmodel): Observable<Responsemodel> {

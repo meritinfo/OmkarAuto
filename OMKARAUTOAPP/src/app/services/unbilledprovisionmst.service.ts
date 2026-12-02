@@ -10,13 +10,11 @@ import { Requestmodel } from '../models/requestmodel';
 import { Dropdownmodel } from '../models/dropdownmodel';
 import {UnbillprovisionmstList } from '../models/unbillprovisionmstlist';
 
-
-
 @Injectable({
   providedIn: 'root'
 })
-export class UnbilledProvisionMstService {
 
+export class UnbilledProvisionMstService {
   httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -25,11 +23,9 @@ export class UnbilledProvisionMstService {
   }
   selectedunbillprovisionmst = new Unbilledprovisionmstmodel();
   constructor(private httpClient: HttpClient) { }
-  unBillProvisionDetails(spareslubesmaster:Unbilledprovisionmstmodel) {
- 
-      this.selectedunbillprovisionmst = spareslubesmaster;
-    
-  
+
+  unBillProvisionDetails(spareslubesmaster:Unbilledprovisionmstmodel) { 
+    this.selectedunbillprovisionmst = spareslubesmaster;  
   }
   getunBillProvisionDetails() {
     return this.selectedunbillprovisionmst;
@@ -54,7 +50,7 @@ export class UnbilledProvisionMstService {
     return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FleetMasters/GetBrandList', null, this.httpOptions);
   }
   
- unbillprovisionSubmitted(user:Unbilledprovisionmstmodel): Observable<Responsemodel> {
+  unbillprovisionSubmitted(user:Unbilledprovisionmstmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/UnBillProvisionMstSave', user, this.httpOptions);
   }
   getUnbillProvisionMstList(filter: Filtermodel): Observable<UnbillprovisionmstList> {

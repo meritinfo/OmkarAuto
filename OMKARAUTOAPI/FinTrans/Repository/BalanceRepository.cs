@@ -35,8 +35,10 @@ namespace FinTrans.Repository
                                     "&YearId=" + request.FilterStr1 +
                                     "&BalanceSheet=" + request.FilterStr2 +
                                     "&ProfitLoss=" + request.FilterStr3 +
+                                    "&InclUnBill=" + request.SortColumn +
                                     "&RptType=" + request.FilterStr4 +
-                                    "&format=" + request.Search;
+                                    "&format=" + request.Search +
+                                    "&oldformat=" + request.FilterStr6;
 
                 HttpClient client = new HttpClient();
                 client.BaseAddress = new Uri(baseUrl);

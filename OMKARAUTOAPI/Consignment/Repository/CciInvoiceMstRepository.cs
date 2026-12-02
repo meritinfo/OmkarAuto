@@ -1,4 +1,5 @@
 ﻿using Consignment.Models;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using Microsoft.Extensions.Options;
 using Shared.Models;
 using Shared.Repository;
@@ -374,6 +375,7 @@ namespace Consignment.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@CciInvMstId", req.strRequest),
+                            new SqlParameter("@LoggedInUser",  req.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CciInvMstDelete", param);
 

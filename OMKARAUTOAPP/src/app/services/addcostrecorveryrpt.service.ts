@@ -45,7 +45,7 @@ export class AddcostrecorveryrptService {
   getAddcostrecmstList(filter: Reportmodel): Observable<Addcostreclistmodel> {
     return this.httpClient.post<Addcostreclistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetAddCostRecMstList', filter, this.httpOptions);
   }  
-  addcostrecmstDelete(req: Requestmodel): Observable<Responsemodel> {
+  addCostRecDelete(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/AddCostRecDelete', req, this.httpOptions);
   }
   saveAddcostrecmstDetails(user: FormData): Observable<Responsemodel> {

@@ -123,6 +123,7 @@ export class TrippaymentsbrpladdComponent {
     this.getVehicleNoList();
     this.getLocationList();
     
+    this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
 
     this.selectedTripPaymentsDetails = this.tripPaymentsService.getTripPaymentsDetails();
@@ -306,7 +307,7 @@ export class TrippaymentsbrpladdComponent {
    
     this.tripPaymentsService.getTransTypeValidation(this.requestmodel).subscribe((res1: Responsemodel) => {
       this.transTp = res1.message;
-      if (res1.message == "DA") {
+      if (res1.message == "DA" || res1.message == "DS") {
         this.formTripPayment.controls['qtyLtrs'].disable();
         this.formTripPayment.controls['ratePerLtr'].disable();
         this.formTripPayment.controls['qtyLtrs'].clearValidators();
@@ -347,7 +348,7 @@ export class TrippaymentsbrpladdComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {

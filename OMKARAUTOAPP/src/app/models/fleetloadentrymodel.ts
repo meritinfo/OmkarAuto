@@ -52,5 +52,8 @@ export class Fleetloadentrymodel {
     extrasNarr         : string = "";
     miscNarr           : string = "";
     othersNarr         : string = "";
-
+    loadingReportDate  : string = "";
+    despatchDate       : string = "";
+    unLoadingReportDate   : string = "";
+    deliveryDate   : string = "";
 }

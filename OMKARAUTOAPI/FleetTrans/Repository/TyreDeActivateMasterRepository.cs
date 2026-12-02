@@ -285,6 +285,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@DeActivateMasterID", req.strRequest),
+                            new SqlParameter("@LoggedInUser", req.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TyreDeActivateMasterDelete", param);
 

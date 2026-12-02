@@ -138,23 +138,34 @@ export class FleetreportsService {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehicleMonthlyLPRptExcel', filter, this.httpOptions);
   }  
 
-
   getVehicleAdvBalRptList(filter: Reportmodel): Observable<VehicleadvbalreceiptlistModel> {
     return this.httpClient.post<VehicleadvbalreceiptlistModel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehicleAdvBalRptList', filter, this.httpOptions);
   }  
   getVehicleAdvBalRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehicleAdvBalRptExcel', filter, this.httpOptions);
-  }   
-  
+  }  
   getVehicleMonthlyTripsRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehicleMonthlyTripsRptExcel', filter, this.httpOptions);
-  }   
-  
+  }     
   getVehiclePLStatementRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehiclePLStatementRptExcel', filter, this.httpOptions);
   }  
-
   getCostPerVehicleRptExcel(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetCostPerVehicleRptExcel', filter, this.httpOptions);
+  } 
+  getExpensesRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetExpensesRptExcel', filter, this.httpOptions);
+  } 
+  getMpayRequestsRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetMpayRequestsRptExcel', filter, this.httpOptions);
+  } 
+  dailyVehicleStatusRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/DailyVehicleStatusRptExcel', filter, this.httpOptions);
+  } 
+  loadMemoRegisterRptExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/LoadMemoRegisterRptExcel', filter, this.httpOptions);
+  } 
+  getVehicleStatusUpdateReportExcel(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FleetTrans/GetVehicleStatusUpdateReportExcel', filter, this.httpOptions);
   } 
 }

@@ -31,6 +31,7 @@ namespace FleetMasters.Repository
                         {
                             new SqlParameter("@DriverMasterID", driverMasterModel.DriverMasterID),
                             new SqlParameter("@DriverName", driverMasterModel.DriverName),
+                            new SqlParameter("@DriverCode", driverMasterModel.DriverCode),                            
                             new SqlParameter("@FatherName", driverMasterModel.FatherName),
                             new SqlParameter("@DateOfBirth", driverMasterModel.DateOfBirth),
                             new SqlParameter("@Age", driverMasterModel.Age),
@@ -106,15 +107,10 @@ namespace FleetMasters.Repository
             }
             return responseModel;
         }
-        
-        public async Task<ResponseModel> ChkDriverDuplicate(RequestModel req)
+        public async Task<ResponseModel> ChkDuplicateDriver(RequestModel req)
         {
             ResponseModel responseModel = new();
 
-            var connection = new SqlConnection(dbconnection.Value.DBConnection);
-            connection.Open();
-            SqlTransaction transaction;
-            transaction = connection.BeginTransaction();
             try
             {
                 if (dbconnection != null)
@@ -123,29 +119,46 @@ namespace FleetMasters.Repository
                         {
                             new SqlParameter("@DriverName", req.strRequest),
                         };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_ChkDuplicateDriverName", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_ChkDuplicateDriverName", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
                         responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
-                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
-                        if (responseModel.Status) { transaction.Commit(); }
-                        else { transaction.Rollback(); }
-                    }
-                    else
-                    {
-                        responseModel.Status = false;
-                        transaction.Rollback();
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);                       
                     }
                 }
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
             }
             return responseModel;
         }
+        public async Task<ResponseModel> ChkDuplicateDriverCode(RequestModel req)
+        {
+            ResponseModel responseModel = new();
 
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@DriverCode", req.strRequest),
+                        };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_ChkDuplicateDriverCode", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return responseModel;
+        }
         public async Task<ResponseModel> DriverMasterDetailsDelete(RequestModel req)
         {
             ResponseModel responseModel = new();
@@ -184,7 +197,6 @@ namespace FleetMasters.Repository
             }
             return responseModel;
         }
-
         public async Task<DriverMasterList> GetDriverMasterList(DriverMasterListRequest request)
         {
             DriverMasterList driverMasterList = new();
@@ -213,6 +225,7 @@ namespace FleetMasters.Repository
                             {
                                 DriverMasterID = Convert.ToString(dataSet.Tables[0].Rows[i]["DriverMasterID"]),
                                 DriverName = Convert.ToString(dataSet.Tables[0].Rows[i]["DriverName"]),
+                                DriverCode = Convert.ToString(dataSet.Tables[0].Rows[i]["DriverCode"]),
                                 FatherName = Convert.ToString(dataSet.Tables[0].Rows[i]["FatherName"]),
                                 DateOfBirth = Convert.ToString(dataSet.Tables[0].Rows[i]["DateOfBirth"]),
                                 Age = Convert.ToString(dataSet.Tables[0].Rows[i]["Age"]),                                

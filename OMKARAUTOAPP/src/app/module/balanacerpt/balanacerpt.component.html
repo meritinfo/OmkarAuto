@@ -85,7 +85,7 @@
                                     </select>    
                                 </div>
                             </div> 
-                            <div class="col-md-4" *ngIf="balanceSheetEnable" >
+                            <div class="col-md-3" *ngIf="balanceSheetEnable" >
                                 <div class="mb-3">
                                     <input type="checkbox"  formControlName="balanceSheet" 
                                         value="N" class="form-check-input" />
@@ -94,7 +94,7 @@
                                     </label>
                                 </div>
                             </div> 
-                            <div class="col-md-4"  *ngIf="profitLossEnable" >
+                            <div class="col-md-2"  *ngIf="profitLossEnable" >
                                 <div class="mb-3">
                                     <input type="checkbox"  formControlName="profitLoss" 
                                         value="N" class="form-check-input" />
@@ -102,7 +102,25 @@
                                         Show Profit/Loss 
                                     </label>
                                 </div>
-                            </div>       
+                            </div>   
+                            <div class="col-md-2" >
+                                <div class="mb-3">
+                                    <input type="checkbox"  formControlName="inclUnBill" 
+                                        value="N" class="form-check-input" />
+                                    <label for="formRadios1" class="form-check-label" style="color:green">
+                                        Include UnBilled
+                                    </label>
+                                </div>
+                            </div>    
+                            <div class="col-md-2" *ngIf="balanceSheetEnable || profitLossEnable" >
+                                <div class="mb-3">
+                                    <input type="checkbox"  formControlName="oldFormat" 
+                                        value="N" class="form-check-input" />
+                                    <label for="formRadios1" class="form-check-label" style="color:green">
+                                        Old Format
+                                    </label>
+                                </div>
+                            </div>  
                         </div>            
                         <div class="row" style="height: 30px;">    
                         </div>                       

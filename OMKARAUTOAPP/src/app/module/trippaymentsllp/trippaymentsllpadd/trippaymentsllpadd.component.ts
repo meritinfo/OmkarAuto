@@ -123,9 +123,9 @@ export class TrippaymentsllpaddComponent {
     
     this.getBranchList();   
     this.getVehicleNoList();
-    this.getLocationList();
-   
+    this.getLocationList();   
     
+    this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     console.log(this.maxDate);
 
@@ -236,7 +236,7 @@ export class TrippaymentsllpaddComponent {
         this.formTripPayment.controls['loadorempty'].disable();
         this.formTripPayment.controls['dsltobe'].disable();
         this.formTripPayment.controls['travel'].disable();
-        this.formTripPayment.controls['vehicleMasterID'].disable(); 
+        //this.formTripPayment.controls['vehicleMasterID'].disable(); 
       }  
     }, 2000);
     this.sharedService.loading = false;
@@ -299,7 +299,7 @@ export class TrippaymentsllpaddComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 
@@ -493,17 +493,6 @@ export class TrippaymentsllpaddComponent {
       return;
     }
     var selectedDataValue = this.formTripPayment.getRawValue();
-
-    // const d3 = this.minDate?Date.parse(this.minDate):0;
-    // const d2 = this.maxDate?Date.parse(this.maxDate):0;
-    // const d4 = selectedDataValue.pmtDate?Date.parse(selectedDataValue.pmtDate):0;
-    // if (d3>d4 || d2<d4 ) {
-    //   this.formTripPayment.patchValue({
-    //     pmtDate: ''
-    //   });
-    //   this.toasterService.warning("Invalid pmtDate ");
-    //   return
-    // }
     
     let d3 = new Date(this.minDate);
     let d2 = new Date(this.maxDate);

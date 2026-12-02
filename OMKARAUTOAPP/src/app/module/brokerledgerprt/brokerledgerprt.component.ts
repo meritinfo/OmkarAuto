@@ -138,7 +138,7 @@ export class BrokerledgerprtComponent {
     // do something
   }
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   get f() { return this.formFilter.controls; } 

@@ -1,6 +1,7 @@
 import { Challandetailmodel } from "./challandetailmodel";
 import { Consignmentmodel } from './consignmentmodel';
 import { Consignmentlhpmmodel } from './consignmentlhpmmodel';
+import { Challangdmdetailmodel } from "./challangdmdetailmodel";
 
 
 export class Challanmastermodel {
@@ -81,11 +82,13 @@ export class Challanmastermodel {
     cbranch: string = ""; 
     fPlace : string = ""; 
     tPlace : string = ""; 
+    broker : string = ""; 
     createdBy: string = "";
     createdDate: string = "";
     modifiedBy: string = "";
     modifiedDate: string = "";
     challanDtls: Challandetailmodel[] = [];
+    challanGdm: Challangdmdetailmodel[] = [];
     cnList: Consignmentmodel[] = [];
     lhpmList: Consignmentlhpmmodel[] = [];
  }

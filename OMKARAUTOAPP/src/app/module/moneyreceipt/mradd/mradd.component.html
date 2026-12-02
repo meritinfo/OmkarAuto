@@ -61,7 +61,7 @@
                                 (change)="onMrTypeChange($event)"     
                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['mrType'].invalid) }">
                                     <option value="B">Bill</option>
-                                    <!-- <option value="L">LR</option> -->
+                                    <option value="L">LR</option> 
                                     <option value="N">NR/TDS</option>
                                     <option value="A">Adj on A/C</option>
                                     <option value="S">SD</option>
@@ -176,6 +176,22 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row" *ngIf="this.addtnlShow=='Y'">
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label for="formrow-inputZip">Additional Ded </label>
+                                        <input decimalonly autocomplete="off" class="form-control" (change)="calTot(0,'additionalDed')"
+                                        formControlName="additionalDed" >
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label for="formrow-inputZip">Additional Excess </label>
+                                        <input decimalonly autocomplete="off" class="form-control" (change)="calTot(0,'additionalExcess')"
+                                        formControlName="additionalExcess" >
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row">
                                 <div class="col-lg-6">
                                     <div class="mb-3">
@@ -283,14 +299,14 @@
                                         <th style="width: 100px;"><label for="formrow-inputZip">Bill/LR Date</label></th>
                                         <th style="width: 120px;"><label for="formrow-inputZip">Amt Due</label></th>
                                         <th style="width: 120px;"><label for="formrow-inputZip">Amt Recd</label></th>
-                                        <th style="width: 120px;"><label for="formrow-inputZip">Frt / NR</label></th>
+                                        <th style="width: 120px;"><label for="formrow-inputZip">Frt/NR</label></th>
                                         <th style="width: 100px;"><label for="formrow-inputZip">TDS</label></th>
-                                        <th style="width: 100px;"><label for="formrow-inputZip">Cash Disc</label></th>
-                                        <th style="width: 100px;"><label for="formrow-inputZip">Claims</label></th>
-                                        <th style="width: 100px;"><label for="formrow-inputZip">Bank Chrg</label></th>
+                                        <th style="width: 100px;"><label for="formrow-inputZip">Shortage/Claims</label></th>
+                                        <th style="width: 100px;"><label for="formrow-inputZip">Damages</label></th>
                                         <th style="width: 100px;"><label for="formrow-inputZip">Other Ded</label></th>
-                                        <th style="width: 100px;"><label for="formrow-inputZip">Other Ded2</label></th>
+                                        <th style="width: 100px;"><label for="formrow-inputZip">Non-Placement</label></th>
                                         <th style="width: 100px;"><label for="formrow-inputZip">Other Ded3</label></th>
+                                        <th style="width: 100px;"><label for="formrow-inputZip">Cash Disc</label></th>
                                         <!-- <th><label for="formrow-inputZip">Recoverable</label></th> -->
                                         <th style="width: 100px;"><label for="formrow-inputZip">Tot Ded</label></th>
                                         <th style="width: 100px;"><label for="formrow-inputZip">Sec.Deposit</label></th>
@@ -354,10 +370,6 @@
                                             <td style="width: 100px;">
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                     formControlName="tdsDed" (change)="amtcheck(i,'tdsDed')">
-                                            </td>  
-                                            <td style="width: 100px;">
-                                                <input decimalonly autocomplete="off" autoclose="false" class="form-control"
-                                                    formControlName="othersDed1" (change)="amtcheck(i,'othersDed1')">
                                             </td>    
                                             <td style="width: 100px;">
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
@@ -378,7 +390,11 @@
                                             <td style="width: 100px;">
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                     formControlName="othersDed3" (change)="amtcheck(i,'othersDed3')">
-                                            </td>                                               
+                                            </td>      
+                                            <td style="width: 100px;">
+                                                <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                    formControlName="othersDed1" (change)="amtcheck(i,'othersDed1')">
+                                            </td>                                           
                                             <!-- <td>
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                     formControlName="recoverable" (change)="amtcheck(i,'recoverable')">
@@ -393,11 +409,11 @@
                                             </td>  
                                             <td style="width: 100px;">
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
-                                                    formControlName="excessRecd" (change)="calTot()">
+                                                    formControlName="excessRecd" (change)="calTot(i,'excessRecd')">
                                             </td> 
                                             <td style="width: 100px;">
                                                 <input decimalonly autocomplete="off" autoclose="false" class="form-control"
-                                                    formControlName="others1Recd" (change)="calTot()">
+                                                    formControlName="others1Recd" (change)="calTot(i,'others1Recd')">
                                             </td>  
                                             <td style="width: 100px;">
                                                 <input uppercaseonly autoclose="false" class="form-control"
@@ -426,7 +442,7 @@
                                                 formControlName="totalRecdAmt">
                                         </td>     
                                         <td style="width: 100px;">  
-                                            <label for="formrow-inputZip">Tot FRT </label>
+                                            <label for="formrow-inputZip">Tot Frt/NR </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalFreightDed">
                                         </td>   
@@ -436,12 +452,12 @@
                                                 formControlName="totalTDSDed">
                                         </td> 
                                         <td style="width: 100px;">      
-                                            <label for="formrow-inputZip">Tot Claim </label>
+                                            <label for="formrow-inputZip">Tot Shortage/Claims </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalClaimsDed">
                                         </td>   
                                         <td style="width: 100px;">    
-                                            <label for="formrow-inputZip">Tot Bank Chrg </label>
+                                            <label for="formrow-inputZip">Tot Damages </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalBankChrgDed">
                                         </td>   
@@ -450,13 +466,8 @@
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalOthersDed">
                                         </td>   
-                                        <td style="width: 100px;">    
-                                            <label for="formrow-inputZip">Tot Cash Disc </label>
-                                            <input decimalonly autocomplete="off" autoclose="false" class="form-control"
-                                                formControlName="totalOthersDed1">
-                                        </td> 
                                         <td style="width: 100px;">       
-                                            <label for="formrow-inputZip">Tot Oth Ded2 </label>
+                                            <label for="formrow-inputZip">Tot Non-Placement </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalOthersDed2">
                                         </td>   
@@ -464,7 +475,12 @@
                                             <label for="formrow-inputZip">Tot Oth Ded3 </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"
                                                 formControlName="totalOthersDed3">
-                                        </td>                                               
+                                        </td>  
+                                        <td style="width: 100px;">    
+                                            <label for="formrow-inputZip">Tot Cash Disc </label>
+                                            <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                formControlName="totalOthersDed1">
+                                        </td>                                              
                                         <!-- <td>       
                                             <label for="formrow-inputZip">Tot Recov </label>
                                             <input decimalonly autocomplete="off" autoclose="false" class="form-control"

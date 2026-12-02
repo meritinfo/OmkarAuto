@@ -21,7 +21,6 @@ namespace FinTrans.Business
         {
             return await custWizardRepository.CustWizardSave(custWizardModel);
         }
-
         public async Task<CustWizardList> GetCustWizardList(PageRequest request)
         {
             return await custWizardRepository.GetCustWizardList(request);
@@ -29,8 +28,10 @@ namespace FinTrans.Business
         public async Task<CustWizardModel> GetCustWizardDetail()
         {
             return await custWizardRepository.GetCustWizardDetail();
-
-
+        }
+        public async Task<ResponseModel> GetCustCreditAc(RequestModel requestModel)
+        {
+            return await custWizardRepository.GetCustCreditAc(requestModel);
         }
     }
 }

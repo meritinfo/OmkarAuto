@@ -10,6 +10,8 @@ using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
 using System.Linq;
 using DocumentFormat.OpenXml.Drawing;
+using FreightMasters.Models;
+using DocumentFormat.OpenXml.Office2016.Excel;
 
 namespace Shared.Business
 {
@@ -99,6 +101,10 @@ namespace Shared.Business
         {
             return await sharedRepository.GetYearList();
         }
+        public async Task<List<DropDownListModel>> GetScopeYearList(RequestModel req)
+        {
+            return await sharedRepository.GetScopeYearList(req);
+        }
         public async Task<ResponseModel> GetCompanyDetail()
         {
             return await sharedRepository.GetCompanyDetail();
@@ -119,7 +125,6 @@ namespace Shared.Business
         {
             return await sharedRepository.GetScopeBranchList(req);
         }
-
         public async Task<List<MenuListModel>> MenuDetails(string userID)
         {
             List<MenuListModel> menuList = new List<MenuListModel>();
@@ -176,6 +181,24 @@ namespace Shared.Business
         {
             return await sharedRepository.GetDashboardDetail(request);
         }
-       
+
+
+        public async Task<ConfigFiscalYearList> GetFiscalYearList(PageRequest request)
+        {
+            return await sharedRepository.GetFiscalYearList(request);
+        }
+        public async  Task<ResponseModel> FiscalYearUpdate(ConfigFiscalYearModel configFiscalYearModel)
+        {
+            return await sharedRepository.FiscalYearUpdate(configFiscalYearModel);
+        }
+        public async Task<List<DropDownListModel>> GetFiscalYear()
+        {
+            return await sharedRepository.GetFiscalYear();
+        }
+        public async Task<List<DropDownListModel>> GetFltGroupList()
+        {
+            return await sharedRepository.GetFltGroupList();
+        }
+
     }
 }

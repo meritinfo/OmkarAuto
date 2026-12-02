@@ -48,5 +48,9 @@ namespace FinanceMasters.Business
         {
             return await openBalanceMasterRepository.OpeningBalUpdate(req);
         }
+        public async Task<ResponseModel> GetLockOpBal(RequestModel req)
+        {
+            return await openBalanceMasterRepository.GetLockOpBal(req);
+        }
     }
 }

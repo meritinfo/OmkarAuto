@@ -31,8 +31,6 @@ import { AddlrbillseriesComponent } from './module/lrbillseries/addlrbillseries/
 import { LrbillserieslistComponent } from './module/lrbillseries/lrbillserieslist/lrbillserieslist.component';
 import { AddvehicletypemasterComponent} from './module/vehicletypemaster/addvehicletypemaster/addvehicletypemaster.component';
 import { VehicletypemasterlistComponent } from './module/vehicletypemaster/vehicletypemasterlist/vehicletypemasterlist.component';
-import { RatesmasterlistComponent } from './module/ratesmaster/ratesmasterlist/ratesmasterlist.component';
-import { AddratesmasterComponent } from './module/ratesmaster/addratesmaster/addratesmaster.component';
 import { ConsignmentlistComponent } from './module/consignment/consignmentlist/consignmentlist.component';
 import { ConsignmentaddComponent } from './module/consignment/consignmentadd/consignmentadd.component';
 import { BranchmasterlistComponent } from './module/branchmaster/branchmasterlist/branchmasterlist.component';
@@ -83,12 +81,12 @@ import { PtslabmasterlistComponent } from './module/ptslabmaster/ptslabmasterlis
 import { AddptslabmasterComponent } from './module/ptslabmaster/addptslabmaster/addptslabmaster.component';
 import { ExptruckarrivalreportComponent } from './module/exptruckarrivalreport/exptruckarrivalreport.component';
 import { CashbookreportComponent } from './module/cashbookreport/cashbookreport.component';
-import { DocrenewalrptComponent } from './module/docrenewalrpt/docrenewalrpt/docrenewalrpt.component';
+import { DocrenewalrptComponent } from './module/docrenewalrpt/docrenewalrpt.component';
 import { TripstatusrptComponent } from './module/tripstatusrpt/tripstatusrpt.component';
-import { DriverlicrptComponent } from './module/driverlicrpt/driverlicrpt/driverlicrpt.component';
-import { TrippaymentsrptComponent } from './module/trippaymentsrpt/trippaymentsrpt/trippaymentsrpt.component';
-import { DistancemasterfrtrptComponent } from './module/distancemasterfrtrpt/distancemasterfrtrpt/distancemasterfrtrpt.component';
-import { DistancemastertriprptComponent } from './module/distancemastertriprpt/distancemastertriprpt/distancemastertriprpt.component';
+import { DriverlicrptComponent } from './module/driverlicrpt/driverlicrpt.component';
+import { TrippaymentsrptComponent } from './module/trippaymentsrpt/trippaymentsrpt.component';
+import { DistancemasterfrtrptComponent } from './module/distancemasterfrtrpt/distancemasterfrtrpt.component';
+import { DistancemastertriprptComponent } from './module/distancemastertriprpt/distancemastertriprpt.component';
 import { EmpmasterlistComponent } from './module/empmaster/empmasterlist/empmasterlist.component';
 import { EmpmasteraddComponent } from './module/empmaster/empmasteradd/empmasteradd.component';
 import { EmpsalarylistComponent } from './module/empsalary/empsalarylist/empsalarylist.component';
@@ -238,9 +236,9 @@ import { AddcostrecentryaddComponent } from './module/addcostrecentry/addcostrec
 import { TripenroutebycompanyaddComponent } from './module/tripenroutebycompany/tripenroutebycompanyadd/tripenroutebycompanyadd.component';
 import { TripenroutebycompanylistComponent } from './module/tripenroutebycompany/tripenroutebycompanylist/tripenroutebycompanylist.component';
 import { BusinesssummrptComponent } from './module/businesssummrpt/businesssummrpt.component';
-import { ChallanenquiryComponent } from './module/challanenqiry/challanenquiry/challanenquiry.component';
-import { MrenquiryComponent } from './module/mrenquiry/mrenquiry/mrenquiry.component';
-import { BillenquiryComponent } from './module/billenquiry/billenquiry/billenquiry.component';
+import { ChallanenquiryComponent } from './module/challanenquiry/challanenquiry.component';
+import { MrenquiryComponent } from './module/mrenquiry/mrenquiry.component';
+import { BillenquiryComponent } from './module/billenquiry/billenquiry.component';
 import { ChallanreleaseaddComponent } from './module/challanrelease/challanreleaseadd/challanreleaseadd.component';
 import { ChallanreleaselistComponent } from './module/challanrelease/challanreleaselist/challanreleaselist.component';
 import { FastagdslrechargeentryaddComponent } from './module/fastagdslrechargeentry/fastagdslrechargeentryadd/fastagdslrechargeentryadd.component';
@@ -326,20 +324,19 @@ import { DirectpmtdownloadComponent } from './module/directpmt/directpmtdownload
 import { DirectpmtupdateComponent } from './module/directpmt/directpmtupdate/directpmtupdate.component';
 import { UnbilledprovisionmstaddComponent } from './module/unbilledprovisionmst/unbilledprovisionmstadd/unbilledprovisionmstadd.component';
 import { UnbilledprovisionmstlistComponent } from './module/unbilledprovisionmst/unbilledprovisionmstlist/unbilledprovisionmstlist.component';
-import { MultipleledgerreportComponent } from './module/multipleledgerreport/multipleledgerreport/multipleledgerreport.component';
-import { AnnexurereportComponent } from './module/annexurereport/annexurereport/annexurereport.component';
+import { MultipleledgerreportComponent } from './module/multipleledgerreport/multipleledgerreport.component';
+import { AnnexurereportComponent } from './module/annexurereport/annexurereport.component';
 import { LorryhirepmtllpaddComponent } from './module/lorryhiremptllp/lorryhirepmtllpadd/lorryhirepmtllpadd.component';
 import { LorryhirepmtllplistComponent } from './module/lorryhiremptllp/lorryhirepmtllplist/lorryhirepmtllplist.component';
 import { VehicleadvreceiptllpaddComponent } from './module/vehicleadvreceiptllp/vehicleadvreceiptllpadd/vehicleadvreceiptllpadd.component';
 import { VehicleadvreceiptllplistComponent } from './module/vehicleadvreceiptllp/vehicleadvreceiptllplist/vehicleadvreceiptllplist.component';
 import { ChallansuppliaddllpComponent } from './module/challansupplillp/challansuppliaddllp/challansuppliaddllp.component';
 import { ChallansupplilistllpComponent } from './module/challansupplillp/challansupplilistllp/challansupplilistllp.component';
-import { TripoutstandingrptbrplComponent } from './module/tripoutstandingrptbrpl/tripoutstandingrptbrpl/tripoutstandingrptbrpl.component';
-import { ChallantdsstmtrptComponent } from './module/challantdsstmtrpt/challantdsstmtrpt/challantdsstmtrpt.component';
+import { TripoutstandingrptbrplComponent } from './module/tripoutstandingrptbrpl/tripoutstandingrptbrpl.component';
+import { ChallantdsstmtrptComponent } from './module/challantdsstmtrpt/challantdsstmtrpt.component';
 import { DashboardbrplComponent } from './module/dashboardbrpl/dashboardbrpl.component';
 import { VendorpmtlistComponent } from './module/vendorpmt/vendorpmtlist/vendorpmtlist.component';
 import { VendorpmtaddComponent } from './module/vendorpmt/vendorpmtadd/vendorpmtadd.component';
-import { VendorduerptlistComponent } from './module/vendorduerpt/vendorduerptlist/vendorduerptlist.component';
 import { DriversalaryentryaddComponent } from './module/driversalaryentry/driversalaryentryadd/driversalaryentryadd.component';
 import { DriversalaryentrylistComponent } from './module/driversalaryentry/driversalaryentrylist/driversalaryentrylist.component';
 import { TripmasterllplistComponent } from './module/tripmasterllp/tripmasterllplist/tripmasterllplist.component';
@@ -389,7 +386,46 @@ import { DocumentmasteraddComponent } from './module/documentmaster/documentmast
 import { DocumentmasterlistComponent } from './module/documentmaster/documentmasterlist/documentmasterlist.component';
 import { LrwisecostinglprptComponent } from './module/lrwisecostinglprpt/lrwisecostinglprpt.component';
 import { BillprintgsrComponent } from './module/billprintgsr/billprintgsr.component';
-import { GstsalesregisterComponent } from './module/gstsalesregister/gstsalesregister/gstsalesregister.component';
+import { GstsalesregisterComponent } from './module/gstsalesregister/gstsalesregister.component';
+import { JournalrptComponent } from './module/journalrpt/journalrpt.component';
+import { ConfigfiscalyearaddComponent } from './module/configfiscalyear/configfiscalyearadd/configfiscalyearadd.component';
+import { ConfigfiscalyearlistComponent } from './module/configfiscalyear/configfiscalyearlist/configfiscalyearlist.component';
+import { DocumentreindexComponent } from './module/documentreindex/documentreindex.component';
+import { ReconciletrialbalancerptComponent } from './module/reconciletrialbalancerpt/reconciletrialbalancerpt.component';
+import { BillprintjcComponent } from './module/billprintjc/billprintjc.component';
+import { OnacpaymentsaddComponent } from './module/onacpayments/onacpaymentsadd/onacpaymentsadd.component';
+import { OnacpaymentslistComponent } from './module/onacpayments/onacpaymentslist/onacpaymentslist.component';
+import { OnacpmtsettlelistComponent } from './module/onacpmtsettle/onacpmtsettlelist/onacpmtsettlelist.component';
+import { OnacpmtsettleaddComponent } from './module/onacpmtsettle/onacpmtsettleadd/onacpmtsettleadd.component';
+import { PandeclarationaddComponent } from './module/pandeclaration/pandeclarationadd/pandeclarationadd.component';
+import { PandeclarationlistComponent } from './module/pandeclaration/pandeclarationlist/pandeclarationlist.component';
+import { LrexpensesreportComponent } from './module/lrexpensesreport/lrexpensesreport.component';
+import { PeriodicalbusirptComponent } from './module/periodicalbusirpt/periodicalbusirpt.component';
+import { VendorduereportComponent } from './module/vendorduereport/vendorduereport.component';
+import { UnbilledloadmemorptComponent } from './module/unbilledloadmemorpt/unbilledloadmemorpt.component';
+import { MpayrequestrptComponent } from './module/mpayrequestrpt/mpayrequestrpt.component';
+import { DeldocrptComponent } from './module/deldocrpt/deldocrpt.component';
+import { LorryhireverifyComponent } from './module/lorryhireverify/lorryhireverify.component';
+import { LorryhireapproveComponent } from './module/lorryhireapprove/lorryhireapprove.component';
+import { LorryhirebankstatusupdateComponent } from './module/lorryhirebankstatusupdate/lorryhirebankstatusupdate.component';
+import { LorryhirefinlinkComponent } from './module/lorryhirefinlink/lorryhirefinlink.component';
+import { LoadmemoenquiryComponent } from './module/loadmemoenquiry/loadmemoenquiry.component';
+import { VehiclestatuslistComponent } from './module/vehiclestatusupdate/vehiclestatuslist/vehiclestatuslist.component';
+import { VehiclestatusupdateComponent } from './module/vehiclestatusupdate/vehiclestatusupdate/vehiclestatusupdate.component';
+import { DailyvehiclestatusrptComponent } from './module/dailyvehiclestatusrpt/dailyvehiclestatusrpt.component';
+import { LoadmemoregrptComponent } from './module/loadmemoregrpt/loadmemoregrpt.component';
+import { DailybookdetailrptComponent } from './module/dailybookdetailrpt/dailybookdetailrpt.component';
+import { TdsentrylistComponent } from './module/tdsentry/tdsentrylist/tdsentrylist.component';
+import { TdsentryaddComponent } from './module/tdsentry/tdsentryadd/tdsentryadd.component';
+import { FleetloadentryupdateComponent } from './module/fleetloadentry/fleetloadentryupdate/fleetloadentryupdate.component';
+import { GdmentryaddComponent } from './module/gdmmaster/gdmentryadd/gdmentryadd.component';
+import { GdmentrylistComponent } from './module/gdmmaster/gdmentrylist/gdmentrylist.component';
+import { ConsignmentparceladdComponent } from './module/consignmentparcel/consignmentparceladd/consignmentparceladd.component';
+import { ConsignmentparcellistComponent } from './module/consignmentparcel/consignmentparcellist/consignmentparcellist.component';
+import { ChallanbtllistComponent } from './module/challanbtl/challanbtllist/challanbtllist.component';
+import { ChallanbtladdComponent } from './module/challanbtl/challanbtladd/challanbtladd.component';
+import { TarmasteraddComponent } from './module/tarmaster/tarmasteradd/tarmasteradd.component';
+import { TarmasterlistComponent } from './module/tarmaster/tarmasterlist/tarmasterlist.component';
 
 
 const routes: Routes = [
@@ -434,9 +470,6 @@ const routes: Routes = [
   { path: 'addlrbillseries', component: AddlrbillseriesComponent },
   { path: 'lrbillseriesedit', component: AddlrbillseriesComponent },
   { path: 'lrbillseriesmaster', component: LrbillserieslistComponent },
-  { path: 'addratesmaster', component: AddratesmasterComponent },
-  { path: 'ratesmasteredit', component: AddratesmasterComponent },
- // { path: 'ratesmasterlist', component: RatesmasterlistComponent },
   { path: 'addvehicletypemaster', component: AddvehicletypemasterComponent },
   { path: 'vehicletypemasteredit', component: AddvehicletypemasterComponent },
   { path: 'vehtypeslist', component: VehicletypemasterlistComponent },
@@ -672,7 +705,7 @@ const routes: Routes = [
   { path: 'challanreg', component: ChallanregisterrptComponent },  
   { path: 'lhpayablerpt', component: LhpayablestatusrptComponent },  
   { path: 'sparepurchrpt', component: SparespurchaserptComponent },  
-  { path: 'vehilcereprpt', component: VehiclerepairsrptComponent },
+  { path: 'vehiclereprpt', component: VehiclerepairsrptComponent },
   { path: 'billreg', component: BillregisterrptComponent },
   { path: 'lhpmvarrpt', component: LhpmvariancerptComponent },
   { path: 'gstpurchaseRpt', component: GstregisterrptComponent },
@@ -810,8 +843,8 @@ const routes: Routes = [
   { path: 'admingroupmasteradd', component: AdminmastergroupaddComponent },
   { path: 'admingroupmasteredit', component: AdminmastergroupaddComponent },
   { path: 'billprintllp',component: BillprintllpComponent},
-  { path: 'gtsreg',component: BillgstrptComponent},
-   { path: 'gstregbill',component: GstsalesregisterComponent},
+  { path: 'gstregbill',component: BillgstrptComponent},
+  { path: 'gtsreg',component: GstsalesregisterComponent},
   { path: 'trippaymentlistllp',component: TrippaymentsllplistComponent},
   { path: 'trippaymentllpadd',component: TrippaymentsllpaddComponent },
   { path: 'trippaymentllpedit',component: TrippaymentsllpaddComponent },
@@ -854,7 +887,7 @@ const routes: Routes = [
   { path: 'vendorpmtlist', component: VendorpmtlistComponent},  
   { path: 'vendorpmtadd', component: VendorpmtaddComponent },   
   { path: 'vendorpmtedit', component: VendorpmtaddComponent },  
-  { path: 'vendorduerpt', component: VendorduerptlistComponent },  
+  { path: 'vendorduerptlist', component: VendorduereportComponent },  
   { path: 'driversallist', component:  DriversalaryentrylistComponent },
   { path: 'driversalaryentryadd', component:  DriversalaryentryaddComponent },
   { path: 'driversalaryentryedit', component:  DriversalaryentryaddComponent },
@@ -918,6 +951,56 @@ const routes: Routes = [
   { path: 'docmasteredit', component: DocumentmasteraddComponent }, 
   { path: 'llpcosting', component: LrwisecostinglprptComponent }, 
   { path: 'geoprintdoc', component: BillprintgsrComponent }, 
+  { path: 'journalrpt', component: JournalrptComponent }, 
+  { path: 'configyears', component: ConfigfiscalyearlistComponent }, 
+  { path: 'configyearsedit', component: ConfigfiscalyearaddComponent },  
+  { path: 'reindex', component: DocumentreindexComponent },
+  { path: 'trialbalreco', component: ReconciletrialbalancerptComponent },    
+  { path: 'billprintjc', component: BillprintjcComponent },   
+  { path: 'OnAcPmt', component: OnacpaymentslistComponent }, 
+  { path: 'OnAcPmtAdd', component: OnacpaymentsaddComponent }, 
+  { path: 'OnAcPmtEdit', component: OnacpaymentsaddComponent }, 
+  { path: 'OnAcSettle', component: OnacpmtsettlelistComponent }, 
+  { path: 'OnAcSettleAdd', component: OnacpmtsettleaddComponent }, 
+  { path: 'OnAcSettleEdit', component: OnacpmtsettleaddComponent },
+  { path: 'pandeclare', component: PandeclarationlistComponent },
+  { path: 'pandeclareAdd', component: PandeclarationaddComponent },
+  { path: 'pandeclareEdit', component: PandeclarationaddComponent },
+  { path: 'TripPmtLrExpRpt', component: LrexpensesreportComponent },  
+  { path: 'businessrpt', component: PeriodicalbusirptComponent},
+  { path: 'unbilledloadmemo', component: UnbilledloadmemorptComponent},
+  { path: 'mpayreqrpt', component: MpayrequestrptComponent},  
+  { path: 'deleteddata', component: DeldocrptComponent},  
+  { path: 'lhpmtverify', component: LorryhireverifyComponent},     
+  { path: 'lhpmtapprove', component: LorryhireapproveComponent}, 
+  { path: 'lhpmtupdatebank', component: LorryhirebankstatusupdateComponent},
+  { path: 'lhpmtfinlink', component: LorryhirefinlinkComponent},
+  { path: 'lhpmtapprove', component: LorryhireapproveComponent},
+  { path: 'vehstatus', component: VehiclestatuslistComponent},
+  { path: 'vehstatusadd', component: VehiclestatusupdateComponent},
+  { path: 'vehstatusedit', component: VehiclestatusupdateComponent},
+  { path: 'loadmemoenq', component: LoadmemoenquiryComponent},
+  { path: 'dailyvehrpt', component: DailyvehiclestatusrptComponent},
+  { path: 'loadmemoreg', component: LoadmemoregrptComponent},
+  { path: 'daybookdet', component: DailybookdetailrptComponent},
+  { path: 'tdsentry', component: TdsentrylistComponent},
+  { path: 'tdsentryadd', component: TdsentryaddComponent },
+  { path: 'tdsentryedit', component: TdsentryaddComponent },
+  { path: 'loadmemoupdate', component: FleetloadentryupdateComponent},
+  { path: 'gdmmasteradd', component: GdmentryaddComponent },
+  { path: 'gdmmasteredit', component: GdmentryaddComponent },
+  { path: 'gdmentrylist', component: GdmentrylistComponent },
+  { path: 'cntabadd', component: ConsignmentparceladdComponent },
+  { path: 'cntabedit', component: ConsignmentparceladdComponent },
+  { path: 'cntablist', component: ConsignmentparcellistComponent },
+  { path: 'challanbtladd', component: ChallanbtladdComponent },
+  { path: 'challanbtledit', component: ChallanbtladdComponent },
+  { path: 'challanbtl', component: ChallanbtllistComponent },
+    { path: 'tarmasteradd', component:TarmasteraddComponent },
+  { path: 'tarmasteredit', component: TarmasteraddComponent },
+  { path: 'tarentrylist', component: TarmasterlistComponent },
+     
+   
 ];
 
 

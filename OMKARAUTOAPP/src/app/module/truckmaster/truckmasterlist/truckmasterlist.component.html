@@ -13,11 +13,11 @@
             </div>
              <!-- end page title -->
             <div class="row top-controls">
-                <div class="col-sm-12 col-md-12">
+                <div class="col-sm-8 col-md-8">
                     <form (keydown.enter)="$event.preventDefault()"[formGroup]="formFilter">
                                              
                         <div class="row">
-                            <div class="col-lg-2">
+                            <div class="col-lg-4">
                                 <div class="mb-3">
                                     <label for="formrow-inputZip">Truck No: </label> 
                                     <input class="form-control" formControlName="truckNo" >
@@ -25,21 +25,22 @@
                             </div>   
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary"   
+                                    <button class="btn btn-primary" id="searchBtn"   
                                     (click)="search()"><span>Search</span></button>
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
-            </div>
-            <!-- end page title -->
-            <div class="row top-controls">
-                <div class="col-sm-12 col-md-12 text-right">
-                    <button class="btn btn-primary buttons-html5" type="button"
+                            <div class="col-sm-4 col-md-4 text-right">
+                    <button class="btn btn-primary buttons-html5" type="button" id="newBtn"
                     (click)="addTruckmaster()"><span>New</span></button>
                 </div>
+          
             </div>
+            <!-- end page title -->
+        
+    
             <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <table datatable [dtOptions]="dtOptions" class="table table-bordered dt-responsive nowrap w-100">
                     <thead>

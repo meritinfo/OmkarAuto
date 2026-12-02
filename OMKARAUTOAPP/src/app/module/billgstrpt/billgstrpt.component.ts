@@ -30,6 +30,7 @@ export class BillgstrptComponent {
   partyList: Dropdownmodel[] = [];
   branchList: Dropdownmodel[] = [];
   seriesList: Dropdownmodel[] = [];
+  BillTypesList : Dropdownmodel[] = [];
   keywordLocation = 'dataName';
 
   dtOptions: DataTables.Settings = {};
@@ -74,7 +75,7 @@ export class BillgstrptComponent {
       var privilegeData = JSON.parse(menuData);
       var menuTypeList = privilegeData.flatMap((item: { menuTypeList: any; }) => item.menuTypeList);
       var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
-      .find((aa: { menuName: string; }) => aa.menuName === "GST Register");
+      .find((aa: { menuName: string; }) => aa.menuName === "GST Register (Bill)");
       if (privilegeStatus) {
         this.createStatus = privilegeStatus.createYN.toLowerCase() === "y" ? true : false;
         this.editStatus = privilegeStatus.editYN.toLowerCase() === "y" ? true : false;
@@ -116,10 +117,12 @@ export class BillgstrptComponent {
     this.getBranchList();
     this.getPartyList(); 
     this.getSeriesList("");
+    this.getBillTypesList();
     
     this.formFilter = this.formBuilder.group({
       fromDate: new FormControl( this.fromDate,[Validators.required]),
       toDate: new FormControl(this.loginDate,[Validators.required]),
+      billType: new FormControl('',),
       branch: new FormControl('',),  
       party: new FormControl('',),  
       gcSeries: new FormControl('',), 
@@ -130,6 +133,7 @@ export class BillgstrptComponent {
     this.filter.filterStr1  = "";
     this.filter.filterStr2  = "";
     this.filter.filterStr3  = "";
+    this.filter.search  = "";
 
   }
   getBranchList(): void {
@@ -138,6 +142,13 @@ export class BillgstrptComponent {
     });
   }
   
+  getBillTypesList(): void {
+    this.requestmodel.strRequest = this.year;
+    this.commonService.getBillTypesList(this.requestmodel).subscribe((res) => {
+      this.BillTypesList = res;
+    }); 
+  }
+
   getPartyList(): void {
     this.commonService.getPartyList().subscribe((res) => {
       this.partyList = res;
@@ -159,7 +170,7 @@ export class BillgstrptComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   getSeriesList(b:string): void {
     this.requestmodel.strRequest = "L";
@@ -190,6 +201,7 @@ export class BillgstrptComponent {
     this.filter.filterStr   = selectedDataVal.branch;
     this.filter.filterStr1  = selectedDataVal.party?selectedDataVal.party.dataId:"";
     this.filter.filterStr2  = selectedDataVal.gcSeries;
+    this.filter.search      = selectedDataVal.billType;
     this.bookingregisterService.getBillGstRptExcel(this.filter).subscribe(resp => {      
       if(resp.status){      
         let link = document.createElement("a");

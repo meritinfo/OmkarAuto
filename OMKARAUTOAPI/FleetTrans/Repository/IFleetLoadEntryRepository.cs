@@ -1,4 +1,5 @@
-﻿using FleetTrans.Models;
+﻿using Consignment.Models;
+using FleetTrans.Models;
 using Shared.Models;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,9 @@ namespace FleetTrans.Repository
         Task<FleetLoadEntryList> GetFleetLoadEntryList(ReportRequestModel request);
         Task<ResponseModel> FleetLoadEntryDelete(RequestModel requestModel);
         Task<ResponseModel> FleetLoadEntrySave(FleetLoadEntryModel fleetLoadEntryModel);
-
+        Task<ConsignmentModel> GetLoadMemoEnqInnerGridList(RequestModel request);
+        Task<FleetLoadEntryModel> GetLoadMemoEnqDetails(RequestModel req);
+        Task<ResponseModel> FleetLoadEntryUpdate(FleetLoadEntryModel fleetLoadEntryModel);
+        Task<ResponseModel> GetFleetLoadEntryExcel(ReportRequestModel request);
     }
 }

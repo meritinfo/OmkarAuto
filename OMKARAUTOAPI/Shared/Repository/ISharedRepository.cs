@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Data;
+using FreightMasters.Models;
 
 namespace Shared.Repository
 {
@@ -20,6 +21,7 @@ namespace Shared.Repository
         Task<List<MenuModel>> MenuDetails(string userID);
         Task<List<DropDownListModel>> GetScopeBranchList(RequestModel req);
         Task<List<DropDownListModel>> GetYearList();
+        Task<List<DropDownListModel>> GetScopeYearList(RequestModel req);
         Task<ResponseModel> GetServerDate(RequestModel request);
         Task<EWayAPIConfigurationModel> EWayAPIConfigurationDetails(RequestModel request);
         Task<ResponseModel> GetExcelReport(DataTable dt, string rptheader, string filter);
@@ -31,5 +33,10 @@ namespace Shared.Repository
         Task<ResponseModel> GenerateLoginOTP(LoginModel login);
         Task<RequestModel> GetBpclAccessParentToken();
         Task<EWayAPIConfigurationModel> MpayConfigurationDetails();
+        Task<ConfigFiscalYearList> GetFiscalYearList(PageRequest request);
+        Task<ResponseModel> FiscalYearUpdate(ConfigFiscalYearModel configFiscalYearModel);
+        Task<List<DropDownListModel>> GetFiscalYear();
+        Task<List<DropDownListModel>> GetFltGroupList();
+        Task<ResponseModel> GetMisApiUrl();
     }
 }

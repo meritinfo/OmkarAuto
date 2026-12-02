@@ -314,16 +314,6 @@ namespace FinanceMaster.Repository
             }
             catch (Exception ex)
             {
-                // Log exception on database
-                //ExceptionModel exceptionModel = new()
-                //{
-                //    ExceptionMessage = Convert.ToString(ex.Message),
-                //    ExceptionType = Convert.ToString(ex.GetType().Name),
-                //    ExceptionSource = Convert.ToString(ex.StackTrace)
-                //};
-
-                //ExceptionRepository exception = new(dbconnection);
-                //await exception.SaveExceptionDetails(exceptionModel);
             }
             return ccList;
         }
@@ -335,7 +325,7 @@ namespace FinanceMaster.Repository
                 if (dbconnection != null)
                 {
                     SqlParameter[] param = { };
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_GetCneeCnorListSelect", param);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getCnorListSelect", param);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {
@@ -365,6 +355,37 @@ namespace FinanceMaster.Repository
             }
             return ccList;
         }
+        public async Task<List<DropDownListModel>> GetCnorCneeList(RequestModel request)
+        {
+            List<DropDownListModel> ccList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param = {
+                        new SqlParameter("@CnorCneeFlag", request.strRequest),
+                        new SqlParameter("@BranchCode", request.strRequest1),
+                    };
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getCnorCneeList", param);
+
+                    if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < statusData.Tables[0].Rows.Count; i++)
+                        {
+                            ccList.Add(new DropDownListModel
+                            {
+                                DataId = Convert.ToString(statusData.Tables[0].Rows[i]["DataId"]),
+                                DataName = Convert.ToString(statusData.Tables[0].Rows[i]["DataName"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+            return ccList;
+        }
         public async Task<ResponseModel> CnorCneeGstDelete(SqlTransaction transaction, string req)
         {
             ResponseModel responseModel = new();
@@ -376,8 +397,8 @@ namespace FinanceMaster.Repository
                     {
                         SqlParameter[] param =
                         {
-                        new SqlParameter("@CnorCneeID", req),
-                    };
+                            new SqlParameter("@CnorCneeID", req),
+                        };
                         var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_CnorCneeGstDelete", param);
 
                         if (statusData != null && statusData.Tables[0].Rows.Count > 0)

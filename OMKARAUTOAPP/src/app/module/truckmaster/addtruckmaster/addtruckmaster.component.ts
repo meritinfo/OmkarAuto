@@ -1,8 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { DprvehiplacedService } from 'src/app/services/dprvehiplaced.service';
-import { ConsignmentService } from 'src/app/services/consignment.service';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
 import { Responsemodel } from 'src/app/models/responsemodel';
 import { Truckmastermodel } from 'src/app/models/truckmastermodel';
@@ -32,7 +30,7 @@ export class AddtruckmasterComponent {
   createStatus = false;
   editStatus = false;
   deleteStatus = false;
-    editMode = false;
+  editMode = false;
   viewStatus = false; 
   dashboard: string ="";
   year: string = '';
@@ -40,7 +38,7 @@ export class AddtruckmasterComponent {
   branch:string = '';
   truckMasterMandatoryYN: string = "";
   vehicleApiDataYN: string = "";
-   panValidationYn: string = "";
+  panValidationYn: string = "";
   
 
   @ViewChild('attachmentInput', {
@@ -53,8 +51,8 @@ export class AddtruckmasterComponent {
   selectedTruckMasterDetail = new Truckmastermodel();
 
   constructor(private route: Router, private formBuilder: FormBuilder, 
-    private vehicleTypeGroupMasterModel: Truckmastermodel, private dprvehiplacedService: DprvehiplacedService,
-    private vehicleTypeGroupMasterService: TruckMasterService,  private lrentryService: ConsignmentService,
+    private vehicleTypeGroupMasterModel: Truckmastermodel, 
+    private vehicleTypeGroupMasterService: TruckMasterService, 
     private sharedService : SharedService,private challanmasterService: ChallanmasterService,
     private commonService: CommonService,private toastrService: ToastrService,
     private requestmodel:Requestmodel) {
@@ -92,6 +90,14 @@ export class AddtruckmasterComponent {
     var yearIDData = sessionStorage.getItem('yearID')?.toString();
     if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
       this.year = yearIDData;
+    }
+    var yearIDData = sessionStorage.getItem('yearID')?.toString();
+    if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
+      this.year = yearIDData;
+    }
+    var userData3 = sessionStorage.getItem('userBranch')?.toString();
+    if (typeof userData3 !== 'undefined' && userData3 !== null && userData3 !== '') {
+      this.branch = userData3;
     }
     var loginDate = sessionStorage.getItem('loginDate')?.toString();
     if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
@@ -201,7 +207,7 @@ export class AddtruckmasterComponent {
         }
         else
         {
-         if(this.panValidationYn=="Y")
+        if(this.panValidationYn=="Y")
         {
           this.requestmodel.strRequest = this.branch;      
           this.challanmasterService.getBranchPanApiUse(this.requestmodel).subscribe((res: Responsemodel) => {
@@ -213,6 +219,7 @@ export class AddtruckmasterComponent {
                            
               this.requestmodel.strRequest = pan;
               this.requestmodel.strRequest1 = this.loggedInUserID;
+              this.requestmodel.strRequest2 = this.year;
               
               this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res: Panvalidapiresultmodel) => {
                 this.panDetails = res;
@@ -279,13 +286,11 @@ export class AddtruckmasterComponent {
       this.stateList = res;
     });
   }
-   getPanValidationYn(): void {
-    this.lrentryService.getPanValidationYn().subscribe((res) => {
+  getPanValidationYn(): void {
+    this.commonService.getPanValidationYn().subscribe((res) => {
       this.panValidationYn = res.message;
     });
   }
-
-
 
 
   get f() { return this.formUser.controls; }
@@ -294,44 +299,48 @@ export class AddtruckmasterComponent {
     this.route.navigate(['/mkttrucklist']);
   }
 
-  chkTruckNo(e: any) {
- 
-    var selectedData = this.formUser.getRawValue();
-   
-    if (selectedData.truckNo==""){
-      this.toastrService.warning("Vehicle No should not be Blank");
-      return;
-    }
+  chkTruckNo(e: any) { 
+    if(this.selectedTruckMasterDetail.truckID!="")
+    {
+      var selectedData = this.formUser.getRawValue();
+    
+      if (selectedData.truckNo==""){
+        this.toastrService.warning("Vehicle No should not be Blank");
+        return;
+      }
     // if(this.truckMasterMandatoryYN=="Y")
     // {
-
-    //   this.requestmodel.strRequest = selectedData.truckNo.toString().toUpperCase();
-    //   this.lrentryService.checkTruckNo(this.requestmodel).subscribe((res: Responsemodel) => {
-    //     this.responseDetails = res;
-    //     if (this.responseDetails.status) {
-    //       this.vehicleTypeGroupMasterService.getTruckMstDetails(this.requestmodel).subscribe((res) => {
-    //      var chlDate = new Date(selectedData.challanDateTime);
-    //     var panValid = res.panValidYN=="Y"?"Y":"";
-    //     var aadharLinked = res.aadharLinkedYN=="Y"?"Y":"";
-    //     var permitDate = new Date(this.commonService.formatDate(res.nationalPermitDt));
-    //     var clrchlDate=chlDate.setHours(0, 0, 0, 0);
-    //     var clrpermitDate=permitDate.setHours(0, 0, 0, 0);
-    //     var permitValid = clrchlDate<clrpermitDate ? "Y" : "";
-    //     this.formUser.patchValue({
-    //         ownerName : res.ownerName.toString(),
-    //         panNo: res.panNo.toString(),
-    //         address1 : res.address1.toString(),
-    //         address2 : res.address2.toString(),
-    //         mobileNo: res.mobileNo.toString(),
-    //        // permitValid      : permitValid,
-    //         panValidYN         : panValid,
-    //         aadharLinkedYN     : aadharLinked,
-    //         model     : res.model.toString(),
-    //         engineNo         : res.engineNo.toString(),
-    //         chassisNo        : res.chasisNo.toString(),
-    //       });            
-    //     });
-        
+      this.requestmodel.strRequest = selectedData.truckNo.toString().toUpperCase();
+    //this.commonService.checkTruckNo(this.requestmodel).subscribe((res: Responsemodel) => {
+     // this.responseDetails = res;
+     // if (this.responseDetails.status) {
+        this.vehicleTypeGroupMasterService.getTruckMstDetails(this.requestmodel).subscribe((res) => {
+          var chlDate = new Date(selectedData.challanDateTime);
+          var panValid = res.panValidYN=="Y"?"Y":"";
+          var aadharLinked = res.aadharLinkedYN=="Y"?"Y":"";
+          var permitDate = new Date(this.commonService.formatDate(res.nationalPermitDt));
+          var regnDate = new Date(this.commonService.formatDate(res.regnDate));
+          var clrchlDate=chlDate.setHours(0, 0, 0, 0);
+          var clrpermitDate=permitDate.setHours(0, 0, 0, 0);
+          var permitValid = clrchlDate<clrpermitDate ? "Y" : "";
+          if(this.selectedTruckMasterDetail.truckID==""){
+            this.selectedTruckMasterDetail.truckID = res.truckID;
+          }
+          this.formUser.patchValue({
+            regnDate : regnDate,
+            ownerName : res.ownerName,
+            panNo: res.panNo,
+            address1 : res.address1,
+            address2 : res.address2,
+            mobileNo: res.mobileNo,
+            // permitValid      : permitValid,
+            panValidYN         : panValid,
+            aadharLinkedYN     : aadharLinked,
+            model     : res.model,
+            engineNo         : res.engineNo,
+            chassisNo        : res.chasisNo,
+          });            
+        });
     //     }
     //    else{
     //       this.toastrService.warning(this.responseDetails.message);
@@ -345,13 +354,15 @@ export class AddtruckmasterComponent {
      {
      this.requestmodel.strRequest = selectedData.truckNo;
       this.requestmodel.strRequest1 = this.loggedInUserID;
-      this.dprvehiplacedService.getVehicleDetails(this.requestmodel).subscribe((res) => {
+      this.commonService.getVehicleDetails(this.requestmodel).subscribe((res) => {
         this.formUser.patchValue({
-           ownerName  : res.vehOwnerName.toString(),
-            panNo: res.ownerPan.toString(),
-            address1 : res.vehAdd1.toString(),
-            address2 : res.vehAdd2.toString(),
-            mobileNo: res.vehOwnerMobile.toString(),
+          ownerName  : res.vehOwnerName,
+          engineNo: res.engineNo,
+          chasisNo : res.chasisNo,
+          panNo: res.ownerPan,
+          address1 : res.vehAdd1,
+          address2 : res.vehAdd2,
+          mobileNo: res.vehOwnerMobile,
         });         
       });
     
@@ -359,7 +370,7 @@ export class AddtruckmasterComponent {
     if(selectedData.ownTruckYN)
     {
        this.requestmodel.strRequest = selectedData.truckNo.toString().toUpperCase();
-      this.lrentryService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.commonService.checkVehicleNo(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;
         if (this.responseDetails.status) {
           //ignore
@@ -372,17 +383,18 @@ export class AddtruckmasterComponent {
         }
       });
     }   
+      } 
   }
 
   
   getTruckMasterMandatoryYN(): void {
-    this.lrentryService.getTruckMasterMandatoryYN().subscribe((res) => {
+    this.commonService.getTruckMasterMandatoryYN().subscribe((res) => {
       this.truckMasterMandatoryYN = res.message;
     });
   }
 
   getVehicleApiDataYN(): void {
-      this.lrentryService.getVehicleApiDataYN().subscribe((res) => {
+      this.commonService.getVehicleApiDataYN().subscribe((res) => {
       this.vehicleApiDataYN = res.message;
     });
   }

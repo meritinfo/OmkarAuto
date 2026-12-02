@@ -58,6 +58,10 @@ namespace FreightMasters.Business
         {
             return await billsRepository.GetBillPdfLlp(request);
         }
+        public async Task<ResponseModel> GetCreditNoteLlpPdf(RepReqModel request)
+        {
+            return await billsRepository.GetCreditNoteLlpPdf(request);
+        }
         public async Task<BillsMasterModelLLP> GetBillEnqDetails(RequestModel req)
         {
             return await billsRepository.GetBillEnqDetails(req);

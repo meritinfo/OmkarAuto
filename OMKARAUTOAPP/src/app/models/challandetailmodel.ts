@@ -8,7 +8,6 @@ export class Challandetailmodel {
     tplace : string = "";
     bookingDate : string = "";
     challanPkgs: string = "";
-    challanWT : string = "";
-    
+    challanWT : string = "";    
     yearId : string = "";        
 }

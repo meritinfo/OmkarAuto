@@ -30,6 +30,7 @@ export class VehiclerepmaintaddComponent {
   deleteStatus = false;
   viewStatus = false; 
   dashboard: string ="";
+  creditAc: string ="";
   editMode= false;
   formSubmitted = false;
   createdBy : string = "";
@@ -282,7 +283,7 @@ export class VehiclerepmaintaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -383,11 +384,18 @@ export class VehiclerepmaintaddComponent {
       
       this.getCreditAcList("A");
 
+      this.requestmodel.strRequest = "SLStock"
+      this.commonService.getCustCreditAc(this.requestmodel).subscribe((res: Responsemodel) => {
+      this.responseDetails = res;
+        if (this.responseDetails.status) {
+          this.creditAc = res.message;
+        } 
+      });
+        
       setTimeout(() => {
-        var creditAc = this.creditAcList.find(e => e.dataName == "SPARES/LUBES STOCK A/C");
         this.formUser.patchValue({    
           pmtType:"A",
-          creditAc:creditAc,
+          creditAc: this.creditAcList.find(e => e.dataId == this.creditAc),
         })
       }, 1000);  
       this.formUser.controls['pmtType'].disable();
@@ -562,7 +570,8 @@ export class VehiclerepmaintaddComponent {
 
   maintMasterDelete(): void {
     if(this.selectedvehiclerepmaintMasterDetail.vrmTransId  != '' ){
-    this.requestmodel.strRequest =this.selectedvehiclerepmaintMasterDetail.vrmTransId 
+    this.requestmodel.strRequest =this.selectedvehiclerepmaintMasterDetail.vrmTransId ;
+    this.requestmodel.strRequest1 =this.loggedInUserID; 
       if (confirm("Are you sure, you want to delete this?")) {
         this.vehiclerepmaintMasterService.vehiclerepmaintMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -712,7 +721,7 @@ export class VehiclerepmaintaddComponent {
       }
       this.requestmodel.strRequest = selectedData.arrayList[i].spareLubId;
       this.requestmodel.strRequest1 = selectedData.arrayList[i].brandId;
-      this.requestmodel.strRequest1 = selectedData.godownId;
+      this.requestmodel.strRequest2 = selectedData.godownId;
     
       this.vehiclerepmaintMasterService.getSpareStockAvailable(this.requestmodel).subscribe((res: Responsemodel) => {
         this.responseDetails = res;

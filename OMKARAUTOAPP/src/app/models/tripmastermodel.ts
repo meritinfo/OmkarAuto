@@ -8,6 +8,7 @@ export class Tripmastermodel {
     endDate: string = "";
     stmtDate: string = "";
     tripStatus: string = "";
+    tripType: string = "";
     driverMasterID: string = "";
     definedMileage: string = "";
     emptyMileage: string = "";
@@ -26,11 +27,14 @@ export class Tripmastermodel {
     clBalDsl: string = "";
     opBalDriver: string = "";
     paidDriverAdvance: string = "";
+    totalAdblueExp: string = "";
     freightCollByDriver: string = "";
     expensesByDriver: string = "";
     totalBhattaDays: string = "";
     bhattaRate: string = "";
     bhattaAmt: string = "";
+    totalLoading: string = "";
+    totalUnloading: string = "";
     onTimeIncentiveAmt: string = "";
     multiDelIncentiveAmt: string = "";
     penaltyChargedToDr: string = "";
@@ -66,6 +70,7 @@ export class Tripmastermodel {
     driverList: DriverDetails[] = [];
     routeList: RouteDetails[] = [];
     dieselList: DieselDetails[] = [];
+    adblueList: AdblueDetails[] = [];
     fasttagList: FasttagDetails[] = [];
     drExpList: TripDrExpDetails[] = [];
     cmpExpList: TripCmpExpDetails[] = [];
@@ -82,6 +87,7 @@ export class DriverDetails {
 }
 
 export class RouteDetails {
+    refTbl : string = "";
     loadId : string = "";
     loadBranch : string = "";
     loadDate : string = "";
@@ -96,6 +102,8 @@ export class RouteDetails {
     unloadWt: string = "";
     extDetention: string = "";
     hireAmt : string = "";
+    amtLd: string = "";
+    amtUnLd:string = "";
     reportDate: string = "";
     unloadDate: string = "";
     detenDays: string = "";

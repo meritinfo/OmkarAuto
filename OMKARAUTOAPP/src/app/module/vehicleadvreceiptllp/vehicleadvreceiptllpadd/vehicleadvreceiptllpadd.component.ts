@@ -1,11 +1,7 @@
-
-
 import { Component, ViewChild } from '@angular/core';
 import { FormArray,FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Sparespurchasemasterlistmodel } from 'src/app/models/sparespurchasemasterlistmodel';
 import { VehicleadvbalreceiptServiceLLP } from 'src/app/services/vehicleadvbalreceiptllp.service';
-import { VehicleadvbalreceiptlistModelLLP } from 'src/app/models/vehicleadvbalreceiptlistmodelllp';
 import { VehicleadvbalreceiptModelLLP } from 'src/app/models/vehicleadvreceiptmodelllp';
 import { SharedService } from 'src/app/services/shared.service';
 import { Dropdownmodel } from 'src/app/models/dropdownmodel';
@@ -32,20 +28,20 @@ export class VehicleadvreceiptllpaddComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
-dashboard: string ="";
+  dashboard: string ="";
   editMode= false;
   formSubmitted = false;
   
   createdBy : string = "";
-    modifiedBy: string = "";
+  modifiedBy: string = "";
   keywordLocation = 'dataName';
   responseDetails = new Responsemodel();
   branchList: Dropdownmodel[] = [];
   vehicleList : Dropdownmodel[] = [];
-    locationList : Dropdownmodel[] = [];
+  locationList : Dropdownmodel[] = [];
   vendorList: Dropdownmodel[] = [];
   creditAcList: Dropdownmodel[] = [];
-   creditAcListParty: Dropdownmodel[] = [];
+  creditAcListParty: Dropdownmodel[] = [];
   vehicleAdvBalReceiptMaster = new VehicleadvbalreceiptModelLLP();
   refDocAttachedImage: string = "";
   showButton = true;
@@ -131,7 +127,11 @@ dashboard: string ="";
       amtRecd : new FormControl('',),
       amtDed : new FormControl('',),
       amtTDS : new FormControl('',),
-      amtExtras : new FormControl('',),
+      amtExtras : new FormControl('',),      
+      amtCashDisc: new FormControl('',), 
+      amtOtherDed: new FormControl('',), 
+      amtExtras1 : new FormControl('',), 
+      amtExtras2 : new FormControl('',), 
       totalAmtRecd : new FormControl('',[Validators.required]),
       remarks : new FormControl('',),
       receiptType : new FormControl('',[Validators.required]),
@@ -146,14 +146,18 @@ dashboard: string ="";
   
     this.getBranchList();
     this.getVehicleIdList();
-   this.getCreditAcListParty();
-        this.getLocationList();
+    this.getCreditAcListParty();
+    this.getLocationList();
 
     this.formUser.controls["transBranch"].disable();
     this.formUser.controls["amtRecd"].disable();
     this.formUser.controls["amtDed"].disable();
     this.formUser.controls["amtExtras"].disable();
     this.formUser.controls["amtTDS"].disable();
+    this.formUser.controls["amtCashDisc"].disable();
+    this.formUser.controls["amtOtherDed"].disable();
+    this.formUser.controls["amtExtras1"].disable();
+    this.formUser.controls["amtExtras2"].disable();    
     this.formUser.controls["totalAmtRecd"].disable();
 
     if (this.selectedvehicleAdvBalReceiptDetail.transId  != '') {
@@ -190,11 +194,9 @@ dashboard: string ="";
         this.getVehicleadvbalreceiptInnerGridList();
         this.showButton = false;
         this.editMode = true;
-        
 
-
-  this.createdBy = this.selectedvehicleAdvBalReceiptDetail.createdBy + " " + this.selectedvehicleAdvBalReceiptDetail.createdDate;
-  this.modifiedBy = this.selectedvehicleAdvBalReceiptDetail.modifiedBy + " " + this.selectedvehicleAdvBalReceiptDetail.modifiedDate;   
+        this.createdBy = this.selectedvehicleAdvBalReceiptDetail.createdBy + " " + this.selectedvehicleAdvBalReceiptDetail.createdDate;
+        this.modifiedBy = this.selectedvehicleAdvBalReceiptDetail.modifiedBy + " " + this.selectedvehicleAdvBalReceiptDetail.modifiedDate;   
 
       }, 2000);  
     }
@@ -221,6 +223,10 @@ dashboard: string ="";
       deduction: [''],
       tds: [''],
       extras: [''],
+      cashDisc: [''],
+      otherDed: [''],
+      extras1: [''],
+      extras2: [''],
       dtlRemarks: [''],
     });   
   }
@@ -248,7 +254,8 @@ dashboard: string ="";
   //     this.creditAcList = res;
   //   });  
   // }
-   getCreditAcListParty(): void {
+  
+  getCreditAcListParty(): void {
     //this.requestmodel.strRequest= 'B';
     this.commonService.getCreditAcList().subscribe((res) => {
       this.creditAcListParty = res;
@@ -271,6 +278,23 @@ dashboard: string ="";
 
     this.getCreditAcList(selectedValue);
   }
+  
+  onneftChange(e:any){
+    if(e.target.checked){   
+      this.formUser.controls['chequeNo'].clearValidators();      
+      this.formUser.controls['chequeDate'].clearValidators();   
+      this.formUser.controls['chequeNo'].disable();      
+      this.formUser.controls['chequeDate'].disable(); 
+    }
+    else { 
+      this.formUser.controls['chequeNo'].setValidators([Validators.required]);
+      this.formUser.controls['chequeDate'].setValidators([Validators.required]);
+      this.formUser.controls['chequeNo'].enable();      
+      this.formUser.controls['chequeDate'].enable();       
+    }
+    this.formUser.controls['chequeNo'].updateValueAndValidity();
+    this.formUser.controls['chequeDate'].updateValueAndValidity();
+  }
 
   getCreditAcList(pmttp:string): void {
     this.requestmodel.strRequest= pmttp;
@@ -278,11 +302,6 @@ dashboard: string ="";
       this.creditAcList = res;  
     });
   }
-
-
-  
-
-   
 
   onChangeSearch(search: string) {
     // fetch remote data from here
@@ -294,7 +313,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -406,14 +425,22 @@ dashboard: string ="";
     var totaldeduction = 0;
     var totaltds = 0;
     var totalextras = 0;
+    var amtCashDisc= 0;
+    var amtOtherDed= 0;
+    var amtExtras1 = 0;
+    var amtExtras2 = 0;
     var totItemNetAmount = 0;
-    
+     
     var dueAmt = 0;
     var paidAmt = 0;
     var received = 0;
     var deduction = 0;
     var tds = 0;
     var extras = 0;
+    var cashDisc= 0;
+    var otherDed= 0;
+    var extras1 = 0;
+    var extras2 = 0;
     
     var selectedDate = this.formUser.getRawValue();
 
@@ -423,9 +450,14 @@ dashboard: string ="";
     received = parseFloat(selectedDate.arrayList[r].received) ;
     deduction = parseFloat(selectedDate.arrayList[r].deduction) ;
     tds = parseFloat(selectedDate.arrayList[r].tds) ;
+    extras = parseFloat(selectedDate.arrayList[r].extras) ;
+    cashDisc = parseFloat(selectedDate.arrayList[r].cashDisc) ;
+    otherDed = parseFloat(selectedDate.arrayList[r].otherDed) ;
+    extras1 = parseFloat(selectedDate.arrayList[r].extras1) ;
+    extras2 = parseFloat(selectedDate.arrayList[r].extras2) ;
 
     if(received + deduction + tds > dueAmt + paidAmt){
-      this.toastrService.warning("Total Recv Amount should not be greater than Due Amount");
+      this.toastrService.warning("Total received amount should not be greater than the due amount.");
       this.formAdvanceArray.controls[r].get(clmn)?.setValue('0');   
       return;
     }
@@ -447,23 +479,44 @@ dashboard: string ="";
           extras = parseFloat(selectedDate.arrayList[i].extras) ;
           totalextras = totalextras + extras;
         }
+        if(selectedDate.arrayList[i].cashDisc!="") {
+          cashDisc = parseFloat(selectedDate.arrayList[i].cashDisc) ;
+          amtCashDisc = amtCashDisc + cashDisc;
+        }
+        if(selectedDate.arrayList[i].otherDed!="") {
+          otherDed = parseFloat(selectedDate.arrayList[i].otherDed) ;
+          amtOtherDed = amtOtherDed + otherDed;
+        }
+        if(selectedDate.arrayList[i].extras1!="") {
+          extras1 = parseFloat(selectedDate.arrayList[i].extras1) ;
+          amtExtras1 = amtExtras1 + extras1;
+        }
+        if(selectedDate.arrayList[i].extras2!="") {
+          extras2 = parseFloat(selectedDate.arrayList[i].extras2) ;
+          amtExtras2 = amtExtras2 + extras2;
+        }
       }
   
-      totItemNetAmount = totalreceived + totaldeduction + totaltds + totalextras;
+      totItemNetAmount = totalreceived + totalextras + amtExtras1 + amtExtras2;
   
       this.formUser.patchValue({
-       amtRecd: totalreceived.toFixed(2),
-       amtDed: totaldeduction.toFixed(2),
-       amtTDS: totaltds.toFixed(2),
-       amtExtras: totalextras.toFixed(2),    
-       totalAmtRecd: totItemNetAmount.toFixed(2),
+        amtRecd: totalreceived.toFixed(2),
+        amtDed: totaldeduction.toFixed(2),
+        amtTDS: totaltds.toFixed(2),
+        amtExtras: totalextras.toFixed(2),    
+        amtCashDisc: amtCashDisc.toFixed(2),  
+        amtOtherDed: amtOtherDed.toFixed(2),  
+        amtExtras1 : amtExtras1.toFixed(2),  
+        amtExtras2 : amtExtras2.toFixed(2),  
+        totalAmtRecd: totItemNetAmount.toFixed(2),
       });
     }    
   }
 
   advancereceiptMasterDelete(): void {
     if(this.selectedvehicleAdvBalReceiptDetail.transId != '' ){
-    this.requestmodel.strRequest =this.selectedvehicleAdvBalReceiptDetail.transId 
+      this.requestmodel.strRequest = this.selectedvehicleAdvBalReceiptDetail.transId ;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.vehiclerepmaintMasterService.VehicleadvbalreceiptModelDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -543,6 +596,10 @@ dashboard: string ="";
     this.vehicleadvbalreceiptModel.amtRecd = selectedDataValue.amtRecd.toString();
     this.vehicleadvbalreceiptModel.amtTDS = selectedDataValue.amtTDS.toString();
     this.vehicleadvbalreceiptModel.amtExtras = selectedDataValue.amtExtras.toString();
+    this.vehicleadvbalreceiptModel.amtCashDisc = selectedDataValue.amtCashDisc.toString();
+    this.vehicleadvbalreceiptModel.amtOtherDed = selectedDataValue.amtOtherDed.toString();
+    this.vehicleadvbalreceiptModel.amtExtras1 = selectedDataValue.amtExtras1.toString();
+    this.vehicleadvbalreceiptModel.amtExtras2 = selectedDataValue.amtExtras2.toString();
     this.vehicleadvbalreceiptModel.totalAmtRecd = selectedDataValue.totalAmtRecd.toString();
     this.vehicleadvbalreceiptModel.remarks = selectedDataValue.remarks.toString().toUpperCase();
     this.vehicleadvbalreceiptModel.receiptType = selectedDataValue.receiptType;
@@ -567,7 +624,7 @@ dashboard: string ="";
           'loadBranch': "",
           'loadMemoNo': "",
           'loadDate': "",
-           'fromPlace': "",
+          'fromPlace': "",
           'toPlace': "",
           'vehicleNo': "",
           'tripNo': '',
@@ -577,6 +634,10 @@ dashboard: string ="";
           'deduction': selectedDataValue.arrayList[i].deduction.toString(),
           'tds': selectedDataValue.arrayList[i].tds.toString(),
           'extras': selectedDataValue.arrayList[i].extras.toString(),
+          'cashDisc': selectedDataValue.arrayList[i].cashDisc.toString(),
+          'otherDed': selectedDataValue.arrayList[i].otherDed.toString(),
+          'extras1': selectedDataValue.arrayList[i].extras1.toString(),
+          'extras2': selectedDataValue.arrayList[i].extras2.toString(),
           'dtlRemarks': selectedDataValue.arrayList[i].dtlRemarks.toString().toUpperCase(),
         }) 
       }   

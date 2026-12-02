@@ -43,12 +43,15 @@ export class FleetBillsMasterService {
     return this.httpClient.post<Billsmasterlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillsMasterList', filter, this.httpOptions);
   }    
   getFleetBillsMasterInnerGridList(request: Requestmodel): Observable<Billsmastersearchlistmodel> {
-    return this.httpClient.post<Billsmastersearchlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/FleetGetBillsInnerGridList', request, this.httpOptions);
+    return this.httpClient.post<Billsmastersearchlistmodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillsInnerGridList', request, this.httpOptions);
   }
   getFleetBillPdf(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillPdf', filter, this.httpOptions);
   }
   getFleetBillGsrPdf(filter: Reportmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillGsrPdf', filter, this.httpOptions);
+  }
+  getFleetBillJcPdf(filter: Reportmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/GetFleetBillJcPdf', filter, this.httpOptions);
   }
 }

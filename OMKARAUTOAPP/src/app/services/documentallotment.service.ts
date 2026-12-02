@@ -40,6 +40,9 @@ export class DocumentallotmentService {
   documentallotmentSubmitted(user: Documentallotmentmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/DocumentallotmentSave', user, this.httpOptions);
   }
+  getDocTypeList(): Observable<Dropdownmodel[]> {
+    return this.httpClient.post<Dropdownmodel[]>(Constants.API_ENDPOINT + 'FreightMasters/GetDocTypeList', null, this.httpOptions);
+  }
   documentallotmentDelete(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/DocumentAllotmentDelete', req, this.httpOptions);
   } 

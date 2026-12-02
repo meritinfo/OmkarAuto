@@ -124,7 +124,10 @@ export class VehicleinstpmtllpaddComponent {
       loanType: new FormControl('',[Validators.required]),
       loanAc: new FormControl('',[Validators.required]),
       vehicleMasterid: new FormControl('',[Validators.required]),
+      priAmt: new FormControl('',[Validators.required]),
+      intAmt: new FormControl('',),
       totAmt: new FormControl('',[Validators.required]),
+      instNo: new FormControl('',),
       remarks: new FormControl('',),
       pmtType: new FormControl('',[Validators.required]),
       neftYN: new FormControl('N',),
@@ -138,6 +141,7 @@ export class VehicleinstpmtllpaddComponent {
     this.formUser.controls['neftYN'].disable();
     this.formUser.controls['cheqNo'].disable();
     this.formUser.controls['cheqDate'].disable();
+    this.formUser.controls['totAmt'].disable();    
 
     this.getLoanAcList();
 
@@ -218,6 +222,15 @@ export class VehicleinstpmtllpaddComponent {
       }
     });
   }
+  
+  calTot(){
+    var selectedDataValue = this.formUser.getRawValue();
+    var priAmt = selectedDataValue.priAmt?parseFloat(selectedDataValue.priAmt):0;
+    var intAmt = selectedDataValue.intAmt?parseFloat(selectedDataValue.intAmt):0;
+    this.formUser.patchValue({
+      totAmt:(priAmt+intAmt).toFixed(2),
+    });
+  }
 
   selectLoanEvent(item: any) {
     var loanAc = item.dataId;
@@ -257,7 +270,7 @@ export class VehicleinstpmtllpaddComponent {
   }
 
   startWithFilter = function (vehicleList: Dropdownmodel[], query: string): any[] {
-    return vehicleList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return vehicleList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -282,7 +295,7 @@ export class VehicleinstpmtllpaddComponent {
       this.formUser.controls['cheqDate'].disable();
     } 
     
-    if(selectedValue=='M') {selectedValue = 'C'}
+    if(selectedValue=='C') {selectedValue = 'M'}
 
     this.getMainAcList(selectedValue);   
   }
@@ -358,10 +371,10 @@ export class VehicleinstpmtllpaddComponent {
     this.vehicleinstpmtmodel.pmtDate = selectedDataValue.pmtDate;
     this.vehicleinstpmtmodel.loanType = selectedDataValue.loanType;    
     this.vehicleinstpmtmodel.vehicleMasterid = selectedDataValue.vehicleMasterid.dataId;
-    this.vehicleinstpmtmodel.instNo = "0";
+    this.vehicleinstpmtmodel.instNo = selectedDataValue.instNo==""?"0":selectedDataValue.instNo.toString();  
     this.vehicleinstpmtmodel.instId = "0";
-    this.vehicleinstpmtmodel.priAmt = selectedDataValue.totAmt;
-    this.vehicleinstpmtmodel.intAmt = "0";
+    this.vehicleinstpmtmodel.priAmt = selectedDataValue.priAmt;
+    this.vehicleinstpmtmodel.intAmt = selectedDataValue.intAmt==""?"0":selectedDataValue.intAmt.toString();
     this.vehicleinstpmtmodel.totAmt = selectedDataValue.totAmt;
     this.vehicleinstpmtmodel.remarks = selectedDataValue.remarks.toString().toUpperCase();
     this.vehicleinstpmtmodel.pmtType = selectedDataValue.pmtType;

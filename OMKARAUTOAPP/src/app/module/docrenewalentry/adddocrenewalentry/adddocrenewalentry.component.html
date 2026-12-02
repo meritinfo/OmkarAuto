@@ -297,9 +297,17 @@
                                         </div>
                                         <div class="col-lg-2">
                                             <div class="mb-2">
-                                                <label for="formrow-inputZip">Net Amount</label>
+                                                <label for="formrow-inputZip">Net Amount</label><span style="color: red">*</span>                                                 
                                                 <input autoclose="false" class="form-control" decimalonly
-                                                formControlName="netAmount">
+                                                formControlName="netAmount"
+                                                [ngClass]="{ 'is-invalid': formSubmitted && (f['netAmount'].invalid) }">
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-2">
+                                                <label for="formrow-inputZip">Cash Back Amount</label>
+                                                <input autoclose="false" class="form-control" decimalonly
+                                                formControlName="cashBackAmount">
                                             </div>
                                         </div>
                                     </div>

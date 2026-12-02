@@ -33,7 +33,9 @@ export class CnorCneeMasterService {
   clearCnorcneeMasterModelDetails() {
     this.selectedCnorCneeMaster = new Cnorcneemastermodel();
   }
-  
+  checkDuplicateCnorCneeName(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/CheckDuplicateCnorCneeName', req, this.httpOptions);
+  }
   cnorcneeMasterModelSubmitted(user: Cnorcneemastermodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FreightMasters/ConsigneeMasterSave', user, this.httpOptions);
   }

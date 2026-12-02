@@ -53,6 +53,10 @@ namespace FreightMasters.Business
         {
             return await documentAllotmentRepository.CheckIncSeries(req);
         }
-        
+        public async Task<List<DropDownListModel>> GetDocTypeList()
+        {
+            return await documentAllotmentRepository.GetDocTypeList();
+        }
+
     }
 }

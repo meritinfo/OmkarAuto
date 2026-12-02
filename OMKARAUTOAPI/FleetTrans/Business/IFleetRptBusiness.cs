@@ -60,14 +60,16 @@ namespace FleetTrans.Business
         Task<ResponseModel> GetVehicleAdvBalRptExcel(ReportRequestModel request);
         Task<VehicleEngagementRptListModel> GetVehicleEngagementRptList(ReportRequestModel request);
         Task<ResponseModel> GetVehicleEngagementRptExcel(ReportRequestModel request);
-
         Task<VendorPmtListModel> GetVendorPmtRptList(ReportRequestModel request);
         Task<ResponseModel> GetVendorPmtRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetVehicleMonthlyTripsRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetVehiclePLStatementRptExcel(ReportRequestModel request);
-
         Task<ResponseModel> GetVehicleLastTransDateRptExcel(ReportRequestModel request);
-
         Task<ResponseModel> GetCostPerVehicleRptExcel(ReportRequestModel request);
+        Task<ResponseModel> GetExpensesRptExcel(ReportRequestModel request);
+        Task<ResponseModel> GetMpayRequestsRptExcel(ReportRequestModel request);
+        Task<ResponseModel> DailyVehicleStatusRptExcel(ReportRequestModel request);
+        Task<ResponseModel> LoadMemoRegisterRptExcel(ReportRequestModel request);
+        Task<ResponseModel> GetVehicleStatusUpdateReportExcel(ReportRequestModel request);
     }
 }

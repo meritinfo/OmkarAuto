@@ -18,6 +18,8 @@ export class Mrmodel {
     cheqCashAmt : string = ""
     onAcAdjAmt : string = ""
     totalAmt : string = ""
+    additionalDed : string = ""
+    additionalExcess:string = ""
     onAcNewAmt : string = ""
     onAcAdjusted : string = "" 
     onAcStatus : string = ""

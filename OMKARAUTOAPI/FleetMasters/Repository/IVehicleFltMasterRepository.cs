@@ -19,8 +19,9 @@ namespace FleetMasters.Repository
 
         Task<ResponseModel> GetVehicleMasterExcel(ReportRequestModel request);
         Task<List<DropDownListModel>> GetVehicalTypeGroupList();
-        Task<List<DropDownListModel>> GetFltGroupList();
+    
         Task<List<DropDownListModel>> GetLoanLedgerAccountList();
         Task<List<DropDownListModel>> GetVehicalTypeFltGroupList();
+        Task<VehicleStatusUpdateModel> GetVehicleStatusInnerGridList(RequestModel request);
     }
 }

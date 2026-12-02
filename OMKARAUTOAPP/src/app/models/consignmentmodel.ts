@@ -57,7 +57,7 @@ export class Consignmentmodel {
     shipmentNo          : string = "";
     shipmentDt          : string = "";
     deliveryNo          : string = "";
-    deliveryDt          : string = "";
+    deliveryDt          : string = ""; 
     poNo                : string = "";
     poDt                : string = "";
     riskBy              : string = "";
@@ -70,6 +70,7 @@ export class Consignmentmodel {
     productDesc         : string = "";
     hsnSac              : string = "";
     noPackages          : string = "";
+    kot_Pkgs: string = "";
     looseFlag           : string = "";
     weightType          : string = "";
     actualWt            : string = "";
@@ -166,6 +167,7 @@ export class Consignmentmodel {
     containerNo         : string = ""; 
     workPeriod          : string = "";
     unloadingAddress    : string = ""; 
+    delTypeId           : string = ""; 
     invList             : Consignmentinvmodel[] = [];
     gstList             : Consignmentgstmodel[] = [];
     chlnList            : Consignmentchlnmodel[] = [];

@@ -16,8 +16,9 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="formrow-inputState">Driver Name</label>
-                                    <input type="text" class="form-control" formControlName="driverName">
+                                    <label for="formrow-inputState">Driver Name/Code</label>
+                                    <input type="text" class="form-control" uppercaseonly
+                                    formControlName="driverName">
                                 </div>
                             </div>
                             <div class="col-lg-2">
@@ -62,13 +63,14 @@
                                 <button type="button" class="btn btn-edit" 
                                 (click)="getDriverMasterDetails(drvr)"></button>   
                             </td> 
-                            <td style="width:80px; word-wrap:break-word;">{{ drvr.driverName }}</td>
-                            <td>{{ drvr.fatherName }}</td>
-                            <td>{{ drvr.dateOfAppoint }}</td>
+                            <td style="width:250px; word-wrap:break-word;">
+                                {{ drvr.driverName }}{{ drvr.driverCode != '' ? ' (' + drvr.driverCode + ')' : '' }}</td>
+                            <td style="width:250px; word-wrap:break-word;">{{ drvr.fatherName }}</td>
+                            <td style="width:50px;">{{ drvr.dateOfAppoint }}</td>
                             <td>{{ drvr.licenseNo }}</td>
-                            <td>{{ drvr.licValidUpto }}</td>
+                            <td style="width:50px;">{{ drvr.licValidUpto }}</td>
                             <td>{{ drvr.driverMobile1 }}</td>
-                            <td>{{ drvr.introBy }}</td>    
+                            <td style="width:50px;">{{ drvr.introBy }}</td>    
                         </tr>
                     </tbody>
                     <tbody *ngIf="allDriverMaster.driverList?.length == 0">

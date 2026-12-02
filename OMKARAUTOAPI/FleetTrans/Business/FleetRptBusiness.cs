@@ -249,5 +249,27 @@ namespace FleetTrans.Business
         {
             return await fleetRptRepository.GetCostPerVehicleRptExcel(request);
         }
+        public async Task<ResponseModel> GetExpensesRptExcel(ReportRequestModel request)
+        {
+            return await fleetRptRepository.GetExpensesRptExcel(request);
+        }
+        public async Task<ResponseModel> GetMpayRequestsRptExcel(ReportRequestModel request)
+        {
+            return await fleetRptRepository.GetMpayRequestsRptExcel(request);
+        }
+        public async Task<ResponseModel> DailyVehicleStatusRptExcel(ReportRequestModel request)
+        {
+            return await fleetRptRepository.DailyVehicleStatusRptExcel(request);
+        }
+        public async Task<ResponseModel> LoadMemoRegisterRptExcel(ReportRequestModel request)
+        {
+            return await fleetRptRepository.LoadMemoRegisterRptExcel(request);
+        }
+        public async Task<ResponseModel> GetVehicleStatusUpdateReportExcel(ReportRequestModel request)
+        {
+            return await fleetRptRepository.GetVehicleStatusUpdateReportExcel(request);
+        }
+
+
     }
 }

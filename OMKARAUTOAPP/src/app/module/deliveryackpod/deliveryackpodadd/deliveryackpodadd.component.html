@@ -205,7 +205,7 @@
                                             <label for="formrow-inputZip">Reporting Date</label>
                                             <span style="color: red"> * </span>
                                             <input bsdatepicker="" type="date" autoclose="false" class="form-control"
-                                                formControlName="reportingDate" (change)="onDateChange()"  
+                                                formControlName="reportingDate" (blur)="onDateChange()"  
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['reportingDate'].invalid) }">
                                         </div>
                                     </div>                                     
@@ -231,7 +231,7 @@
                                             <label for="formrow-inputZip">Delivery Date</label>
                                             <span style="color: red"> * </span>
                                             <input bsdatepicker="" type="date" autoclose="false" class="form-control"
-                                                formControlName="deliveryDate" (change)="onDateChange()" 
+                                                formControlName="deliveryDate" (blur)="onDateChange()" 
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['deliveryDate'].invalid) }">
                                         </div>
                                     </div>                                      
@@ -338,7 +338,7 @@
                                     <div class="col-lg-2">
                                         <div class="mb-3">
                                             <label for="formrow-inputZip">POD Recd Date</label>
-                                            <input type="date" (change)="onDateChange()" 
+                                            <input type="date" (blur)="onDateChange()" 
                                                  autoclose="false" class="form-control"
                                                 formControlName="podRecdDate" >
                                         </div>

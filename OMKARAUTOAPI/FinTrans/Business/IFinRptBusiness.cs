@@ -32,15 +32,15 @@ namespace FinTrans.Business
         Task<ResponseModel> GetBRSRptExcel(ReportRequestModel request);
         Task<ResponseModel> BankBookPrint(ReportRequestModel request);
         Task<ResponseModel> GetMonthlyPerformanceExcel(ReportRequestModel request);
-
         Task<GstSalesRegisterRptListModel> GetGstSalesRegisterRptList(ReportRequestModel request);
         Task<ResponseModel> GetGstSalesRegisterRptExcel(ReportRequestModel request);
-
-
         Task<ResponseModel> GetMonthlyBookingRptExcel(ReportRequestModel requestModel);
         Task<ResponseModel> GetMonthlyLorryHireRptExcel(ReportRequestModel requestModel);
         Task<ResponseModel> GetMonthlyAdminExpRptExcel(ReportRequestModel requestModel);
         Task<List<MenuReportAccessModel>> GetReportMenuList();
         Task<ResponseModel> GetBalanceAsPerBooks(ReportRequestModel request);
+        Task<ResponseModel> GetJvPrintPdf(ReportRequestModel request);
+        Task<LedgerRptListModel> GetDayBookDetailRptList(ReportRequestModel request);
+        Task<ResponseModel> GetDayBookDetailRptExcel(ReportRequestModel request);
     }
 }

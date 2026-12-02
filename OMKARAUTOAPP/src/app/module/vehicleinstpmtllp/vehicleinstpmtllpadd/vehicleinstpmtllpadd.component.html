@@ -5,7 +5,7 @@
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                        <h4 class="mb-sm-0 font-size-18">Vehicle inst Pmt Master</h4>
+                        <h4 class="mb-sm-0 font-size-18">Vehicle inst Pmt</h4>
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Loan Type</label>
                                                 <span style="color: red">*</span>
-                                                <select id="formrow-inputState" class="form-control"
+                                                <select id="formrow-inputState" class="form-control form-select ng-pristine ng-touched"
                                                 formControlName="loanType"
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['loanType'].invalid) }" >
                                                     <option value="C"> Chassis Loan</option>
@@ -78,7 +78,7 @@
                                         </div>              
                                     </div>
                                     <div class="row">
-                                        <div class="col-lg-4">
+                                        <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Vehicle</label>
                                                 <span style="color: red">*</span>
@@ -101,17 +101,42 @@
                                                     </ng-template>
                                                 </div>
                                             </div>
-                                        </div>   
-                                        <div class="col-lg-3">
+                                        </div>                                
+                                        <div class="col-lg-2">
                                             <div class="mb-3">
-                                                <label for="formrow-inputZip"> Amount</label>      
+                                                <label for="formrow-inputZip">Inst No</label>                                    
+                                                <input autoclose="false" class="form-control"   
+                                                formControlName="instNo" numbersonly >
+                                            </div>
+                                        </div>                                  
+                                    </div> 
+                                    <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="mb-2">
+                                                <label for="formrow-inputCity">Principal Amt</label>  
+                                                <span style="color: red">*</span>                  
+                                                <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                formControlName="priAmt" maxlength="20" (change)="calTot()"
+                                                [ngClass]="{ 'is-invalid': formSubmitted && (f['priAmt'].invalid) }">
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-2">
+                                                <label for="formrow-inputCity">Interest Amt</label>
+                                                <input decimalonly autocomplete="off" autoclose="false" class="form-control"
+                                                formControlName="intAmt" maxlength="20" (change)="calTot()">
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputZip">Total Amount</label>      
                                                 <span style="color: red">*</span>                                       
                                                 <input autoclose="false" class="form-control"   
                                                 formControlName="totAmt" decimalonly
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['totAmt'].invalid) }">
                                             </div>
-                                        </div>
-                                    </div>   
+                                        </div>     
+                                    </div>  
                                     <div class="row">    
                                         <div class="col-lg-5">
                                             <div class="mb-3">
@@ -134,7 +159,7 @@
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Pmt Type</label>
                                                 <span style="color: red">*</span>
-                                                <select id="formrow-inputState" class="form-control"
+                                                <select id="formrow-inputState" class="form-control form-select ng-pristine ng-touched"
                                                 formControlName="pmtType" (change)="changePmtType($event)"
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['pmtType'].invalid) }" >
                                                     <option value="C"> Cash</option>
@@ -180,7 +205,8 @@
                                             <div class="mb-3">
                                                 <label for="formrow-inputZip">Credit Ac</label>
                                                 <span style="color: red">*</span>
-                                                <select class="form-control form-select ng-pristine ng-touched"formControlName="creditAc" 
+                                                <select class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="creditAc" 
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['creditAc'].invalid) }">
                                                     <option *ngFor="let branch of mainAcList" value={{branch.dataId}}>
                                                         {{branch.dataName}}

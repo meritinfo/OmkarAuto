@@ -165,7 +165,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   createTyreArray() {
@@ -209,8 +209,10 @@ dashboard: string ="";
     });
   }
 
-  addItem(i: number): void {    
-    if (this.formTyreArray.value[i].brandId != "" && this.formTyreArray.value[i].tyreId!="" ) {
+  addItem(i: number): void {  
+     var selectedDataValue = this.formUser.getRawValue();
+  
+    if (selectedDataValue.arrayList[i].brandId != "" && selectedDataValue.arrayList[i].tyreId!="" ) {
       this.formTyreArray.push(this.createTyreArray());       
     } 
     else {

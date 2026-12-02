@@ -274,7 +274,7 @@ export class DprvehiplacededitComponent {
   
   
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   // convenience getter for easy access to contact form fields
@@ -665,6 +665,7 @@ export class DprvehiplacededitComponent {
   deleteDprVehiDetailsForm(): void {
     if(this.selectedDprDetails.vehiclePlacedId != '' ){   
       this.requestmodel.strRequest = this.selectedDprDetails.vehiclePlacedId;
+      this.requestmodel.strRequest1 = this.loggedInUserID; 
       if (confirm("Are you sure, you want to delete this?")) {   
         this.sharedService.loading=true;
         this.dprvehiplacedService.dprVehiPlacedDelete(this.requestmodel).subscribe((res: Responsemodel) => {

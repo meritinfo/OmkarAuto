@@ -37,7 +37,8 @@ export class BillsmastermodelllP {
     totalCgstAmt: string = "";  
     totalIgstAmt: string = "";  
     totalNonGstAmt1: string = "";  
-    totalNonGstAmt2: string = "";  
+    totalNonGstAmt2: string = "";      
+    roundOffAmt: string = "";  
     totalGtotal: string = "";  
     billRemarks: string = "";  
     enlcosedDocs: string = "";  

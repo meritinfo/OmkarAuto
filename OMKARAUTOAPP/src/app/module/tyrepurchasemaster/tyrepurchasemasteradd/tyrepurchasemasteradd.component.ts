@@ -295,7 +295,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   createTyreArray() {
@@ -555,7 +555,7 @@ dashboard: string ="";
 
   addItem(i: number): void {    
     var selectedDate = this.formUser.getRawValue();
-    if (this.formTyreArray.value[i].brandID != "" && this.formTyreArray.value[i].tyreAmount!="" ) {
+    if (selectedDate.arrayList[i].brandID != "" && selectedDate.arrayList[i].tyreAmount!="" ) {
       this.formTyreArray.push(this.createTyreArray());
       
       this.formTyreArray.controls[i+1].get("sgstAmt")?.disable();   
@@ -617,7 +617,8 @@ dashboard: string ="";
   
   tyreMasterDelete(): void {
     if(this.selectedTyrePurchaseMasterDetail.purchaseMasterID  != '' ){
-     this.requestmodel.strRequest =this.selectedTyrePurchaseMasterDetail.purchaseMasterID 
+      this.requestmodel.strRequest = this.selectedTyrePurchaseMasterDetail.purchaseMasterID;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.tyrePurchaseMasterService.TyrePurchaseMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;

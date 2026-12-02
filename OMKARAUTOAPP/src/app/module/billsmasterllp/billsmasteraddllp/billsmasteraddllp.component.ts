@@ -166,6 +166,7 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
       totalIgstAmt: new FormControl(''),
       totalNonGstAmt1: new FormControl(''),
       totalNonGstAmt2: new FormControl(''),
+      roundOffAmt: new FormControl(''),
       totalGtotal: new FormControl('',[Validators.required]),
       billRemarks: new FormControl('',),
       enlcosedDocs: new FormControl('',),
@@ -205,8 +206,8 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
       this.formBillsMaster.controls['totalSgstAmt'].disable();
       this.formBillsMaster.controls['totalCgstAmt'].disable();
       this.formBillsMaster.controls['totalIgstAmt'].disable();
-      this.formBillsMaster.controls['totalNonGstAmt1'].disable();
-      this.formBillsMaster.controls['totalNonGstAmt2'].disable();
+      // this.formBillsMaster.controls['totalNonGstAmt1'].disable();
+      // this.formBillsMaster.controls['totalNonGstAmt2'].disable();
       this.formBillsMaster.controls['totalGtotal'].disable();
       this.formBillsMaster.controls['sgstPct'].disable();
       this.formBillsMaster.controls['cgstPct'].disable();  
@@ -494,7 +495,7 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   append():void {
@@ -800,6 +801,7 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
     var totalSgstAmt = 0;
     var totalCgstAmt = 0;
     var totalIgstAmt = 0;
+    var roundOffAmt = 0;
     var totalGtotal = 0;
     var selectedDataVal = this.formBillsMaster.getRawValue();
 
@@ -818,9 +820,15 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
     if(selectedDataVal.igstPct!="") {
       totalIgstAmt = gstAmt * parseFloat(selectedDataVal.igstPct)/100;
       totalGtotal = totalGtotal + totalIgstAmt;
-    }      
-
-    totalGtotal = totalGtotal 
+    }  
+    if(selectedDataVal.roundOffAmt!="") {
+      roundOffAmt = parseFloat(selectedDataVal.roundOffAmt);
+      if(Math.abs(roundOffAmt)>=1){
+        roundOffAmt = 0;
+        this.toasterService.warning("Round Off Amt Should be between -1 and 1");
+      }
+    }     
+    totalGtotal = totalGtotal + roundOffAmt
         + (selectedDataVal.totalNonGstAmt1 == ""? 0 : parseFloat(selectedDataVal.totalNonGstAmt1))
         + (selectedDataVal.totalNonGstAmt2 == ""? 0 : parseFloat(selectedDataVal.totalNonGstAmt2)) ; 
 
@@ -850,7 +858,8 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
 
   billsMasterDelete(): void {
     if(this.selectedBillsmasterDetails.billsMasterId != '' ){
-     this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId
+      this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
             this.billsMasterService.billsMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
             this.responseDetails = res;
@@ -952,6 +961,7 @@ export class BillsmasteraddllpComponent { loggedInUserID: string = '';
     this.billsmastermodel.totalIgstAmt = selectedDataValue.totalIgstAmt.toString();
     this.billsmastermodel.totalNonGstAmt1 = selectedDataValue.totalNonGstAmt1.toString();
     this.billsmastermodel.totalNonGstAmt2 = selectedDataValue.totalNonGstAmt2.toString();
+    this.billsmastermodel.roundOffAmt = selectedDataValue.roundOffAmt.toString();
     this.billsmastermodel.totalGtotal = selectedDataValue.totalGtotal.toString();
     this.billsmastermodel.billRemarks = selectedDataValue.billRemarks.toString().toUpperCase();
     this.billsmastermodel.enlcosedDocs = selectedDataValue.enlcosedDocs.toString().toUpperCase();

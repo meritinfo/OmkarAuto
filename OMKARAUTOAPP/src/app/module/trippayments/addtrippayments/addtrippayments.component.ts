@@ -333,8 +333,8 @@ export class AddtrippaymentsComponent {
   getCreditAcList(pmttp:string): void {
     if(pmttp=='T')
       pmttp = 'P'
-    this.requestmodel.strRequest= pmttp;
-    this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
+      this.requestmodel.strRequest= pmttp;
+      this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
       this.creditAcList = res;
     });
   }
@@ -396,7 +396,7 @@ export class AddtrippaymentsComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -549,6 +549,13 @@ export class AddtrippaymentsComponent {
         this.toasterService.warning("Please enter the quantity in Ltr. ");          
         return;
       }
+      if(parseFloat(selectedDataValue.ratePerLtr)>0){
+        //ignore
+      }
+      else{
+        this.toasterService.warning("Please enter the Rate per Ltr. ");          
+        return;
+      }
     }   
     var vehilist = this.vehicleList.find(e => e.dataName == selectedDataValue.vehicleMasterID.dataName) 
     if (typeof vehilist !== 'undefined' && vehilist !== null && 
@@ -585,6 +592,7 @@ export class AddtrippaymentsComponent {
     this.trippaymentsmodel.bankAc = this.bankAc;
     this.trippaymentsmodel.ifsc = this.ifsc;
     this.trippaymentsmodel.bname = this.bankAccountName;
+    this.trippaymentsmodel.vehicleNo = selectedDataValue.vehicleMasterID?selectedDataValue.vehicleMasterID.dataName:"";
     this.trippaymentsmodel.loggedInUser = this.loggedInUserID;
 
     let formData = new FormData();

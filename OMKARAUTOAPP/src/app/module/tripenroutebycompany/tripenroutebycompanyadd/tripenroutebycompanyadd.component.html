@@ -111,8 +111,6 @@
                                                         [ngClass]="{ 'is-invalid': formSubmitted && (f['expAmount'].invalid)}">
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
                                             <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label for="basicpill-phoneno-input">Payment Type</label><span style="color: red">*</span> 
@@ -124,10 +122,13 @@
                                                         <option value="H">Happay</option>
                                                         <option value="D">Vendor</option>
                                                         <option value="A">Adjust</option> 
+                                                        <option value="T">Mpay</option> 
                                                     </select>
                                                 </div>
                                             </div>
-                                            <div class="col-lg-4">
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-lg-6">
                                                 <div class="mb-3">
                                                     <label for="basicpill-phoneno-input">Credit Ac </label> <span style="color: red">*</span>          
                                                     <select class="form-control form-select ng-pristine ng-touched"
@@ -139,17 +140,18 @@
                                                         </option>
                                                     </select>
                                                 </div>
-                                            </div>   
+                                            </div>           
+                                        </div>
+                                        <div class="row">
                                             <div class="col-lg-3">
                                                 <div class="form-check">
-                                                    <input type="checkbox"  formControlName="neftYN" id="neft"  (change)="onNeftChk($event)"
+                                                    <input type="checkbox"  formControlName="neftYN" id="neft"  
+                                                    (change)="onNeftChk($event)"
                                                         name="neft" class="form-check-input" value="Y" >
                                                     <label for="neft" class="form-check-label" style="color: green;"> Neft
                                                     </label>
                                                 </div>
-                                            </div>             
-                                        </div>
-                                        <div class="row">
+                                            </div>     
                                             <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label for="basicpill-phoneno-input">Cheque No</label>

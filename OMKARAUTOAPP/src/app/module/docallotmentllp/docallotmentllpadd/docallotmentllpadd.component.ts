@@ -38,6 +38,7 @@ export class DocallotmentllpaddComponent {
 
   branchList: Dropdownmodel[] = [];
   seriesList: Dropdownmodel[] = [];
+   typeList: Dropdownmodel[] = [];
   
   selectedDocumentallotmentDetails = new Documentallotmentmodel();
 
@@ -106,6 +107,7 @@ export class DocallotmentllpaddComponent {
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     
     this.getBranchList();
+    this.getDocTypeList();
     this.checkIncSeries("CN");
 
     this.selectedDocumentallotmentDetails = this.documentallotmentService.getDocumentallotmentDetails();
@@ -146,7 +148,9 @@ export class DocallotmentllpaddComponent {
         this.formUser.controls["docCloseDate"].enable();
       }
 
-      this.formUser.controls['branchCode'].disable();    
+      this.formUser.controls['branchCode'].disable(); 
+      this.formUser.controls['rangeFrom'].disable(); 
+      this.formUser.controls['rangeTo'].disable();    
       this.formUser.controls['docType'].disable();    
       this.editMode = true;
     }
@@ -163,6 +167,12 @@ export class DocallotmentllpaddComponent {
   getBranchList(): void {
     this.commonService.getBranchList().subscribe((res) => {
       this.branchList = res;
+    });
+  }
+
+  getDocTypeList(): void {
+    this.documentallotmentService.getDocTypeList().subscribe((res) => {
+      this.typeList = res;
     });
   }
 

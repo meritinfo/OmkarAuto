@@ -251,7 +251,7 @@ dashboard: string ="";
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
   // convenience getter for easy access to contact form fields
@@ -274,6 +274,7 @@ dashboard: string ="";
         fitnessDt: this.commonService.formatDate(res.fitnessDt) ,
         insuranceDt: this.commonService.formatDate(res.insuranceDt) ,
         ownerName: res.ownerName,
+        panNo: res.panNo,
         address1: res.address1,
         address2: res.address2,
         stateCode: res.stateCode,

@@ -17,6 +17,7 @@ export class Billsmastermodel {
     partyCode: string = "";  
     partyGstLocation: string = "";  
     collBranch: string = "";  
+    partySubmitLoc: string = "";  
     gstType: string = "";  
     gstBy: string = "";  
     totalFreight: string = "";  
@@ -41,6 +42,7 @@ export class Billsmastermodel {
     totalIgstAmt: string = "";  
     totalNonGstAmt1: string = "";  
     totalNonGstAmt2: string = "";  
+    roundOffAmt: string = ""; 
     totalGtotal: string = "";  
     billRemarks: string = "";  
     enlcosedDocs: string = "";  

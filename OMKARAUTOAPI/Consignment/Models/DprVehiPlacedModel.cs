@@ -19,6 +19,8 @@
         public string? VehAdd1 { get; set; }
         public string? VehAdd2 { get; set; }
         public string? OwnerPan { get; set; }
+        public string? ChasisNo { get; set; }
+        public string? EngineNo { get; set; }
         public string? VehOwnerMobile { get; set; }
         public string? VehInsValidDate { get; set; }
         public string? VehFitValidDate { get; set; }

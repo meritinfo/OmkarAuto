@@ -1,4 +1,7 @@
-﻿using DocumentFormat.OpenXml.Office2016.Excel;
+﻿using Consignment.Models;
+using Consignment.Repository;
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using FleetTrans.Models;
 using FleetTrans.Repository;
 using Shared.Models;
@@ -30,6 +33,21 @@ namespace FleetTrans.Business
         {
             return await fleetLoadEntryRepository.FleetLoadEntryDelete(requestModel);
         }
-
+        public async Task<ConsignmentModel> GetLoadMemoEnqInnerGridList(RequestModel request)
+        {
+            return await fleetLoadEntryRepository.GetLoadMemoEnqInnerGridList(request);
+        }
+        public async Task<FleetLoadEntryModel> GetLoadMemoEnqDetails(RequestModel req)
+        {
+            return await fleetLoadEntryRepository.GetLoadMemoEnqDetails(req);
+        }
+        public async Task<ResponseModel> FleetLoadEntryUpdate(FleetLoadEntryModel fleetLoadEntryModel)
+        {
+            return await fleetLoadEntryRepository.FleetLoadEntryUpdate(fleetLoadEntryModel);
+        }
+        public async Task<ResponseModel> GetFleetLoadEntryExcel(ReportRequestModel request)
+        {
+            return await fleetLoadEntryRepository.GetFleetLoadEntryExcel(request);
+        }
     }
 }

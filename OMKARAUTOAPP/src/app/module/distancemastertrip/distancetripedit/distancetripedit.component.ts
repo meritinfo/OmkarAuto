@@ -156,7 +156,7 @@ dashboard: string ="";
     // do something
   }
    startWithFilter = function (list: Dropdownmodel[], query: string): any[] {
-    return list.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return list.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
    exit(): void { 
     this.formDistanceTrip.reset();   

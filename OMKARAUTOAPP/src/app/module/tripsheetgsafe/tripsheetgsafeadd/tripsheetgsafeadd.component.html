@@ -52,6 +52,18 @@
                                                     [ngClass]="{ 'is-invalid': formSubmitted && (f['stmtDate'].invalid) }" >
                                             </div>
                                         </div>
+                                        <div class="col-lg-3">
+                                            <div class="mb-3">
+                                                <label for="formrow-inputCity">Trip Type</label><span style="color: red">*</span>    
+                                                <select class="form-control form-select ng-pristine ng-touched"
+                                                formControlName="tripType" (change)="onTripTypeChange($event)"
+                                                [ngClass]="{ 'is-invalid': formSubmitted && (f['tripType'].invalid) }" >
+                                                    <option value="L">Line</option>
+                                                    <option value="C">Local</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
                                     </div>                                    
                                     <div class="row">
                                         <div class="col-lg-3">
@@ -94,6 +106,7 @@
                                                     <ng-autocomplete [data]="driverLists"
                                                         [searchKeyword]="keywordLocation" 
                                                         formControlName="driverMasterID"
+                                                        (selected)='getOpeningBal()'
                                                         (inputChanged)='onChangeSearch($event)'
                                                         (inputFocused)='onFocused($event)' 
                                                         [itemTemplate]="itemTemplate"
@@ -150,14 +163,15 @@
                                         <div class="col-lg-2">
                                             <div class="mb-2">
                                                 <label for="formrow-inputCity"> Lts Dsl To Be</label>
-                                                <input class="form-control" decimalonly autocomplete="off" formControlName="ltsDslToBe">
+                                                <input class="form-control" decimalonly autocomplete="off" 
+                                                formControlName="ltsDslToBe">
                                             </div>
                                         </div>
                                         <div class="col-lg-2">
                                             <div class="mb-2">
                                                 <label for="formrow-inputCity"> Avg Diesel Rate</label><span style="color: red">*</span> 
-                                                <input class="form-control" decimalonly autocomplete="off" (change)="calcDieselAmt()"
-                                                formControlName="avgDslRate"
+                                                <input class="form-control" decimalonly autocomplete="off" 
+                                                (change)="calcDieselAmt()" formControlName="avgDslRate"
                                                 [ngClass]="{ 'is-invalid': formSubmitted && (f['avgDslRate'].invalid) }">
                                             </div>
                                         </div>
@@ -182,6 +196,7 @@
                                     <div class="overflow-x">
                                     <table class="table table-bordered dt-responsive nowrap w-100 no-border-table full-width">
                                         <tr>
+                                            <th><label for="formrow-inputZip">Ref Table</label></th>
                                             <th><label for="formrow-inputZip">Load Branch</label></th>
                                             <th><label for="formrow-inputZip">Load Date</label></th>
                                             <th><label for="formrow-inputZip">Load Type</label></th>
@@ -190,6 +205,8 @@
                                             <th><label for="formrow-inputZip">Loading From</label></th>
                                             <th><label for="formrow-inputZip">Loading To</label></th>
                                             <th><label for="formrow-inputZip">Hire Amt</label></th>
+                                            <th><label for="formrow-inputZip">Loading Amt</label></th>
+                                            <th><label for="formrow-inputZip">Unloading Amt</label></th>
                                             <th><label for="formrow-inputZip">Reporting Dt</label></th>
                                             <th><label for="formrow-inputZip">Unloading Dt</label></th>
                                             <th><label for="formrow-inputZip">Deten Days</label></th>
@@ -197,7 +214,11 @@
                                         </tr>
                                         <tr formArrayName="routeList"
                                             *ngFor="let drv of formRouteArray.controls; let k = index">
-                                            <div [formGroupName]="k" class="grid-table">   
+                                            <div [formGroupName]="k" class="grid-table"> 
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="refTbl">
+                                                </td>
                                                 <td>
                                                     <input type="text" class="form-control" 
                                                     formControlName="loadBranch">
@@ -231,6 +252,14 @@
                                                 <td>
                                                     <input type="text" class="form-control" 
                                                     formControlName="hireAmt">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="amtLd" (change)="calLoadingAmt()">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="amtUnLd" (change)="calLoadingAmt()" >
                                                 </td>
                                                 <td>
                                                     <input type="date" class="form-control" 
@@ -274,7 +303,7 @@
                                 <div class="card-body">
                                     <h4 class="card-title mb-4" style="color: red;">Driver Details</h4>
                                     <div class="overflow-x">
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <th><label for="formrow-inputCity">Pmt Branch</label></th>
                                             <th><label for="formrow-inputCity">Pmt Date</label></th>
@@ -323,7 +352,7 @@
                                 <div class="card-body">
                                     <h4 class="card-title mb-4" style="color: red;">Diesel Details</h4>
                                     <div class="overflow-x">
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <th><label for="formrow-inputCity">Trans Date</label></th>
                                             <th><label for="formrow-inputZip">Dsl Qty</label></th>
@@ -365,6 +394,60 @@
                         </div>
                     </div>
                 </div>            
+                 
+                <div class="ng-untouched ng-pristine ng-valid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title mb-4" style="color: red;">Adblue Details</h4>
+                                    <div class="overflow-x">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
+                                        <tr>
+                                            <th><label for="formrow-inputZip">Issue Branch</label></th>
+                                            <th><label for="formrow-inputZip">Issue Date</label></th>
+                                            <th><label for="formrow-inputZip">Particulars</label></th>
+                                            <th><label for="formrow-inputZip">Adblue Ltrs</label></th>
+                                            <th><label for="formrow-inputZip">Adblue Amt</label></th>
+                                        </tr>
+                                        <tr formArrayName="adblueList"
+                                            *ngFor="let drv of formAdblueArray.controls; let k = index">
+                                            <div [formGroupName]="k" class="grid-table">   
+                                                <td>
+                                                    <select class="form-control form-select ng-pristine ng-touched"
+                                                    formControlName="issueBranch">
+                                                        <option *ngFor="let branch of branchList" value={{branch.dataId}}>
+                                                            {{branch.dataName}}
+                                                        </option>
+                                                    </select>
+                                                    <input type="hidden" class="form-control" 
+                                                    formControlName="pmtId">
+                                                </td>
+                                                <td>
+                                                    <input type="date" class="form-control" 
+                                                    formControlName="issueDate">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="issueParticulars">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="adblueLtrs">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="adblueAmt">
+                                                </td>
+                                            </div>
+                                        </tr>
+                                    </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>            
                 <div class="ng-untouched ng-pristine ng-valid">
                     <div class="row">
                         <div class="col-lg-12">
@@ -372,11 +455,12 @@
                                 <div class="card-body">
                                     <h4 class="card-title mb-4" style="color: red;">Fasttag Details</h4>
                                     <div class="overflow-x">
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
-                                            <th><label for="formrow-inputCity">Trans Date</label></th>
+                                            <th><label for="formrow-inputZip">Trans Date</label></th>
                                             <th><label for="formrow-inputZip">Amount</label></th>
                                             <th><label for="formrow-inputZip">Remarks</label></th>
+                                            <th><label for="formrow-inputZip"></label></th>
                                         </tr>
                                         <tr formArrayName="fasttagList"
                                             *ngFor="let drv of formFasttagArray.controls; let k = index">
@@ -395,6 +479,14 @@
                                                     <input type="text" class="form-control" 
                                                     formControlName="remarks">
                                                 </td>
+                                                <td class="col-lg-2">
+                                                    <div class="col-lg-4 details-button">
+                                                        <button *ngIf="k === formFasttagArray.controls.length-1" type="button"
+                                                            class="btn btn-add" (click)="addItemFasttag(k)"></button>
+                                                        <button *ngIf="formFasttagArray.controls.length > 1"
+                                                            (click)="removeItemFasttag(k)" class="btn btn-delete"></button>
+                                                    </div>                                        
+                                                </td>     
                                             </div>
                                         </tr>
                                     </table>
@@ -411,7 +503,7 @@
                                 <div class="card-body">
                                     <h4 class="card-title mb-4" style="color: red;">Driver Exp Details</h4>
                                     <div class="overflow-x">
-                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
                                         <tr>
                                             <th><label for="formrow-inputCity">Exp</label></th>
                                             <th><label for="formrow-inputCity">Exp Particulars</label></th>
@@ -452,7 +544,50 @@
                             </div>
                         </div>
                     </div>
-                </div>  
+                </div>                           
+                <div class="ng-untouched ng-pristine ng-valid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title mb-4" style="color: red;">Company Exp Details</h4>
+                                    <div class="overflow-x">
+                                    <table class="table table-bordered dt-responsive nowrap w-100 no-border-table mini-width">
+                                        <tr>
+                                            <th><label for="formrow-inputCity">Exp</label></th>
+                                            <th><label for="formrow-inputCity">Exp Particulars</label></th>
+                                            <th><label for="formrow-inputZip">Exp Amt</label></th>
+                                        </tr>
+                                        <tr formArrayName="cmpExpList"
+                                            *ngFor="let drv of formCmpExpTypeArray.controls; let k = index">
+                                            <div [formGroupName]="k" class="grid-table">   
+                                                <td>                                                   
+                                                    <select class="form-control form-select ng-pristine ng-touched"
+                                                    formControlName="expId">
+                                                        <option *ngFor="let branch of expmstList" value={{branch.dataId}}>
+                                                            {{branch.dataName}}
+                                                        </option>
+                                                    </select>
+                                                    <input type="hidden" class="form-control" 
+                                                    formControlName="enrouteExpId">   
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control"
+                                                    formControlName="expParticulars">                                                   
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" 
+                                                    formControlName="expAmt" >
+                                                </td>                                            
+                                            </div>
+                                        </tr>
+                                    </table>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
                 <div class="ng-untouched ng-pristine ng-valid">
                     <div class="col-lg-12">
                         <div class="card">                           
@@ -487,13 +622,27 @@
                                 </div>
                                 <div class="col-lg-2">
                                     <div class="mb-2">
-                                        <label for="formrow-inputCity">Additional Incentive Amt</label>
+                                        <label for="formrow-inputCity">Addl. Incentive Amt</label>
                                         <input class="form-control" decimalonly autocomplete="off" (change)="calTotal()"
                                         formControlName="multiDelIncentiveAmt">
                                     </div>
                                 </div>
                             </div>
                             <div class="row">
+                                <div class="col-lg-2">
+                                    <div class="mb-2">
+                                        <label for="formrow-inputCity">Loading Amt</label>
+                                        <input class="form-control" decimalonly autocomplete="off"
+                                        formControlName="totalLoading">
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="mb-2">
+                                        <label for="formrow-inputCity">Unloading Amt</label>
+                                        <input class="form-control" decimalonly autocomplete="off"
+                                        formControlName="totalUnloading">
+                                    </div>
+                                </div>
                                 <div class="col-lg-2">
                                     <div class="mb-2">
                                         <label for="formrow-inputCity">Penalty Charged</label>
@@ -519,6 +668,17 @@
                                 </div>
                                 <div class="col-lg-2">
                                     <div class="mb-2">
+                                        <label for="formrow-inputCity">Open Bal Driver</label>
+                                        <input class="form-control" negdecimalonly autocomplete="off" 
+                                        formControlName="opBalDriver">
+                                    </div>
+                                </div> 
+                                <div class="col-lg-2">
+                                    <button class="btn btn-danger w-md m-2" *ngIf="editMode && editStatus"
+                                        (click)="refreshOpBal()">Refresh Op Bal</button>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="mb-2">
                                         <label for="formrow-inputCity">Driver Advance Paid</label>
                                         <input class="form-control" decimalonly autocomplete="off" 
                                         formControlName="paidDriverAdvance">
@@ -529,6 +689,13 @@
                                         <label for="formrow-inputCity">Issued Dsl Amt</label>
                                         <input class="form-control" decimalonly autocomplete="off" 
                                         formControlName="issuedDslAmt">
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="mb-2">
+                                        <label for="formrow-inputCity">Total Adblue Exp</label>
+                                        <input class="form-control" decimalonly autocomplete="off" 
+                                        formControlName="totalAdblueExp">
                                     </div>
                                 </div>
                             </div>                     
@@ -566,6 +733,13 @@
                                         <label for="formrow-inputCity">Fastag Amount</label>
                                         <input class="form-control" decimalonly autocomplete="off" (change)="calTotal()"
                                         formControlName="fastagAmount">
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="mb-2">
+                                        <label for="formrow-inputCity">Expenses By Company</label>
+                                        <input class="form-control" decimalonly autocomplete="off" (change)="calTotal()"
+                                        formControlName="expensesByComp">
                                     </div>
                                 </div>
                             </div>                   

@@ -643,26 +643,26 @@ namespace FleetTrans.Repository
                     var resultData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getTripMasterInnerGridRefreshLlpList", param);
 
                     //Route Details
-                    if (resultData != null && resultData.Tables[1].Rows.Count > 0)
+                    if (resultData != null && resultData.Tables[0].Rows.Count > 0)
                     {
-                        for (int i = 0; i < resultData.Tables[1].Rows.Count; i++)
+                        for (int i = 0; i < resultData.Tables[0].Rows.Count; i++)
                         {
                             tripSheetInnerGridList.RouteList.Add(new RouteDetails
                             {
-                                LoadId = Convert.ToString(resultData.Tables[1].Rows[i]["LoadId"]),
-                                LoadBranch = Convert.ToString(resultData.Tables[1].Rows[i]["LoadBranch"]),
-                                LoadDate = Convert.ToString(resultData.Tables[1].Rows[i]["LoadDate"]),
-                                LoadType = Convert.ToString(resultData.Tables[1].Rows[i]["LoadType"]),
-                                LoadFor = Convert.ToString(resultData.Tables[1].Rows[i]["LoadFor"]),
-                                LoadMemoNo = Convert.ToString(resultData.Tables[1].Rows[i]["LoadMemoNo"]),
-                                LoadingFrom = Convert.ToString(resultData.Tables[1].Rows[i]["LoadingFrom"]),
-                                ConsignorName = Convert.ToString(resultData.Tables[1].Rows[i]["ConsignorName"]),
-                                LoadingTo = Convert.ToString(resultData.Tables[1].Rows[i]["LoadingTo"]),
-                                ConsigneeName = Convert.ToString(resultData.Tables[1].Rows[i]["ConsigneeName"]),
-                                LoadWt = Convert.ToString(resultData.Tables[1].Rows[i]["LoadWt"]),
-                                UnloadWt = Convert.ToString(resultData.Tables[1].Rows[i]["UnloadWt"]),
-                                HireAmt = Convert.ToString(resultData.Tables[1].Rows[i]["HireAmt"]),
-                                Remarks = Convert.ToString(resultData.Tables[1].Rows[i]["Remarks"]),
+                                LoadId = Convert.ToString(resultData.Tables[0].Rows[i]["LoadId"]),
+                                LoadBranch = Convert.ToString(resultData.Tables[0].Rows[i]["LoadBranch"]),
+                                LoadDate = Convert.ToString(resultData.Tables[0].Rows[i]["LoadDate"]),
+                                LoadType = Convert.ToString(resultData.Tables[0].Rows[i]["LoadType"]),
+                                LoadFor = Convert.ToString(resultData.Tables[0].Rows[i]["LoadFor"]),
+                                LoadMemoNo = Convert.ToString(resultData.Tables[0].Rows[i]["LoadMemoNo"]),
+                                LoadingFrom = Convert.ToString(resultData.Tables[0].Rows[i]["LoadingFrom"]),
+                                ConsignorName = Convert.ToString(resultData.Tables[0].Rows[i]["ConsignorName"]),
+                                LoadingTo = Convert.ToString(resultData.Tables[0].Rows[i]["LoadingTo"]),
+                                ConsigneeName = Convert.ToString(resultData.Tables[0].Rows[i]["ConsigneeName"]),
+                                LoadWt = Convert.ToString(resultData.Tables[0].Rows[i]["LoadWt"]),
+                                UnloadWt = Convert.ToString(resultData.Tables[0].Rows[i]["UnloadWt"]),
+                                HireAmt = Convert.ToString(resultData.Tables[0].Rows[i]["HireAmt"]),
+                                Remarks = Convert.ToString(resultData.Tables[0].Rows[i]["Remarks"]),
                             });
                         }
                     }
@@ -689,6 +689,7 @@ namespace FleetTrans.Repository
                     SqlParameter[] param =
                         {
                             new SqlParameter("@TripId", requestModel.strRequest),
+                            new SqlParameter("@LoggedInUser", requestModel.strRequest1),
                         };
                     var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_TripMasterLlpDelete", param);
 
@@ -783,7 +784,7 @@ namespace FleetTrans.Repository
                 {
 
 
-                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "DriverList_Select", null);
+                    var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDriverList", null);
 
                     if (statusData != null && statusData.Tables[0].Rows.Count > 0)
                     {

@@ -95,6 +95,7 @@ namespace FreightMasters.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             billsList.Add(new BillsMasterModel
@@ -110,6 +111,7 @@ namespace FreightMasters.Repository
                                 SuppYN = Convert.ToString(dataSet.Tables[0].Rows[i]["SuppYN"]),
                                 PartyCode = Convert.ToString(dataSet.Tables[0].Rows[i]["PartyCode"]),
                                 PartyGstLocation = Convert.ToString(dataSet.Tables[0].Rows[i]["PartyGstLocation"]),
+                                PartySubmitLoc = Convert.ToString(dataSet.Tables[0].Rows[i]["PartySubmitLoc"]),
                                 CollBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["CollBranch"]),
                                 GstType = Convert.ToString(dataSet.Tables[0].Rows[i]["GstType"]),
                                 GstBy  = Convert.ToString(dataSet.Tables[0].Rows[i]["GstBy"]),
@@ -132,6 +134,7 @@ namespace FreightMasters.Repository
                                 TotalIgstAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalIgstAmt"]),
                                 TotalNonGstAmt1 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt1"]),
                                 TotalNonGstAmt2 = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalNonGstAmt2"]),
+                                RoundOffAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["RoundOffAmt"]),
                                 TotalGtotal = Convert.ToString(dataSet.Tables[0].Rows[i]["TotalGtotal"]),
                                 BillRemarks = Convert.ToString(dataSet.Tables[0].Rows[i]["BillRemarks"]),
                                 EnlcosedDocs = Convert.ToString(dataSet.Tables[0].Rows[i]["EnlcosedDocs"]),
@@ -174,6 +177,7 @@ namespace FreightMasters.Repository
                         billsMasterList.PageMetaData = new PaginationMetaData
                         {
                             TotalCount = totalRecords,
+                            TotalAmount = totalAmt,
                             CurrentPage = request.PageNumber
                         };
                     }
@@ -310,6 +314,48 @@ namespace FreightMasters.Repository
             try
             {
                 string baseUrl = dbconnection.Value.apiPath + "api/FleetBillGsr/";
+
+                string UrlParam = "?BillingStn=" + request.FilterStr +
+                                    "&BillNo=" + request.FilterStr1 +
+                                    "&YearId=" + request.FilterStr2;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetFleetBillJcPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = dbconnection.Value.apiPath + "api/FleetBillJc/";
 
                 string UrlParam = "?BillingStn=" + request.FilterStr +
                                     "&BillNo=" + request.FilterStr1 +

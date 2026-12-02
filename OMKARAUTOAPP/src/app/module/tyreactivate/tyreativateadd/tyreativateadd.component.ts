@@ -75,16 +75,16 @@ dashboard: string ="";
       }
     }
     var dashboard = sessionStorage.getItem('dashboard')?.toString();
-        if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
-          this.dashboard = dashboard;
-        }
-        if(!this.viewStatus){      
-          this.route.navigate([this.dashboard]);
-        }
+    if (typeof dashboard !== 'undefined' && dashboard !== null && dashboard !== '') {
+      this.dashboard = dashboard;
+    }
+    if(!this.viewStatus){      
+      this.route.navigate([this.dashboard]);
+    }
   
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
@@ -115,8 +115,6 @@ dashboard: string ="";
     this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
     
     this.fromDate = this.minDate ;
-
-
  
     this.selectedTyreactivateDetail = this.tyreactivateService.getTyreactivateMasterDetails();
 
@@ -169,6 +167,7 @@ dashboard: string ="";
         this.editMode =true;
         this.createdBy = this.selectedTyreactivateDetail.createdBy + " " + this.selectedTyreactivateDetail.createdDate;
         this.modifiedBy = this.selectedTyreactivateDetail.modifiedBy + " " + this.selectedTyreactivateDetail.modifiedDate; 
+        this.formUser.controls["vehicleMasterid"].disable();
       }, 3000);  
     }
   }
@@ -209,7 +208,7 @@ dashboard: string ="";
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   endWithFilter = function (List: Dropdownmodel[], query: string): any[] {
@@ -309,8 +308,9 @@ dashboard: string ="";
   }  
 
   addItem(i: number): void {    
-    if (this.formTyreArray.value[i].brandId != "" && this.formTyreArray.value[i].tyreId!="" && 
-                this.formTyreArray.value[i].tyrePosID!="") {
+      var selectedDataValue = this.formUser.getRawValue();
+    if (selectedDataValue.arrayList[i].brandId != "" && selectedDataValue.arrayList[i].tyreId!="" && 
+                selectedDataValue.arrayList[i].tyrePosID!="") {
       this.formTyreArray.push(this.createTyreArray());       
     } 
     else {
@@ -335,7 +335,8 @@ dashboard: string ="";
   
   tyreActivateDelete(): void {
     if(this.selectedTyreactivateDetail.activateMasterID  != '' ){
-     this.requestmodel.strRequest = this.selectedTyreactivateDetail.activateMasterID; 
+      this.requestmodel.strRequest = this.selectedTyreactivateDetail.activateMasterID; 
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
           this.tyreactivateService.TyreactivateMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;

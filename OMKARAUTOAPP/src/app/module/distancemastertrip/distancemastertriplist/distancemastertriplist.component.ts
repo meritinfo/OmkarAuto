@@ -165,7 +165,7 @@ export class DistancemastertriplistComponent {
   }
 
   startWithFilter = function (dataList: Dropdownmodel[], query: string): any[] {
-    return dataList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return dataList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
     
   getDistanceMasterTripDetails(Docrenewal: Distancemastertripmodel): void {

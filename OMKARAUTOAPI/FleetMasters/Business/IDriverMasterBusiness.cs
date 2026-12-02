@@ -8,6 +8,7 @@ namespace FleetMasters.Business
         Task<ResponseModel> DriverMasterSave(DriverMasterModel DriverMasterModel);
         Task<ResponseModel> DriverMasterDetailsDelete(RequestModel requestModel);
         Task<DriverMasterList> GetDriverMasterList(DriverMasterListRequest request);
-        Task<ResponseModel> ChkDriverDuplicate(RequestModel req);
+        Task<ResponseModel> ChkDuplicateDriver(RequestModel req);
+        Task<ResponseModel> ChkDuplicateDriverCode(RequestModel req);
     }
 }

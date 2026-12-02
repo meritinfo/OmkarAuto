@@ -31,11 +31,9 @@ export class AddvehicletypemasterComponent {
   editStatus = false;
   deleteStatus = false;
   viewStatus = false; 
-dashboard: string ="";
-
+  dashboard: string ="";
 
   selectedVehicleTypeMasterDetails = new Vehicletypemastermodel();
-
 
   constructor(private route: Router, private formBuilder: FormBuilder, 
     private vehicletypemastermodel: Vehicletypemastermodel, 
@@ -46,59 +44,55 @@ dashboard: string ="";
     this.vehicletypemastermodel = new Vehicletypemastermodel();
   }
 
-ngOnInit(): void {
-  var menuData = sessionStorage.getItem('menulist')?.toString();
-  if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
-    var privilegeData = JSON.parse(menuData);
-    var menuTypeList = privilegeData.flatMap((item: { menuTypeList: any; }) => item.menuTypeList);
-    var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
-    .find((aa: { menuName: string; }) => aa.menuName === "Vehicle Types Master");
-    if (privilegeStatus) {
-      this.createStatus = privilegeStatus.createYN.toLowerCase() === "y" ? true : false;
-      this.editStatus = privilegeStatus.editYN.toLowerCase() === "y" ? true : false;
-      this.deleteStatus = privilegeStatus.deleteYN.toLowerCase() === "y" ? true : false;
-      this.viewStatus = privilegeStatus.viewYN.toLowerCase() === "y" ? true : false;
+  ngOnInit(): void {
+    var menuData = sessionStorage.getItem('menulist')?.toString();
+    if (typeof menuData !== 'undefined' && menuData !== null && menuData !== '') {
+      var privilegeData = JSON.parse(menuData);
+      var menuTypeList = privilegeData.flatMap((item: { menuTypeList: any; }) => item.menuTypeList);
+      var privilegeStatus = menuTypeList.flatMap((item: { menuList: any; }) => item.menuList)
+      .find((aa: { menuName: string; }) => aa.menuName === "Vehicle Types Master");
+      if (privilegeStatus) {
+        this.createStatus = privilegeStatus.createYN.toLowerCase() === "y" ? true : false;
+        this.editStatus = privilegeStatus.editYN.toLowerCase() === "y" ? true : false;
+        this.deleteStatus = privilegeStatus.deleteYN.toLowerCase() === "y" ? true : false;
+        this.viewStatus = privilegeStatus.viewYN.toLowerCase() === "y" ? true : false;
+      }
     }
-  }
-
   
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
-  if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
-    this.loggedInUserID = userData;
-  }
-  if (this.loggedInUserID) {
-    console.log(this.loggedInUserID);
-  }
-  var userData2 = sessionStorage.getItem('yearID')?.toString();
-  if (typeof userData2 !== 'undefined' && userData2!== null && userData2 !== '') {
-    this.year = userData2;
-  }
-  var loginDate = sessionStorage.getItem('loginDate')?.toString();
-  if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
-    this.loginDate = loginDate;
-  }
-  var userData5 = sessionStorage.getItem('userBranch')?.toString();
-  if (typeof userData5 !== 'undefined' && userData5 !== null && userData5 !== '') {
-    this.branchname = userData5;
-  }
-  else {
-    this.route.navigate(['/']);
-  }
-  //  this.getVehicleTypeList();
-  this.getVehicleTypeGroupList();
-  
-  this.selectedVehicleTypeMasterDetails = this.vehicleTypesService.getvehicletypemasterDetails();
-  this.formUser = this.formBuilder.group({
-     // vehTypeId: new FormControl('',[Validators.required]),
-    vehicleTypeDesc: new FormControl('',[Validators.required]),
-    vehicleTypeGroupId: new FormControl('',[Validators.required]),
-    tonCap: new FormControl('',[Validators.required]),
-    runPerDayKM: new FormControl('',[Validators.required]),
-    arrayList: this.formBuilder.array([this.createRatesArray()]),
-  
-
-  });
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
+    if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
+      this.loggedInUserID = userData;
+    }
+    if (this.loggedInUserID) {
+      console.log(this.loggedInUserID);
+    }
+    var userData2 = sessionStorage.getItem('yearID')?.toString();
+    if (typeof userData2 !== 'undefined' && userData2!== null && userData2 !== '') {
+      this.year = userData2;
+    }
+    var loginDate = sessionStorage.getItem('loginDate')?.toString();
+    if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
+      this.loginDate = loginDate;
+    }
+    var userData5 = sessionStorage.getItem('userBranch')?.toString();
+    if (typeof userData5 !== 'undefined' && userData5 !== null && userData5 !== '') {
+      this.branchname = userData5;
+    }
+    else {
+      this.route.navigate(['/']);
+    }
+    //  this.getVehicleTypeList();
+    this.getVehicleTypeGroupList();  
+    this.selectedVehicleTypeMasterDetails = this.vehicleTypesService.getvehicletypemasterDetails();
+    this.formUser = this.formBuilder.group({
+      // vehTypeId: new FormControl('',[Validators.required]),
+      vehicleTypeDesc: new FormControl('',[Validators.required]),
+      vehicleTypeGroupId: new FormControl('',[Validators.required]),
+      tonCap: new FormControl('',[Validators.required]),
+      runPerDayKM: new FormControl('',[Validators.required]),
+      arrayList: this.formBuilder.array([this.createRatesArray()]),
+    });
 
   if (this.selectedVehicleTypeMasterDetails.vehicleTypeID != '') {
     setTimeout(() => {
@@ -233,7 +227,7 @@ vehicleTypeMasterDelete(): void {
 
  addItem(i: number): void {    
         var selectedDate = this.formUser.getRawValue();
-        if (this.formRatesArray.value[i].vehTypeAlias != ""  ) {
+        if (selectedDate.arrayList[i].vehTypeAlias != ""  ) {
           this.formRatesArray.push(this.createRatesArray());
         } 
    

@@ -67,13 +67,32 @@ namespace FreightMasters.Business
             return await billsRepository.GetBillEnqDetails(req);
         }
         public async Task<BillsMasterModel> GetBillEnqInnerGridList(RequestModel request)
-          {
+        {
             return await billsRepository.GetBillEnqInnerGridList(request);
-         }
-
+        }
         public async Task<ResponseModel> GetBillLnTPdf(ReportRequestModel request)
         {
             return await billsRepository.GetBillLnTPdf(request);
+        }
+        public async Task<ResponseModel> GetBillJcPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetBillJcPdf(request);
+        }
+        public async Task<ResponseModel> GetBillAmulPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetBillAmulPdf(request);
+        }
+        public async Task<ResponseModel> GetBillGenJcPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetBillGenJcPdf(request);
+        }
+        public async Task<ResponseModel> GetLoadBillJcPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetLoadBillJcPdf(request);
+        }
+        public async Task<ResponseModel> GetLoadMemoPdf(ReportRequestModel request)
+        {
+            return await billsRepository.GetLoadMemoPdf(request);
         }
     }
 }

@@ -71,16 +71,23 @@ export class IntermediatescreenComponent {
     const today = new Date();
     this.loginDate = today.toLocaleDateString('en-CA').toString();
 
+    //this.getCompanyDetails();
+    this.getDropdownList();         
+    this.getDashboard(); 
+
     this.formLogin = this.formBuilder.group({
-      yearID: new FormControl('22', [Validators.required]),
+      yearID: new FormControl('', [Validators.required]),
       userBranch: new FormControl('', [Validators.required]),
       loginDate: new FormControl(this.loginDate, [Validators.required])
     });
 
     this.sharedService.loggedInStatus = false;
-    //this.getCompanyDetails();
-    this.getDropdownList();         
-    this.getDashboard(); 
+    setTimeout(() => {       
+      this.formLogin.patchValue({
+        yearID:this.yearList[0].dataId,
+        userBranch: this.branchList.find(e => e.dataId == "1"),  
+      })   
+    }, 500); 
     this.maxDate = new Date().toLocaleDateString('en-CA').toString();
     console.log(this.maxDate);    
     this.sharedService.loading = false;
@@ -178,23 +185,20 @@ export class IntermediatescreenComponent {
   }
   
   getDropdownList() {
-    //this.sharedService.loading = true;
-    this.commonService.getYearList().subscribe((res) => {
-      this.yearList = res;
-      this.formLogin.patchValue({
-        yearID:this.yearList[0].dataId,
-      })   
-    }); 
+    //this.sharedService.loading = true;    
+   
+    this.requestmodel.strRequest = this.loggedInUserID;
 
+    this.commonService.getScopeYearList(this.requestmodel).subscribe((res) => {
+      this.yearList = res;
+    });  
+    
     if (this.userscope =="HO"){      
       this.requestmodel.strRequest = 'HO';     
-    }
-    else{
-      this.requestmodel.strRequest = this.loggedInUserID;
-    }
+    }    
 
     this.commonService.getScopeBranchList(this.requestmodel).subscribe((res) => {
-      this.branchList = res;
+      this.branchList = res;      
       this.sharedService.loading = false;
     });
   }

@@ -60,6 +60,10 @@ export class ChallanmasterService {
   getConsignmentId(req: Requestmodel): Observable<Challanmastermodel> {
     return this.httpClient.post<Challanmastermodel>(Constants.API_ENDPOINT + 'Consignment/GetConsignmentId', req, this.httpOptions);
   }
+  getChallanGdmSearchDetail(req: Requestmodel): Observable<Challanmastermodel> {
+    return this.httpClient.post<Challanmastermodel>(Constants.API_ENDPOINT + 'Consignment/GetChallanGdmSearchDetail', req, this.httpOptions);
+  }
+  
   getPanValidDetails(req: Requestmodel): Observable<Panvalidapiresultmodel> {
     return this.httpClient.post<Panvalidapiresultmodel>(Constants.API_ENDPOINT + 'Consignment/GetPanValidDetails', req, this.httpOptions);
   }
@@ -68,6 +72,9 @@ export class ChallanmasterService {
   }
   checkChallanPrepForLr(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckChallanPrepForLr', req, this.httpOptions);
+  }
+  checkChallanPrepForGdm(req: Requestmodel): Observable<Responsemodel> {
+    return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckChallanPrepForGdm', req, this.httpOptions);
   }
   getChallanPrintPdf(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetChallanPrintPdf', req, this.httpOptions);
@@ -87,5 +94,8 @@ export class ChallanmasterService {
   getBranchPanApiUse(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetBranchPanApiUse', req, this.httpOptions);
   }
+  getBrokerPanDetails(req: Requestmodel): Observable<Challanmastermodel> {
+      return this.httpClient.post<Challanmastermodel>(Constants.API_ENDPOINT + 'Consignment/GetBrokerPanDetails', req, this.httpOptions);
+    }
   
 }

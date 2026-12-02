@@ -52,18 +52,18 @@
                             </div>   
                             <div class="col-lg-2">
                                 <div class="mt-3">
-                                    <button class="btn btn-primary"   (click)="search()">
+                                    <button class="btn btn-primary" id="searchBtn" (click)="search()">
                                         <span>Search</span></button>
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
-                <div class="row top-controls">
-                    <div class="col-sm-12 col-md-12 text-right">
-                        <button class="btn btn-primary buttons-html5" type="button"  *ngIf="createStatus"
+              
+                    <div class="col-sm-2 col-md-2 text-right">
+                        <button class="btn btn-primary buttons-html5" id="newBtn" type="button"  *ngIf="createStatus"
                             (click)="addcostrecAdd()"><span>New</span></button>
-                    </div>
+                 
                 </div>
                 <div id="datatable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <table datatable [dtOptions]="dtOptions" class="table table-bordered dt-responsive w-100">

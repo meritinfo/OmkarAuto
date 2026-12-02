@@ -10,7 +10,7 @@ import { Challanregisterrptlistmodel} from 'src/app/models/challanregisterrptlis
 import { FreightreportsService } from 'src/app/services/freightreports.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { Responsemodel } from 'src/app/models/responsemodel';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from 'ngx-toastr'; 
 
 @Component({
   selector: 'app-challanregisterrpt',
@@ -114,19 +114,17 @@ export class ChallanregisterrptComponent {
       this.minDate = this.commonService.getCurrentFiscalYear(this.loginDate).sDate.toLocaleDateString('en-CA').toString();
       this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
       
-      this.fromDate = this.minDate ;
-      
-    
+      this.fromDate = this.minDate ;   
     
       this.getBranchList();
       this.getLocationList(); 
       this.getBranchList(); 
-        this.getBrokerList();
-    
+      this.getBrokerList();    
       
       this.formFilter = this.formBuilder.group({
         fromDate: new FormControl( this.fromDate,[Validators.required]),
         toDate: new FormControl(this.loginDate,[Validators.required]),
+        branchCode: new FormControl('',),  
         origin: new FormControl('',),  
         destination: new FormControl('',), 
         brokerId: new FormControl('',), 
@@ -184,7 +182,7 @@ export class ChallanregisterrptComponent {
     }
   
     startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-      return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+      return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
     };
 
     challanregisterrptlist(){
@@ -201,9 +199,6 @@ export class ChallanregisterrptComponent {
           // Filter setting
           this.filter.pageNumber = (dataTablesParameters.start / dataTablesParameters.length) + 1;
           this.filter.pageSize = dataTablesParameters.length;
-          this.filter.sortColumn = 'Branch';
-          this.filter.sortOrder = 'asc';
-          this.filter.search = '';
           callback({
             recordsTotal: 0,
             recordsFiltered: 0,
@@ -300,16 +295,17 @@ export class ChallanregisterrptComponent {
         return;
       }
       var selectedDataVal=this.formFilter.getRawValue();
-    let frmdt = new Date(selectedDataVal.fromDate);
-    let todt = new Date(selectedDataVal.toDate);
-    let maxdt = new Date(this.loginDate);
-    let mindt = new Date(this.minDate);
-    if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
-      this.toastrService.warning("From Date and To Date should be with in Fin Year");
-      return;
-    }
+      let frmdt = new Date(selectedDataVal.fromDate);
+      let todt = new Date(selectedDataVal.toDate);
+      let maxdt = new Date(this.loginDate);
+      let mindt = new Date(this.minDate);
+      if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
+        this.toastrService.warning("From Date and To Date should be with in Fin Year");
+        return;
+      }
       this.filter.fromDate    = selectedDataVal.fromDate;
-      this.filter.toDate      = selectedDataVal.toDate;       
+      this.filter.toDate      = selectedDataVal.toDate;  
+      this.filter.search    = selectedDataVal.branchCode;     
       this.filter.filterStr  = selectedDataVal.origin?selectedDataVal.origin.dataId:"";
       this.filter.filterStr1  = selectedDataVal.destination?selectedDataVal.destination.dataId:"";
       this.filter.filterStr2  = selectedDataVal.brokerId?selectedDataVal.brokerId.dataId:"";
@@ -350,6 +346,7 @@ export class ChallanregisterrptComponent {
     }
     this.filter.fromDate    = selectedDataVal.fromDate;
     this.filter.toDate      = selectedDataVal.toDate;
+    this.filter.search    = selectedDataVal.branchCode;   
     this.filter.filterStr  = selectedDataVal.origin?selectedDataVal.origin.dataId:"";
     this.filter.filterStr1  = selectedDataVal.destination?selectedDataVal.destination.dataId:"";
     this.filter.filterStr2  = selectedDataVal.brokerId?selectedDataVal.brokerId.dataId:"";

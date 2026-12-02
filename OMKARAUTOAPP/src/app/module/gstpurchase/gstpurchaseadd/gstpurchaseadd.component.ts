@@ -154,7 +154,7 @@ export class GstpurchaseaddComponent {
       neftPmt:new FormControl('',),
       chequeNo:new FormControl('',[Validators.required]),
       chequeDate:new FormControl(this.loginDate,[Validators.required]),
-      //inputEligible:new FormControl('Y',),
+      inputEligible:new FormControl('Y',),
       modifyRemarks:new FormControl('',),
 
       arrayList: this.formBuilder.array([this.createInitialArray()])      
@@ -245,6 +245,10 @@ export class GstpurchaseaddComponent {
       {
         dataId: "A",
         dataName: "Adjust"
+      },
+      {
+        dataId: "T",
+        dataName: "MPay"
       },
     ];
 
@@ -423,7 +427,7 @@ export class GstpurchaseaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   
@@ -452,7 +456,8 @@ export class GstpurchaseaddComponent {
      
     this.formGSTPurchase.controls['chequeNo'].updateValueAndValidity();
     this.formGSTPurchase.controls['chequeDate'].updateValueAndValidity();
-
+    if(selectedValue=='T')
+      selectedValue = 'P'
     this.getPaymentCreditAcList(selectedValue);
   }
 
@@ -605,6 +610,7 @@ export class GstpurchaseaddComponent {
         this.formArray.controls[i].get("igstPct")?.setValue(res.gstPurchaseDetailsList[i].igstPct);
         this.formArray.controls[i].get("igstAmt")?.setValue(res.gstPurchaseDetailsList[i].igstAmt);
         this.formArray.controls[i].get("totAmount")?.setValue(res.gstPurchaseDetailsList[i].totAmount);
+        this.formArray.controls[i].get("refDocNo")?.setValue(res.gstPurchaseDetailsList[i].refDocNo);
       }
     });
   }
@@ -653,6 +659,7 @@ export class GstpurchaseaddComponent {
       igstAmt: ['0', []],
       totAmount: ['0', []],
       refDocNo: ['', []],
+      cnLedger:['N', []],
     });
   }
   selectEvent(item: any) {
@@ -668,6 +675,38 @@ export class GstpurchaseaddComponent {
       })
     });  
   }
+  selectDebitEvent(item: any,i:number) {
+    this.checkCnLedgerExists(item.dataId,i);
+  }
+  checkCnLedgerExists(ac:string,i:number){
+    this.requestmodel.strRequest = ac;
+    this.requestmodel.strRequest1 = "C";
+    this.gstpurchaseService.checkSubLedgerExists(this.requestmodel).subscribe((res) => {
+      if(res.status)
+      {
+        this.formArray.controls[i].get("cnLedger")?.setValue(res.message);
+      }
+      else{
+        this.formArray.controls[i].get("cnLedger")?.setValue("N");
+      }
+    });
+  }
+  checkLrExists(e: any,i: number){
+    this.requestmodel.strRequest = this.year;
+    this.requestmodel.strRequest1 = "0";
+    this.requestmodel.strRequest2 = e.target.value;
+
+    this.commonService.checkLrExits(this.requestmodel).subscribe((res: Responsemodel) => {
+      if(res.status){
+        //ignore
+      }
+      else{
+        this.toasterService.warning(res.message);
+        this.formArray.controls[i].get("refDocNo")?.setValue("");
+      }
+    });
+  }
+  
   onAmtChange(){
     var selectedDataVal= this.formGSTPurchase.getRawValue();
     var selArray= selectedDataVal.arrayList;
@@ -684,20 +723,20 @@ export class GstpurchaseaddComponent {
         totalItemAmt = totalItemAmt + itemAmt;
 
     
-        if(selArray[i].sgstPct !== '' && Number(selArray[i].sgstPct) > 0){
+        if(selArray[i].sgstPct !== '' && parseFloat(selArray[i].sgstPct) > 0){
           sgstAmt = itemAmt * sgstPct / 100;
           totAmount = totAmount + sgstAmt;
           totalSgstAmt = totalSgstAmt + sgstAmt;
           this.formArray.controls[i].get("sgstAmt")?.setValue(sgstAmt.toFixed(2));
         }
        // if(selArray[i].cgstPct!=''){
-        if(selArray[i].cgstPct !== '' && Number(selArray[i].cgstPct) > 0){
+        if(selArray[i].cgstPct !== '' && parseFloat(selArray[i].cgstPct) > 0){
           cgstAmt = itemAmt * cgstPct / 100;
           totAmount = totAmount + cgstAmt;
           totalCgstAmt = totalCgstAmt + cgstAmt;
           this.formArray.controls[i].get("cgstAmt")?.setValue(cgstAmt.toFixed(2));
         }
-        if(selArray[i].igstPct !== '' && Number(selArray[i].igstPct) > 0){
+        if(selArray[i].igstPct !== '' && parseFloat(selArray[i].igstPct) > 0){
           igstAmt = itemAmt * igstPct / 100;
           totAmount = totAmount + igstAmt;
           totalIgstAmt = totalIgstAmt + igstAmt;
@@ -811,6 +850,7 @@ export class GstpurchaseaddComponent {
     if (this.selectedGstpurchaseDetails.masterid != '') {
       this.sharedService.loading=true;
       this.requestmodel.strRequest = this.selectedGstpurchaseDetails.masterid;
+      this.requestmodel.strRequest1 = this.loggedInUserID; 
       if (confirm("Are you sure, you want to delete this?")) {
         this.gstpurchaseService.gstPurchageDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -909,7 +949,7 @@ export class GstpurchaseaddComponent {
     this.gstpurchasemodel.neftPmt       = this.neftPmtSelected? 'Y':'N' ;    
     this.gstpurchasemodel.chequeNo      = selectedDataVal.chequeNo ;    
     this.gstpurchasemodel.chequeDate    = selectedDataVal.chequeDate ; 
-    this.gstpurchasemodel.inputEligible = 'Y';
+    this.gstpurchasemodel.inputEligible = selectedDataVal.inputEligible?'Y':'N' ;    
     this.gstpurchasemodel.attatchFile1  = selectedDataVal.attatchFile1; 
     this.gstpurchasemodel.attatchFile2  = selectedDataVal.attatchFile2; 
     this.gstpurchasemodel.yearId        = this.year ;  
@@ -919,14 +959,17 @@ export class GstpurchaseaddComponent {
     this.gstpurchasemodel.gstPurchaseDetailsList = [];
 
     for (let i = 0; i < selectedDataVal.arrayList.length; i++) { 
-      if (selectedDataVal.arrayList[i].debitAc.dataId != "" && parseFloat(selectedDataVal.arrayList[i].totAmount) > 0) {
+      if (selectedDataVal.arrayList[i].debitAc != "" && parseFloat(selectedDataVal.arrayList[i].totAmount) > 0) {
         var actid = this.debitAcList.find(e => e.dataName == selectedDataVal.arrayList[i].debitAc.dataName) 
-        if (typeof actid !== 'undefined' && actid !== null && 
-            actid.dataId!="" && actid.dataId!="0") {
+        if (typeof actid !== 'undefined' && actid !== null && actid.dataId!="" && actid.dataId!="0") {
             //ignore
         }
         else{
           this.toasterService.warning("Please Enter Valid Account Name in grid ");          
+          return;
+        }
+        if(selectedDataVal.arrayList[i].cnLedger=="Y" && selectedDataVal.arrayList[i].refDocNo==""){          
+          this.toasterService.warning("Please Enter Ref No");          
           return;
         }
 
@@ -947,6 +990,10 @@ export class GstpurchaseaddComponent {
           'refDocNo':   selectedDataVal.arrayList[i].refDocNo.toString().toUpperCase(),
         });
       }
+    }
+    if(this.gstpurchasemodel.gstPurchaseDetailsList.length==0){      
+      this.toasterService.warning("Please Enter atleast one record in grid ");          
+      return;
     }
 
     let formData = new FormData();

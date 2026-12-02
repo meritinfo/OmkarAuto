@@ -136,7 +136,7 @@ export class BillsmasterlistComponent {
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   billsmasterList() {
@@ -159,13 +159,17 @@ export class BillsmasterlistComponent {
           data: []
         });
         this.billsMasterService.getBillsMasterList(this.filter).subscribe(resp => {
-            this.allBillsMaster = resp;
-            callback({
-              recordsTotal: resp.pageMetaData.totalCount,
-              recordsFiltered: resp.pageMetaData.totalCount,
-              data: []
-            });
+          this.allBillsMaster = resp;
+          callback({
+            recordsTotal: resp.pageMetaData.totalCount,
+            recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
+            data: []
           });
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
+        });
       },
       columns: [ 
         {
@@ -226,26 +230,41 @@ export class BillsmasterlistComponent {
     this.reportmodel.filterStr1 = bill.billNo;
     this.reportmodel.filterStr2 = bill.yearId;
     this.reportmodel.filterStr3 = this.formFilter.value.printSign;
-    if(this.company=="NCC")
-    this.billsMasterService.getBillPdf(this.reportmodel).subscribe(resp => {
-      if(resp.status){    
-        let link = document.createElement("a");
-        link.download = "Bill_" + new Date().getTime() + '.pdf';
-        link.href = "assets/reports/billprint/" + resp.message;
-        link.click();
-        window.open(link.href, "_blank");
-      }
-      else{        
-        this.toasterService.warning(resp.message);   
-      }
-    });
+    if(this.company=="NCC"){
+      this.billsMasterService.getBillPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toasterService.warning(resp.message);   
+        }
+      });
+    }
+    else if(this.company=="JC"){
+      this.billsMasterService.getBillJcPdf(this.reportmodel).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toasterService.warning(resp.message);   
+        }
+      });
+    }
     else{
       this.billsMasterService.getBillGsrPdf(this.reportmodel).subscribe(resp => {
         if(resp.status){    
           let link = document.createElement("a");
           link.download = "Bill_" + new Date().getTime() + '.pdf';
           link.href = "assets/reports/billprint/" + resp.message;
-          link.click();
+          //link.click();
           window.open(link.href, "_blank");
         }
         else{        

@@ -204,7 +204,7 @@ export class LorryhirepmtllplistComponent {
   }
   
   startWithFilter = function (locationList: Dropdownmodel[], query: string): any[] {
-    return locationList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return locationList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   lorryHirePmtAdd(): void {
@@ -218,7 +218,7 @@ export class LorryhirepmtllplistComponent {
 
   search(): void {
     var selectedData = this.formFilter.getRawValue();
-        let frmdt = new Date(selectedData.fromDate);
+    let frmdt = new Date(selectedData.fromDate);
     let todt = new Date(selectedData.toDate);
     let maxdt = new Date(this.loginDate);
     let mindt = new Date(this.minDate);

@@ -43,6 +43,7 @@ namespace Consignment.Repository
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                     {
                         int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        decimal totalAmt = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalAmount"]);
                         for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
                         {
                             lorryHireMasters.Add(new LorryHireMasterModel
@@ -92,6 +93,7 @@ namespace Consignment.Repository
 
                         lorryHire.PageMetaData = new PaginationMetaData
                         {
+                            TotalAmount = totalAmt,
                             TotalCount = totalRecords,
                             CurrentPage = request.PageNumber
                         };
@@ -256,12 +258,9 @@ namespace Consignment.Repository
             }
             return lorryHire;
         }
-        public async Task<LorryHireMasterModel> GetLHChallanDetails(RequestModel request)
+        public async Task<LhpmChallanViewModel> GetLHChallanDetails(RequestModel request)
         {
-            LorryHireMasterModel lorryHire = new()
-            {
-                LhpmDetails = new List<LorryHireDetailModel>(),
-            };
+            LhpmChallanViewModel lorryHire = new();
 
             try
             {
@@ -275,21 +274,19 @@ namespace Consignment.Repository
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLHChallanDetails", param);
 
                     if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
-                    {                       
-                        lorryHire.LhpmDetails.Add(new LorryHireDetailModel
-                        {
-                            ChallanNo = Convert.ToString(dataSet.Tables[0].Rows[0]["ChallanNo"]),
-                            ChallanDt = Convert.ToString(dataSet.Tables[0].Rows[0]["ChallanDt"]),
-                            HireAmt = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalHire"]),
-                            TotalAdvance = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalAdvance"]),
-                            AdvPaid = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvPaid"]),
-                            AdvDed = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvDed"]),
-                            AdvDue = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvDue"]),
-                            TotalBalance = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalBalance"]),
-                            BalPaid = Convert.ToString(dataSet.Tables[0].Rows[0]["BalPaid"]),
-                            BalDed = Convert.ToString(dataSet.Tables[0].Rows[0]["BalDed"]),
-                            BalDue = Convert.ToString(dataSet.Tables[0].Rows[0]["BalDue"]),
-                        });
+                    {
+                        lorryHire.ChallanDt = Convert.ToString(dataSet.Tables[0].Rows[0]["ChallanDt"]);
+                        lorryHire.Dest = Convert.ToString(dataSet.Tables[0].Rows[0]["Dest"]);
+                        lorryHire.TruckNo = Convert.ToString(dataSet.Tables[0].Rows[0]["TruckNo"]);
+                        lorryHire.TotalHire = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalHire"]);
+                        lorryHire.TotalAdvance = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalAdvance"]);
+                        lorryHire.AdvPaid = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvPaid"]);
+                        lorryHire.AdvDed = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvDed"]);
+                        lorryHire.AdvDue = Convert.ToString(dataSet.Tables[0].Rows[0]["AdvDue"]);
+                        lorryHire.TotalBalance = Convert.ToString(dataSet.Tables[0].Rows[0]["TotalBalance"]);
+                        lorryHire.BalPaid = Convert.ToString(dataSet.Tables[0].Rows[0]["BalPaid"]);
+                        lorryHire.BalDed = Convert.ToString(dataSet.Tables[0].Rows[0]["BalDed"]);
+                        lorryHire.BalDue = Convert.ToString(dataSet.Tables[0].Rows[0]["BalDue"]);
                     }
                 }
             }
@@ -609,6 +606,460 @@ namespace Consignment.Repository
             {
                 responseModel.Status = false;
                 responseModel.Message = "Error Fetching Report";
+            }
+            return responseModel;
+        }
+        public async Task<LorryHireMasterModel> GetLHVerifyDetails(ReportRequestModel request)
+        {
+            LorryHireMasterModel lorryHire = new()
+            {
+                LhpmDetails = new List<LorryHireDetailModel>(),
+            };
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate", request.FromDate),
+                            new SqlParameter("@ToDate", request.ToDate),
+                            new SqlParameter("@BranchCode", request.FilterStr),
+                            new SqlParameter("@VerifiedYn", request.FilterStr1),
+                        };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLHVerifyDetails", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            lorryHire.LhpmDetails.Add(new LorryHireDetailModel
+                            {
+                                MasterId = Convert.ToString(dataSet.Tables[0].Rows[i]["DtlId"]),
+                                AbType = Convert.ToString(dataSet.Tables[0].Rows[i]["LhpmBranch"]),
+                                PmtDate = Convert.ToString(dataSet.Tables[0].Rows[i]["PmtDate"]),
+                                ChallanBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanBranch"]),
+                                ChallanNo = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanNo"]),
+                                ChallanDt = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanDt"]),
+                                HireAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HireAmt"]),
+                                HamaliAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HamaliAmt"]),
+                                DetenAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["DetenAmt"]),
+                                OtherAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OtherAmt"]),
+                                Other2Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other2Amt"]),
+                                Other3Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other3Amt"]),
+                                NetAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmt"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return lorryHire;
+        }
+        public async Task<ResponseModel> LHVerifySave(LorryHireMasterModel lorryHire)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {                    
+                   
+                    for (int i = 0; i < lorryHire.LhpmDetails.Count; i++)
+                    {
+                        var lhDetail = lorryHire.LhpmDetails[i];
+                       
+                        SqlParameter[] param =
+                        {
+                            new SqlParameter("@DtlId",      lhDetail.MasterId),
+                            new SqlParameter("@VerifiedYN", lhDetail.Selected?"Y":"N"),
+                            new SqlParameter("@LoggedInUserID", lorryHire.LoggedInUserID),
+
+                        };
+                        var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_LHVerifySave", param);
+
+                        if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                        {
+                            responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                            responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        }
+                        if (!responseModel.Status)
+                        {
+                            transaction.Rollback();
+                            i = lorryHire.LhpmDetails.Count;
+                        }
+                    }
+                    if (responseModel.Status)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<LorryHireMasterModel> GetLHApproveDetails(ReportRequestModel request)
+        {
+            LorryHireMasterModel lorryHire = new()
+            {
+                LhpmDetails = new List<LorryHireDetailModel>(),
+            };
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate", request.FromDate),
+                            new SqlParameter("@ToDate", request.ToDate),
+                            new SqlParameter("@BranchCode", request.FilterStr),
+                            new SqlParameter("@ApprovedYn", request.FilterStr1),
+                        };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLHApproveDetails", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            lorryHire.LhpmDetails.Add(new LorryHireDetailModel
+                            {
+                                MasterId = Convert.ToString(dataSet.Tables[0].Rows[i]["DtlId"]),
+                                AbType = Convert.ToString(dataSet.Tables[0].Rows[i]["LhpmBranch"]),
+                                PmtDate = Convert.ToString(dataSet.Tables[0].Rows[i]["PmtDate"]),
+                                ChallanBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanBranch"]),
+                                ChallanNo = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanNo"]),
+                                ChallanDt = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanDt"]),
+                                HireAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HireAmt"]),
+                                HamaliAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HamaliAmt"]),
+                                DetenAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["DetenAmt"]),
+                                OtherAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OtherAmt"]),
+                                Other2Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other2Amt"]),
+                                Other3Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other3Amt"]),
+                                NetAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmt"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return lorryHire;
+        }
+        public async Task<ResponseModel> LHApproveSave(LorryHireMasterModel lorryHire)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+
+                    for (int i = 0; i < lorryHire.LhpmDetails.Count; i++)
+                    {
+                        var lhDetail = lorryHire.LhpmDetails[i];
+
+                        SqlParameter[] param =
+                        {
+                            new SqlParameter("@DtlId",      lhDetail.MasterId),
+                            new SqlParameter("@ApprovedYN", lhDetail.Selected?"Y":"N"),
+                            new SqlParameter("@LoggedInUserID", lorryHire.LoggedInUserID),
+
+                        };
+                        var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_LHApproveSave", param);
+
+                        if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                        {
+                            responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                            responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        }
+                        if (!responseModel.Status)
+                        {
+                            transaction.Rollback();
+                            i = lorryHire.LhpmDetails.Count;
+                        }
+                    }
+                    if (responseModel.Status)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<LorryHireMasterModel> GetLHBankStatusDetails(ReportRequestModel request)
+        {
+            LorryHireMasterModel lorryHire = new()
+            {
+                LhpmDetails = new List<LorryHireDetailModel>(),
+            };
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate", request.FromDate),
+                            new SqlParameter("@ToDate", request.ToDate),
+                            new SqlParameter("@BranchCode", request.FilterStr),
+                            new SqlParameter("@BankDoneYN", request.FilterStr1),
+                        };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLHBankStatusDetails", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            lorryHire.LhpmDetails.Add(new LorryHireDetailModel
+                            {
+                                MasterId = Convert.ToString(dataSet.Tables[0].Rows[i]["DtlId"]),
+                                AbType = Convert.ToString(dataSet.Tables[0].Rows[i]["LhpmBranch"]),
+                                PmtDate = Convert.ToString(dataSet.Tables[0].Rows[i]["PmtDate"]),
+                                ChallanBranch = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanBranch"]),
+                                ChallanNo = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanNo"]),
+                                ChallanDt = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanDt"]),
+                                HireAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HireAmt"]),
+                                HamaliAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HamaliAmt"]),
+                                DetenAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["DetenAmt"]),
+                                OtherAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OtherAmt"]),
+                                Other2Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other2Amt"]),
+                                Other3Amt = Convert.ToString(dataSet.Tables[0].Rows[i]["Other3Amt"]),
+                                NetAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmt"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return lorryHire;
+        }
+        public async Task<ResponseModel> LHBankStatusSave(LorryHireMasterModel lorryHire)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+
+                    for (int i = 0; i < lorryHire.LhpmDetails.Count; i++)
+                    {
+                        var lhDetail = lorryHire.LhpmDetails[i];
+
+                        SqlParameter[] param =
+                        {
+                            new SqlParameter("@DtlId",      lhDetail.MasterId),
+                            new SqlParameter("@ApprovedYN", lhDetail.Selected?"Y":"N"),
+                            new SqlParameter("@LoggedInUserID", lorryHire.LoggedInUserID),
+
+                        };
+                        var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_LHApproveSave", param);
+
+                        if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                        {
+                            responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                            responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                        }
+                        if (!responseModel.Status)
+                        {
+                            transaction.Rollback();
+                            i = lorryHire.LhpmDetails.Count;
+                        }
+                    }
+                    if (responseModel.Status)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+            }
+            return responseModel;
+        }
+        public async Task<DirectLhpmtFinLinkMstModel> GetDirectLhpmtFinLinkDetails(ReportRequestModel request)
+        {
+            DirectLhpmtFinLinkMstModel lorryHire = new()
+            {
+                DirectlhpmtfinlinkdtlList = new List<DirectLhpmtFinLinkDtlModel>(),
+            };
+
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate", request.FromDate),
+                            new SqlParameter("@ToDate", request.ToDate),
+                            new SqlParameter("@BranchCode", request.FilterStr),
+                        };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getLHFinLinkDetails", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            lorryHire.DirectlhpmtfinlinkdtlList.Add(new DirectLhpmtFinLinkDtlModel
+                            {
+                                ChallanStn = Convert.ToString(dataSet.Tables[0].Rows[i]["ChallanBranch"]),
+                                HireAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HireAmt"]),
+                                HamaliAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["HamaliAmt"]),
+                                DetenAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["DetenAmt"]),
+                                OtherAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OtherAmt"]),
+                                NetAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["NetAmt"]),
+                                RecoveryAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["RecoveryAmt"]),
+                                LhpmAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["LhpmAmt"]),
+                                OthDedAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["OthDedAmt"]),
+                                Oth2DedAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["Oth2DedAmt"]),
+                                TdsAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["TdsAmt"]),
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return lorryHire;
+        }
+        public async Task<ResponseModel> DirectLhpmtFinLinkSave(DirectLhpmtFinLinkMstModel lorryHire)
+        {
+            ResponseModel responseModel = new();
+
+            var connection = new SqlConnection(dbconnection.Value.DBConnection);
+            connection.Open();
+            SqlTransaction transaction;
+            transaction = connection.BeginTransaction();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param1 =
+                        {
+                            new SqlParameter("@MasterId",       lorryHire.MasterId),
+                            new SqlParameter("@PmtStation",     lorryHire.PmtStation ),
+                            new SqlParameter("@AppFromDate",    lorryHire.AppFromDate ),
+                            new SqlParameter("@AppToDate",      lorryHire.AppToDate ),
+                            new SqlParameter("@CbsDate",        lorryHire.CbsDate),
+                            new SqlParameter("@PmtType",        lorryHire.PmtType),
+                            new SqlParameter("@BankAc",         lorryHire.BankAc ),
+                            new SqlParameter("@Remarks",        lorryHire.Remarks),
+                            new SqlParameter("@YearId",         lorryHire.YearId),
+                            new SqlParameter("@LoggedInUserID", lorryHire.LoggedInUserID),
+                        };
+                    var saveData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_LHFinLinkMasterSave", param1);
+                    var MasterId = "0";
+                    if (saveData != null && saveData.Tables[0].Rows.Count > 0)
+                    {
+                        responseModel.Status = Convert.ToBoolean(saveData.Tables[0].Rows[0]["Status"]);
+                        responseModel.Message = Convert.ToString(saveData.Tables[0].Rows[0]["Message"]);
+                        MasterId = responseModel.Message;
+                        for (int i = 0; i < lorryHire.DirectlhpmtfinlinkdtlList.Count; i++)
+                        {
+                            var lhDetail = lorryHire.DirectlhpmtfinlinkdtlList[i];
+
+                            SqlParameter[] param =
+                            {
+                                new SqlParameter("@MasterId",       lhDetail.MasterId),
+                                new SqlParameter("@PmtStation",     lorryHire.PmtStation),
+                                new SqlParameter("@CbsDate",        lorryHire.CbsDate),
+                                new SqlParameter("@ChallanStn",     lhDetail.ChallanStn),
+                                new SqlParameter("@HireAmt",        lhDetail.HireAmt),
+                                new SqlParameter("@HamaliAmt",      lhDetail.HamaliAmt),
+                                new SqlParameter("@DetenAmt",       lhDetail.DetenAmt),
+                                new SqlParameter("@OtherAmt",       lhDetail.OtherAmt),
+                                new SqlParameter("@NetAmt",         lhDetail.NetAmt),
+                                new SqlParameter("@RecoveryAmt",    lhDetail.RecoveryAmt),
+                                new SqlParameter("@LhpmAmt",        lhDetail.LhpmAmt),
+                                new SqlParameter("@OthDedAmt",      lhDetail.OthDedAmt),
+                                new SqlParameter("@Oth2DedAmt",     lhDetail.Oth2DedAmt),
+                                new SqlParameter("@TdsAmt",         lhDetail.TdsAmt),
+                                new SqlParameter("@BankAc",         lorryHire.BankAc),
+                                new SqlParameter("@Remarks",        lorryHire.Remarks),
+                                new SqlParameter("@YearId",         lorryHire.YearId),
+                                new SqlParameter("@LoggedInUser",   lorryHire.LoggedInUserID),
+
+                            };
+                            var statusData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(transaction, "usp_LHFinLinkDetailSave", param);
+
+                            if (statusData != null && statusData.Tables[0].Rows.Count > 0)
+                            {
+                                responseModel.Status = Convert.ToBoolean(statusData.Tables[0].Rows[0]["Status"]);
+                                responseModel.Message = Convert.ToString(statusData.Tables[0].Rows[0]["Message"]);
+                            }
+                            if (!responseModel.Status)
+                            {
+                                transaction.Rollback();
+                                i = lorryHire.DirectlhpmtfinlinkdtlList.Count;
+                            }
+                        }
+
+                    }
+                                       
+                    if (responseModel.Status)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        transaction.Rollback();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
             }
             return responseModel;
         }

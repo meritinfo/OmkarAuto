@@ -29,6 +29,7 @@ export class FleetloadentrylistComponent {
   maxDate: string = '';
   minDate: string = '';
   year: string = '';
+  company: string = '';
   creditAcList : Dropdownmodel[] = [];
   vehicleList: Dropdownmodel[] = [];
   keywordLocation = 'dataName';
@@ -75,6 +76,11 @@ export class FleetloadentrylistComponent {
       if (typeof yearIDData !== 'undefined' && yearIDData !== null && yearIDData !== '') {
         this.year = yearIDData;
       }
+      
+      const shortCode = sessionStorage.getItem('shortCode');
+      if (shortCode) {
+        this.company = shortCode;
+      }   
       var loginDate = sessionStorage.getItem('loginDate')?.toString();
       if (typeof loginDate !== 'undefined' && loginDate !== null && loginDate !== '') {
         this.loginDate = loginDate;
@@ -84,8 +90,6 @@ export class FleetloadentrylistComponent {
       this.maxDate = new Date(this.loginDate).toLocaleDateString('en-CA').toString();
       
       this.fromDate = this.minDate ;
-
-
      
       this.filter.fromDate = this.minDate;
       this.filter.toDate = this.loginDate;
@@ -129,7 +133,7 @@ export class FleetloadentrylistComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
 
@@ -160,19 +164,27 @@ export class FleetloadentrylistComponent {
           data: []
         });
         this.fleetLoadEntryService.getFleetLoadEntryList(this.filter).subscribe(resp => {
-            this.allFleetLoadMaster = resp;
-            callback({
-              recordsTotal: resp.pageMetaData.totalCount,
-              recordsFiltered: resp.pageMetaData.totalCount,
-              data: []
-            });
+          this.allFleetLoadMaster = resp;
+          callback({
+            recordsTotal: resp.pageMetaData.totalCount,
+            recordsFiltered: resp.pageMetaData.totalCount,
+            totalAmount: resp.pageMetaData.totalAmount,
+            data: []
           });
-          this.sharedService.loading = false;
+          $('#totalAmount').html(
+            Number(resp.pageMetaData.totalAmount || 0).toFixed(2)
+          );
+        });
+        this.sharedService.loading = false;
       },
       // Set column title and data field
       columns: [     
         {
           title: 'Action',
+          data: 'loadId',
+        },    
+        {
+          title: 'Download',
           data: 'loadId',
         },
         {
@@ -221,8 +233,8 @@ export class FleetloadentrylistComponent {
      
       
       //Open user details screen
-  fleetLoadEntryDetails(Classification: Fleetloadentrymodel): void {
-    this.fleetLoadEntryService.setFleetLoadEntryDetails(Classification);
+  fleetLoadEntryDetails(flm: Fleetloadentrymodel): void {
+    this.fleetLoadEntryService.setFleetLoadEntryDetails(flm);
     this.route.navigate(['/fleetloadentryedit']);
   }
       
@@ -230,6 +242,68 @@ export class FleetloadentrylistComponent {
     this.commonService.getCreditAcList().subscribe((res) => {
       this.creditAcList = res;
     });   
+  }
+  download(flm: Fleetloadentrymodel){    
+    this.filter.filterStr = flm.loadBranch;
+    this.filter.filterStr1 = flm.loadMemoNo;
+    this.filter.filterStr2 = this.year;
+    if(this.company =="JC") {
+      this.fleetLoadEntryService.getLoadBillJcPdf(this.filter).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/billprint/" + resp.message;
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });  
+    }  
+    else{
+      this.fleetLoadEntryService.getLoadMemoPdf(this.filter).subscribe(resp => {
+        if(resp.status){    
+          let link = document.createElement("a");
+          link.download = "Bill_" + new Date().getTime() + '.pdf';
+          link.href = "assets/reports/loadmemo/" + resp.message;
+          //link.click();
+          window.open(link.href, "_blank");
+        }
+        else{        
+          this.toastrService.warning(resp.message);   
+        }
+      });  
+    }
+  }
+
+  exportExcel(): void {  
+    var selecteddata = this.formFilter.getRawValue();
+    let frmdt = new Date(selecteddata.fromDate);
+    let todt = new Date(selecteddata.toDate);
+    let maxdt = new Date(this.loginDate);
+    let mindt = new Date(this.minDate);
+
+    if (maxdt<frmdt || frmdt<mindt || maxdt<todt || todt<mindt) {
+      this.toastrService.warning("From Date and To Date should be with in Fin Year");
+      return;
+    }
+    this.filter.fromDate = selecteddata.fromDate;
+    this.filter.toDate = selecteddata.toDate;
+    this.filter.filterStr =  selecteddata.loadFor;
+    this.filter.filterStr1 =  selecteddata.vehicleMasterId?selecteddata.vehicleMasterId.dataId:"";
+    this.filter.search =  selecteddata.loadMemoNo;
+    this.fleetLoadEntryService.getFleetLoadEntryExcel(this.filter).subscribe(resp => {    
+      if(resp.status){      
+        let link = document.createElement("a");
+        link.download = "FleetLoadRegister" + "_" + new Date().getTime() + '.xlsx';
+        link.href = "assets\\reports\\Download\\" + resp.message;
+        link.click();
+      }
+      else{        
+        this.toastrService.warning(resp.message);   
+      }
+    });
   }
       
   search(): void {

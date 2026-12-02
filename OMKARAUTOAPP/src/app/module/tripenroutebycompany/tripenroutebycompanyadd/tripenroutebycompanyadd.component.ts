@@ -141,6 +141,7 @@ export class TripenroutebycompanyaddComponent {
     setTimeout(() => {
       if (this.selectedTripenrouteexpbycompanyDetails.enrouteExpId != '') {
         this.formTripPayment.controls['vehicleID'].disable();
+        this.formTripPayment.controls['pmtType'].disable();
         this.formTripPayment.patchValue(this.selectedTripenrouteexpbycompanyDetails);
         this.formTripPayment.patchValue({
           expDate: this.commonService.formatDate(this.selectedTripenrouteexpbycompanyDetails.expDate), 
@@ -148,6 +149,34 @@ export class TripenroutebycompanyaddComponent {
           vehicleID: this.vehicleList.find(e => e.dataId == this.selectedTripenrouteexpbycompanyDetails.vehicleID),
         }) 
         this.editMode=true;
+                
+        if (this.selectedTripenrouteexpbycompanyDetails.pmtType != 'B'){
+          this.formTripPayment.controls['neftYN'].disable();
+          this.formTripPayment.controls['chequeNo'].clearValidators();      
+          this.formTripPayment.controls['chequeDate'].clearValidators();  
+          this.formTripPayment.controls['chequeNo'].disable();
+          this.formTripPayment.controls['chequeDate'].disable(); 
+        }
+        else if(this.selectedTripenrouteexpbycompanyDetails.neftYN == 'Y'){
+          this.formTripPayment.controls['neftYN'].enable();
+          this.formTripPayment.controls['chequeNo'].clearValidators();      
+          this.formTripPayment.controls['chequeDate'].clearValidators();  
+          this.formTripPayment.controls['chequeNo'].disable();      
+          this.formTripPayment.controls['chequeDate'].disable();      
+        }
+        else{          
+          this.formTripPayment.controls['chequeNo'].setValidators([Validators.required]);
+          this.formTripPayment.controls['chequeDate'].setValidators([Validators.required]);
+          this.formTripPayment.controls['chequeNo'].enable();
+          this.formTripPayment.controls['chequeDate'].enable();
+          this.formTripPayment.patchValue({
+            neftYN : "",
+          });
+        }
+        
+        this.formTripPayment.controls['chequeNo'].updateValueAndValidity();
+        this.formTripPayment.controls['chequeDate'].updateValueAndValidity();
+
         this.createdBy = this.selectedTripenrouteexpbycompanyDetails.createdBy + " " + this.selectedTripenrouteexpbycompanyDetails.createdDate;
         this.modifiedBy = this.selectedTripenrouteexpbycompanyDetails.modifiedBy + " " + this.selectedTripenrouteexpbycompanyDetails.modifiedDate;   
       } 
@@ -204,10 +233,24 @@ export class TripenroutebycompanyaddComponent {
   }
 
   changePmtType(e: any) {
-    console.log(e.target.value);
-    var selectedValue = e.target.value;
+    var selectedValue = e.target.value;    
+    this.formTripPayment.controls['chequeNo'].clearValidators();      
+    this.formTripPayment.controls['chequeDate'].clearValidators();  
+    this.formTripPayment.controls['chequeNo'].updateValueAndValidity();
+    this.formTripPayment.controls['chequeDate'].updateValueAndValidity();
+     
+    if (selectedValue == 'B'){
+      this.formTripPayment.controls['neftYN'].enable();
+      this.formTripPayment.controls['chequeNo'].enable();
+      this.formTripPayment.controls['chequeDate'].enable();
+    }
+    else {
+      this.formTripPayment.controls['neftYN'].disable();
+      this.formTripPayment.controls['chequeNo'].disable();
+      this.formTripPayment.controls['chequeDate'].disable(); 
+    }
     this.formTripPayment.patchValue({
-      neftPmt : "",
+      neftYN : "",
       chequeNo: "",
       chequeDate: this.loginDate,
     });
@@ -246,6 +289,8 @@ export class TripenroutebycompanyaddComponent {
   }
   
   getCreditAcList(pmttp:string): void {
+    if(pmttp=='T')
+      pmttp = 'P'
     this.requestmodel.strRequest= pmttp;
     this.commonService.getPaymentCreditAcList(this.requestmodel).subscribe((res) => {
       this.creditAcList = res;
@@ -262,7 +307,7 @@ export class TripenroutebycompanyaddComponent {
   }
 
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   getVehicleNoList(): void {

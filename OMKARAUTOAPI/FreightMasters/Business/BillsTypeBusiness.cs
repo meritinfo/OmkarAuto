@@ -38,9 +38,9 @@ namespace FreightMasters.Business
         {
             return await billsTypeRepository.CheckDuplicateBillType(request);
         }
-        public async Task<List<DropDownListModel>> GetBillTypesList()
+        public async Task<List<DropDownListModel>> GetBillTypesList(RequestModel request)
         {
-            return await billsTypeRepository.GetBillTypesList();
+            return await billsTypeRepository.GetBillTypesList(request);
         }
     }
 }

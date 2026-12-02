@@ -27,6 +27,13 @@
                                                     [ngClass]="{ 'is-invalid': formSubmitted && (f['driverName'].invalid) }">
                                             </div>
                                         </div>
+                                        <div class="col-lg-2">
+                                            <div class="mb-3">
+                                                <label>Driver Code</label>
+                                                <input class="form-control" formControlName="driverCode"
+                                                    (change)="onDrCodeChange($event)">
+                                            </div>
+                                        </div>
                                         <div class="col-lg-3">
                                             <div class="mb-3">
                                                 <label>Father name</label><span style="color: red">*</span>
@@ -43,7 +50,7 @@
                                                     [ngClass]="{ 'is-invalid': formSubmitted && (f['dateOfBirth'].invalid) }">
                                             </div>
                                         </div>
-                                        <div class="col-lg-3">
+                                        <div class="col-lg-2">
                                             <div class="mb-3">
                                                 <label>Age</label><span style="color: red">*</span>
                                                 <input numbersonly autocomplete="off" type="text" class="form-control"

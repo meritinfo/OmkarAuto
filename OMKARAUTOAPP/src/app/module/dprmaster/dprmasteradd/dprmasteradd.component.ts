@@ -241,7 +241,7 @@ dashboard: string ="";
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
 
@@ -419,7 +419,8 @@ dashboard: string ="";
  
   deleteDprDetailsForm(): void {
     if(this.selectedDprDetails.dprId != '' ){   
-      this.requestmodel.strRequest = this.selectedDprDetails.dprId 
+      this.requestmodel.strRequest = this.selectedDprDetails.dprId;
+      this.requestmodel.strRequest1 = this.loggedInUserID; 
       if (confirm("Are you sure, you want to delete this?")) {   
         this.sharedService.loading=true;
         this.dprService.dprDelete(this.requestmodel).subscribe((res: Responsemodel) => {

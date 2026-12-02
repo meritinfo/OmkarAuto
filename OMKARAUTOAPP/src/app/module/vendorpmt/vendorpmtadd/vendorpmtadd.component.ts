@@ -237,7 +237,7 @@ export class VendorpmtaddComponent {
   }
 
   startWithFilter = function (List: Dropdownmodel[], query: string): any[] {
-    return List.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return List.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
   
   getFinDocDetails(tp:string,finId: string){
@@ -471,19 +471,20 @@ export class VendorpmtaddComponent {
 
   deleteVendorPmtForm(): void {
     if(this.selectedVendorPmtDetails.transId != '' ){      
-    this.sharedService.loading=true;
-     this.requestmodel.strRequest =this.selectedVendorPmtDetails.transId
+      this.sharedService.loading=true;
+      this.requestmodel.strRequest =this.selectedVendorPmtDetails.transId ;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
-            this.vendorpmtService.vendorPmtDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
-            this.responseDetails = res;
-            if(this.responseDetails.status){
-              this.toasterService.success(this.responseDetails.message);
-              this.formUser.reset();
-              this.route.navigate(['/vendorpmtlist']);
-            }
-            else{
-              this.toasterService.warning(this.responseDetails.message);        
-            }   
+        this.vendorpmtService.vendorPmtDetailsDelete(this.requestmodel).subscribe((res: Responsemodel) => {
+          this.responseDetails = res;
+          if(this.responseDetails.status){
+            this.toasterService.success(this.responseDetails.message);
+            this.formUser.reset();
+            this.route.navigate(['/vendorpmtlist']);
+          }
+          else{
+            this.toasterService.warning(this.responseDetails.message);        
+          }   
         });
       }
       

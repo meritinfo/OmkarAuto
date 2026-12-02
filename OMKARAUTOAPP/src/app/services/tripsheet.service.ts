@@ -56,7 +56,9 @@ export class TripSheetService {
   getTripMasterInnerGridList(request: Requestmodel): Observable<Tripmastermodel> {
     return this.httpClient.post<Tripmastermodel>(Constants.API_ENDPOINT + 'FleetTrans/GetTripMasterInnerGridList', request, this.httpOptions);
   }
-
+  getTripMasterInnerGridRefreshList(request: Requestmodel): Observable<Tripmastermodel> {
+    return this.httpClient.post<Tripmastermodel>(Constants.API_ENDPOINT + 'FleetTrans/GetTripMasterInnerGridRefreshLlpList', request, this.httpOptions);
+  } 
   setTripSheetDetails(Trip: Tripsheetmodel) {
     this.selectedTripSheet = Trip;  
   }

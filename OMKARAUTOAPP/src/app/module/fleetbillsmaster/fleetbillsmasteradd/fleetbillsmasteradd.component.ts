@@ -142,6 +142,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
       sacHsn: new FormControl('',),
       partyCode: new FormControl('',[Validators.required]),
       partyGstLocation: new FormControl('',[Validators.required]),
+      partySubmitLoc: new FormControl('',[Validators.required]),
       collBranch: new FormControl(this.branch,[Validators.required]),
       gstType: new FormControl('NA',[Validators.required]),
       totalFreight: new FormControl('',[Validators.required]),
@@ -153,6 +154,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
       totalExtras: new FormControl(''),
       totalOthers: new FormControl(''),
       totalSubTotal: new FormControl(''),
+      roundOffAmt: new FormControl(''),
       totalGtotal: new FormControl('',[Validators.required]),
       billRemarks: new FormControl('',),
       enlcosedDocs: new FormControl('',),
@@ -180,6 +182,10 @@ export class FleetBillsmasteraddComponent implements OnInit {
       this.formBillsMaster.controls['totalOthers'].disable();
       this.formBillsMaster.controls['totalSubTotal'].disable();
       this.formBillsMaster.controls['totalGtotal'].disable();
+      
+      this.formBillsMaster.patchValue({
+        partySubmitLoc :this.locationList.find(e => e.dataId == this.branch),
+      })  
 
       if (this.selectedBillsmasterDetails.billsMasterId != '') {
         this.formBillsMaster.patchValue(this.selectedBillsmasterDetails); 
@@ -187,6 +193,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
           billDate:this.commonService.formatDate(this.selectedBillsmasterDetails.billDate), 
           dueDate:this.commonService.formatDate(this.selectedBillsmasterDetails.dueDate), 
           partyCode :this.partyList.find(e => e.dataId == this.selectedBillsmasterDetails.partyCode),
+          partySubmitLoc :this.locationList.find(e => e.dataId == this.selectedBillsmasterDetails.partySubmitLoc),
         })   
  
         this.getFinDocDetails(this.selectedBillsmasterDetails.finFtmid);
@@ -223,8 +230,9 @@ export class FleetBillsmasteraddComponent implements OnInit {
     });
   }
 
-  getBillTypesList(): void {
-    this.commonService.getBillTypesList().subscribe((res) => {
+  getBillTypesList(): void {    
+    this.requestmodel.strRequest = this.year;
+    this.commonService.getBillTypesList(this.requestmodel).subscribe((res) => {
       this.BillTypesList = res;
       this.btype = this.BillTypesList.find(e => e.dataName === "FLEET BILL")?.dataId?.toString() || '';
     }); 
@@ -275,7 +283,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
   }
 
   startWithFilter = function (branchList: Dropdownmodel[], query: string): any[] {
-    return branchList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));
+    return branchList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));
   };
 
   append():void {
@@ -315,6 +323,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
           'othersRs':res.billsMasterSearchList[i].othersRs, 
           'subTotalRs': res.billsMasterSearchList[i].subTotalRs, 
           'gstType':  "NA",
+          'gstBy':"",
           'cgstAmt':"0",
           'sgstAmt': "0",
           'igstAmt':  "0",
@@ -411,10 +420,11 @@ export class FleetBillsmasteraddComponent implements OnInit {
     // this.requestmodel.strRequest = selectedData.billingStation;
     // this.requestmodel.strRequest1 = this.year;
     // this.commonService.getBillSeries(this.requestmodel).subscribe((res: Responsemodel) => {
-      this.responseDetails = res;
-      this.formBillsMaster.patchValue({
-        billNo: res.message
-      });
+      if (res.status) {
+        this.formBillsMaster.patchValue({
+          billNo: res.message
+        });
+      }
     });
   }  
   
@@ -494,6 +504,13 @@ export class FleetBillsmasteraddComponent implements OnInit {
         totalSubTotal     = totalSubTotal    + (billlist[i].subTotalRs == ""? 0 : parseFloat(billlist[i].subTotalRs) );
       }
     }
+    var selectedDataVal = this.formBillsMaster.getRawValue();
+    var roundOffAmt = selectedDataVal.roundOffAmt==""?0: parseFloat(selectedDataVal.roundOffAmt);
+    if(Math.abs(roundOffAmt)>=1){
+      roundOffAmt = 0;
+      this.toasterService.warning("Round Off Amt Should be between -1 and 1");
+    }
+    totalGtotal = totalSubTotal + roundOffAmt;
 
     this.formBillsMaster.patchValue({
       totalFreight      : totalFreight.toFixed(2),
@@ -505,7 +522,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
       totalExtras       : totalExtras.toFixed(2),
       totalOthers       : totalOthers.toFixed(2),
       totalSubTotal     : totalSubTotal.toFixed(2),
-      totalGtotal       : totalSubTotal.toFixed(2),
+      totalGtotal       : totalGtotal.toFixed(2),
     });
   }
 
@@ -527,7 +544,8 @@ export class FleetBillsmasteraddComponent implements OnInit {
 
   billsMasterDelete(): void {
     if(this.selectedBillsmasterDetails.billsMasterId != '' ){
-      this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId
+      this.requestmodel.strRequest =this.selectedBillsmasterDetails.billsMasterId;
+      this.requestmodel.strRequest1 = this.loggedInUserID;
       if (confirm("Are you sure, you want to delete this?")) {
         this.billsMasterService.billsMasterDelete(this.requestmodel).subscribe((res: Responsemodel) => {
           this.responseDetails = res;
@@ -562,17 +580,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
     }
 
     var selectedDataValue = this.formBillsMaster.getRawValue();
-    // const d3 = this.minDate?Date.parse(this.minDate):0;
-    // const d2 = this.maxDate?Date.parse(this.maxDate):0;
-    // const d4 = selectedDataValue.billDate?Date.parse(selectedDataValue.billDate):0;
-    // if (d3>d4 || d2<d4 ) {
-    //   this.formBillsMaster.patchValue({
-    //     billDate: ''
-    //   });
-    //   this.toasterService.warning("Please select a valid  bill date");
-    //   return
-    // }
-     let billDate = new Date(selectedDataValue.billDate);
+    let billDate = new Date(selectedDataValue.billDate);
     let maxdt = new Date(this.loginDate);
     let mindt = new Date(this.minDate);
 
@@ -598,6 +606,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
     this.billsmastermodel.billStatus = 'N';
     this.billsmastermodel.billType =  this.btype;
     this.billsmastermodel.partyGstLocation = selectedDataValue.partyGstLocation;
+    this.billsmastermodel.partySubmitLoc = selectedDataValue.partySubmitLoc.dataId;
     this.billsmastermodel.collBranch = selectedDataValue.collBranch;
     this.billsmastermodel.suppYN = "N";
     this.billsmastermodel.sacHsn = selectedDataValue.sacHsn.toString();
@@ -621,6 +630,7 @@ export class FleetBillsmasteraddComponent implements OnInit {
     this.billsmastermodel.totalIgstAmt =  '0';
     this.billsmastermodel.totalNonGstAmt1 =  '0';
     this.billsmastermodel.totalNonGstAmt2 =  '0';
+    this.billsmastermodel.roundOffAmt = selectedDataValue.roundOffAmt.toString();
     this.billsmastermodel.totalGtotal = selectedDataValue.totalGtotal.toString();
     this.billsmastermodel.billRemarks = selectedDataValue.billRemarks.toString().toUpperCase();
     this.billsmastermodel.enlcosedDocs = selectedDataValue.enlcosedDocs.toString().toUpperCase();
@@ -643,27 +653,27 @@ export class FleetBillsmasteraddComponent implements OnInit {
           'gcBranch': "",
           'gcYear': "",
           'gcNoteNo':this.billsmastersearchlistmodel.billsMasterSearchList[i].gcNoteNo,
-          'consignmentid': this.billsmastersearchlistmodel.billsMasterSearchList[i].consignmentID,
+          'consignmentid': this.billsmastersearchlistmodel.billsMasterSearchList[i].consignmentID,     
           'freight': this.billsmastersearchlistmodel.billsMasterSearchList[i].freightRs,
-          'statistical': '0',
-          'fov':  '0',
-          'doorColl':  '0',
-          'handling': '0',
-          'loadingDetn':  '0',
-          'enroute':  '0',
-          'misc':  '0',
-          'doorDel':  '0',
-          'unLoading':   '0',
-          'detention':  '0',
-          'extras':  '0',
-          'others': '0',
-          'subTotal': this.billsmastersearchlistmodel.billsMasterSearchList[i].freightRs,
+          'statistical':  this.billsmastersearchlistmodel.billsMasterSearchList[i].statisticalRs,
+          'fov':   this.billsmastersearchlistmodel.billsMasterSearchList[i].fovRs,
+          'doorColl':   this.billsmastersearchlistmodel.billsMasterSearchList[i].doorCollRs,
+          'handling':  this.billsmastersearchlistmodel.billsMasterSearchList[i].handlingRs,
+          'loadingDetn':   this.billsmastersearchlistmodel.billsMasterSearchList[i].loadingDetnRs,
+          'enroute':  this.billsmastersearchlistmodel.billsMasterSearchList[i].enrouteRs,
+          'misc':   this.billsmastersearchlistmodel.billsMasterSearchList[i].miscRs,
+          'doorDel':   this.billsmastersearchlistmodel.billsMasterSearchList[i].doorDelRs,
+          'unLoading':    this.billsmastersearchlistmodel.billsMasterSearchList[i].unLoadingRs,
+          'detention':   this.billsmastersearchlistmodel.billsMasterSearchList[i].unLoadingDetnRs,
+          'extras':   this.billsmastersearchlistmodel.billsMasterSearchList[i].extrasRS,
+          'others':  this.billsmastersearchlistmodel.billsMasterSearchList[i].othersRs,
+          'subTotal': this.billsmastersearchlistmodel.billsMasterSearchList[i].subTotalRs,
           'sgstAmt': "0",
           'cgstAmt': "0",
           'igstAmt': "0",
           'nonGstAmt1': "0",
           'nonGstAmt2':  "0",
-          'gtotal':  this.billsmastersearchlistmodel.billsMasterSearchList[i].freightRs,
+          'gtotal':  this.billsmastersearchlistmodel.billsMasterSearchList[i].gtotalRs,
           'dedAmt':"0" ,
           'yearId':  this.year,
           'suppBillDetRemarks': "",

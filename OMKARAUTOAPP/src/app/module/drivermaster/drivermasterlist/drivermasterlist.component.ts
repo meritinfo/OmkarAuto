@@ -166,20 +166,18 @@ export class DrivermasterlistComponent {
 
   exportExcel(): void {
     this.filter.allData = true;
-    this.drivermasterService.getDriverMasterList(this.filter)
-      .subscribe(resp => {
-        const allDataList = resp.driverList;
-        this.excelService.exportAsExcelFile(allDataList, 'DriverMaster');
-      });
+    this.drivermasterService.getDriverMasterList(this.filter).subscribe(resp => {
+      const allDataList = resp.driverList;
+      this.excelService.exportAsExcelFile(allDataList, 'DriverMaster');
+    });
   }
 
   exportPdf(): void {
     this.filter.allData = true;
-    this.drivermasterService.getDriverMasterList(this.filter)
-      .subscribe(resp => {
-        const allDataList = resp.driverList;
-        this.pdfService.exportAsPdfFile(allDataList, 'driverName,fatherName,dateOfBirth,licenseNo,licValidUpto,driverMobile1,introBy,vehicleNo', 'DriverMaster');
-      });
+    this.drivermasterService.getDriverMasterList(this.filter).subscribe(resp => {
+      const allDataList = resp.driverList;
+      this.pdfService.exportAsPdfFile(allDataList, 'driverName,fatherName,dateOfBirth,licenseNo,licValidUpto,driverMobile1,introBy,vehicleNo', 'DriverMaster');
+    });
   }
 
 }

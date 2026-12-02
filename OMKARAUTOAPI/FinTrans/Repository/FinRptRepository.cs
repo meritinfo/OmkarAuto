@@ -133,6 +133,27 @@ namespace FinTrans.Repository
             }
             return ledgerRptListModel;
         }
+        public async Task<ResponseModel> GetBankBookRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                var dataSet = await bankBookReport(request);
+
+                if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                {
+                    var filter = "Bank Book From " + request.FromDate + " To " + request.ToDate;
+                    var filter1 = "Account : " + request.FilterStr3;
+                    response = await GetExcelReport(dataSet.Tables[0], "Bank Book Report", filter, filter1);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
         public async Task<DataSet> bankBookReport(ReportRequestModel request)
         {
             DataSet reportData = new();
@@ -158,30 +179,7 @@ namespace FinTrans.Repository
 
             }
             return reportData;
-        }
-      
-        public async Task<ResponseModel> GetBankBookRptExcel(ReportRequestModel request)
-        {
-            ResponseModel response = new();
-            try
-            {
-                var dataSet = await bankBookReport(request);
-
-                if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
-                {
-                    var filter = "Bank Book From " + request.FromDate + " To " + request.ToDate;
-                    var filter1 = "Account : " + request.FilterStr3;
-                    response = await GetExcelReport(dataSet.Tables[0], "Bank Book Report", filter, filter1);
-                }
-            }
-            catch (Exception ex)
-            {
-                response.Status = false;
-                response.Message = ex.Message;
-            }
-            return response;
-        }
-
+        }      
         public async Task<ResponseModel> GetBRSRptExcel(ReportRequestModel request)
         {
             ResponseModel response = new();
@@ -385,7 +383,6 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> BankBookPrint(ReportRequestModel request)
         {
             ResponseModel responseModel = new();
@@ -399,6 +396,7 @@ namespace FinTrans.Repository
                                     "&Branch=" + request.FilterStr +
                                     "&YearId=" + request.FilterStr1 +
                                     "&AccountID=" + request.FilterStr2 +
+                                    "&RptType=" + request.FilterStr3 +
                                     "&format=" + request.Search;
 
                 HttpClient client = new HttpClient();
@@ -432,7 +430,6 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
-
         public async Task<List<DropDownListModel>> GetLedgerList()
         {
             List<DropDownListModel> ledgerList = new();
@@ -623,9 +620,7 @@ namespace FinTrans.Repository
                 response.Message = ex.Message;
             }
             return response;
-        }
-  
-      
+        }       
         public async Task<DataSet> ledgerReport(ReportRequestModel request)
         {
             DataSet reportData = new();
@@ -651,7 +646,6 @@ namespace FinTrans.Repository
             }
             return reportData;
         }
-
         public async Task<ResponseModel> LedgerPrintPdf(RepReqModel request)
         {
             ResponseModel responseModel = new();
@@ -848,10 +842,6 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
-
-
-
-
         public async Task<GstSalesRegisterRptListModel> GetGstSalesRegisterRptList(ReportRequestModel request)
         {
             GstSalesRegisterRptListModel gstSalesRegisterRptListModel = new();
@@ -926,10 +916,9 @@ namespace FinTrans.Repository
                             new SqlParameter("@Search",             request.Search),
                             new SqlParameter("@FromDate",           request.FromDate),
                             new SqlParameter("@ToDate",             request.ToDate),
-
                             new SqlParameter("@GstType",            request.FilterStr2),
-                              new SqlParameter("@AccountID",          request.FilterStr),
-                    };
+                            new SqlParameter("@AccountID",          request.FilterStr),
+                        };
 
                     reportData = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getGstSalesRegisterRptList", param);
                 }
@@ -949,7 +938,7 @@ namespace FinTrans.Repository
                 {
                     SqlParameter[] param =
                         {
-                             new SqlParameter("@FromDate",           request.FromDate),
+                            new SqlParameter("@FromDate",           request.FromDate),
                             new SqlParameter("@ToDate",             request.ToDate),
                             new SqlParameter("@AccountID",          request.FilterStr),
                           //  new SqlParameter("@YearId",             request.FilterStr1),
@@ -976,9 +965,6 @@ namespace FinTrans.Repository
             }
             return response;
         }
-
-
-
         public async Task<ResponseModel> GetMonthlyBookingRptExcel(ReportRequestModel request)
         {
             ResponseModel responseModel = new();
@@ -1342,7 +1328,6 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
-
         public async Task<ResponseModel> GetMonthlyPerformanceExcel(ReportRequestModel request)
         {
             ResponseModel response = new();
@@ -1542,6 +1527,137 @@ namespace FinTrans.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetJvPrintPdf(ReportRequestModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                string baseUrl = "";
+                baseUrl = dbconnection.Value.apiPath + "api/Jv/";
 
+                string UrlParam = "?FromDate=" + request.FromDate +
+                                    "&ToDate=" + request.ToDate +
+                                    "&Branch=" + request.FilterStr +
+                                    "&YearId=" + request.FilterStr1 +
+                                    "&AccountID=" + request.FilterStr2 +
+                                    "&JvNo=" + request.FilterStr3 +
+                                    "&format=" + request.Search;
+
+                HttpClient client = new HttpClient();
+                client.BaseAddress = new Uri(baseUrl);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                HttpResponseMessage response = client.GetAsync(UrlParam).Result;
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    dynamic data = JsonConvert.DeserializeObject(result);
+                    if (data != "500")
+                    {
+                        responseModel.Status = true;
+                        responseModel.Message = data;
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = data;
+                    }
+
+
+                    client.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return responseModel;
+        }
+        public async Task<LedgerRptListModel> GetDayBookDetailRptList(ReportRequestModel request)
+        {
+            LedgerRptListModel ledgerRptListModel = new();
+            List<LedgerRptModel> ledgerRpts = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@PageNumber",     request.PageNumber),
+                            new SqlParameter("@PageSize",       request.PageSize),
+                            new SqlParameter("@SortColumn",     request.SortColumn),
+                            new SqlParameter("@SortOrder",      request.SortOrder),
+                            new SqlParameter("@Search",         request.Search),
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@Branch",         request.FilterStr),
+                            new SqlParameter("@LinkedDoc",      request.FilterStr1),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDayBookDetailRptList", param);
+                    int totalRecords = 0;
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            ledgerRpts.Add(new LedgerRptModel
+                            {
+                                FtmDate = Convert.ToString(dataSet.Tables[0].Rows[i]["FtmDate"]),
+                                DocType = Convert.ToString(dataSet.Tables[0].Rows[i]["VoucherType"]),
+                                DocNo = Convert.ToString(dataSet.Tables[0].Rows[i]["seriesdoc"]),
+                                MainAccount = Convert.ToString(dataSet.Tables[0].Rows[i]["AccountName"]),
+                                DrAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["DrAmt"]),
+                                CrAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["CrAmt"]),
+                            });
+                        }
+
+                        ledgerRptListModel.ledgersList = ledgerRpts;
+
+                        ledgerRptListModel.PageMetaData = new PaginationMetaData
+                        {
+                            TotalCount = totalRecords,
+                            CurrentPage = request.PageNumber
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return ledgerRptListModel;
+        }
+        public async Task<ResponseModel> GetDayBookDetailRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate",   request.FromDate),
+                            new SqlParameter("@ToDate",     request.ToDate),
+                            new SqlParameter("@Branch",     request.FilterStr),
+                            new SqlParameter("@LinkedDoc",  request.FilterStr1),
+                        };
+
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDayBookDetailRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "Daily Book Details From " + request.FromDate + " To " + request.ToDate;
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Daily Book Details Report", filter);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
     }
 }

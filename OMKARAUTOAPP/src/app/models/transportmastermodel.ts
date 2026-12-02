@@ -22,6 +22,9 @@ export class Transportmastermodel {
   whatsappMblNo: string = "";
   branchCode: string = "";
   remarks: string = "";
+  panValid : string = "";
+  aadharLinked : string = "";
+  itFiled : string = "";
   isActive: string = "";
   inActiveDate: string = "";
   bankAcName: string = "";

@@ -53,6 +53,7 @@ export class ConsignmentupdateComponent {
 
   responseDetails = new Responsemodel();
   selectedLrDetails = new Consignmentmodel();
+  lrmodel = new Consignmentmodel();
   keywordLocation = 'dataName';
 
   @ViewChild('whatsappPOD1Input', {
@@ -64,10 +65,9 @@ export class ConsignmentupdateComponent {
   }) whatsappPOD2Input: any;
 
   constructor(private route: Router, private formBuilder: FormBuilder,
-    private lrmodel: Consignmentmodel,  private cnmodel: Consignmentupdatemodel,private lrentryService: ConsignmentService,
+    private cnmodel: Consignmentupdatemodel,private lrentryService: ConsignmentService,
     private commonService: CommonService, private sharedService: SharedService,
     private toastrService: ToastrService, private requestmodel: Requestmodel) {
-    this.lrmodel = new Consignmentmodel();
   }
 
   ngOnInit(): void {
@@ -91,8 +91,8 @@ export class ConsignmentupdateComponent {
 
     }
     
-      this.sharedService.loggedInStatus = true;
-        var userData = sessionStorage.getItem('uid')?.toString();
+    this.sharedService.loggedInStatus = true;
+    var userData = sessionStorage.getItem('uid')?.toString();
     if (typeof userData !== 'undefined' && userData !== null && userData !== '') {
       this.loggedInUserID = userData;
     }
@@ -388,8 +388,8 @@ export class ConsignmentupdateComponent {
           deliveryDateTime :  this.commonService.formatDate(this.lrmodel.deliveryDateTime ),
           ulDetentionDays :  this.lrmodel.ulDetentionDays ,
         });
-        this.whatsappPOD1 = Constants.UploadFolderPath + 'Lr/whatsappPOD1/' + this.selectedLrDetails.whatsappPOD1;
-        this.whatsappPOD2 = Constants.UploadFolderPath + 'Lr/whatsappPOD2/' + this.selectedLrDetails.whatsappPOD2;
+        this.whatsappPOD1 = Constants.UploadFolderPath + 'Lr/whatsappPOD1/' + this.lrmodel.whatsappPOD1;
+        this.whatsappPOD2 = Constants.UploadFolderPath + 'Lr/whatsappPOD2/' + this.lrmodel.whatsappPOD2;
         this.modifiedBy = this.selectedLrDetails.modifiedBy ;      
       }
     });
@@ -519,7 +519,7 @@ export class ConsignmentupdateComponent {
   }
   
   startWithFilter = function (partyList: Dropdownmodel[], query: string): any[] {
-    return partyList.filter(x => x.dataName.toLowerCase().startsWith(query.toLowerCase()));    
+    return partyList.filter(x => x.dataName.toLowerCase().includes(query.toLowerCase()));    
   };
 
 

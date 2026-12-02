@@ -38,6 +38,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "AS"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -218,6 +219,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "ASB"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -377,6 +379,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "ASP"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -536,6 +539,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "AD"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -855,6 +859,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "OS"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -872,7 +877,7 @@ namespace FreightMasters.Repository
                         using (XLWorkbook wb = new XLWorkbook())
                         {
                             responseModel = await sharedRepository.GetCompanyDetail();
-                            int colcnt = 4;
+                            int colcnt = 5;
 
                             var ws = wb.Worksheets.Add("worksheet");
                             ws.Range(1, 1, 1, colcnt).Merge();
@@ -930,6 +935,7 @@ namespace FreightMasters.Repository
                                 ws.Cell(r, 2).Value = dataSet.Tables[0].Rows[j][2].ToString();
                                 ws.Cell(r, 3).Value = dataSet.Tables[0].Rows[j][3].ToString();
                                 ws.Cell(r, 4).Value = dataSet.Tables[0].Rows[j][4].ToString();
+                                ws.Cell(r, 5).Value = dataSet.Tables[0].Rows[j][5].ToString();
 
                                 if (dataSet.Tables[0].Rows[j][1].ToString()=="ZZZZ")
                                 {
@@ -951,6 +957,7 @@ namespace FreightMasters.Repository
                             ws.Cell(r, 2).Value = dataSet.Tables[0].Rows[k][2].ToString();
                             ws.Cell(r, 3).Value = dataSet.Tables[0].Rows[k][3].ToString();
                             ws.Cell(r, 4).Value = dataSet.Tables[0].Rows[k][4].ToString();
+                            ws.Cell(r, 5).Value = dataSet.Tables[0].Rows[k][5].ToString();
 
                             ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
                             ws.Range(r, 1, r, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
@@ -960,7 +967,7 @@ namespace FreightMasters.Repository
                                 ws.Column(m).AdjustToContents();
                             }
                             ws.Column(1).Width = 50;
-                            ws.Range(6, 2, r, 4).Style.NumberFormat.Format = "0.00";
+                            ws.Range(6, 2, r, 5).Style.NumberFormat.Format = "0.00";
 
                             ws.Range(5, 1, r, colcnt).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                             ws.Range(5, 1, r, colcnt).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
@@ -1016,6 +1023,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "OD"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -1319,7 +1327,8 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
-                            new SqlParameter("@RptType",        "ODP"),
+                            new SqlParameter("@CustType",       request.SortColumn),
+                            new SqlParameter("@RptType",        request.SortOrder),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
                             new SqlParameter("@Age3",           request.Age3),
@@ -1332,7 +1341,15 @@ namespace FreightMasters.Repository
                     {
                         var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
                         filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
-
+                        var rptName = "OUTSTANDING DETAIL PARTYWISE";
+                        if (request.SortOrder == "ODPL")
+                        {
+                            rptName = "OUTSTANDING DETAIL PARTY LOCATION WISE";
+                        }
+                        else if (request.SortOrder == "ODPS")
+                        {
+                            rptName = "OUTSTANDING DETAIL PARTY SUBMIT LOCATION WISE";
+                        }
                         using (XLWorkbook wb = new XLWorkbook())
                         {
                             responseModel = await sharedRepository.GetCompanyDetail();
@@ -1353,7 +1370,7 @@ namespace FreightMasters.Repository
                             ws.Range(2, 1, 2, colcnt).Style.Font.FontSize = 11;
 
                             ws.Range(3, 1, 3, colcnt).Merge();
-                            ws.Range(3, 1, 3, colcnt).Value = "OUTSTANDING DETAIL PARTYWISE";
+                            ws.Range(3, 1, 3, colcnt).Value = rptName;
                             ws.Range(3, 1, 3, colcnt).Style.Font.Bold = true;
                             ws.Range(3, 1, 3, colcnt).Style.Font.FontSize = 14;
                             ws.Range(3, 1, 3, colcnt).Style.Font.FontColor = XLColor.Blue;
@@ -1403,6 +1420,14 @@ namespace FreightMasters.Repository
                                     {
                                         ws.Range(r, 1, r, 4).Merge();
                                         ws.Range(r, 1, r, 4).Value = "Party Total";
+                                        if (request.SortOrder == "ODPL")
+                                        {
+                                            ws.Range(r, 1, r, 4).Value = "Location Total";
+                                        }
+                                        else if (request.SortOrder == "ODPS")
+                                        {
+                                            ws.Range(r, 1, r, 4).Value = "Submit Location Total";
+                                        }
                                         ws.Cell(r, 6).Value = tot;
                                         ws.Cell(r, 7).Value = recv;
                                         ws.Cell(r, 8).Value = ded;
@@ -1424,7 +1449,7 @@ namespace FreightMasters.Repository
                                         tds = 0;
                                         netdue = 0;
 
-                                    }                                   
+                                    }
 
                                     Party = dataSet.Tables[0].Rows[j][0].ToString();
                                     ws.Range(r, 1, r, colcnt).Merge();
@@ -1468,6 +1493,14 @@ namespace FreightMasters.Repository
                             }
                             ws.Range(r, 1, r, 4).Merge();
                             ws.Range(r, 1, r, 4).Value = "Party Total";
+                            if (request.SortOrder == "ODPL")
+                            {
+                                ws.Range(r, 1, r, 4).Value = "Location Total";
+                            }
+                            else if (request.SortOrder == "ODPL")
+                            {
+                                ws.Range(r, 1, r, 4).Value = "Submit Location Total";
+                            }
                             ws.Cell(r, 6).Value = tot;
                             ws.Cell(r, 7).Value = recv;
                             ws.Cell(r, 8).Value = ded;
@@ -1544,6 +1577,53 @@ namespace FreightMasters.Repository
             }
             return responseModel;
         }
+        public async Task<ResponseModel> GetOutstandingSummPartySubmitLocExcel(ReportAgeModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@AsOnDate",       request.Search),
+                            new SqlParameter("@Branch",         request.FilterStr),
+                            new SqlParameter("@IncUnBilled",    request.FilterStr1),
+                            new SqlParameter("@SubmitYN",       request.FilterStr2),
+                            new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
+                            new SqlParameter("@RptType",        "OSPS"),
+                            new SqlParameter("@Age1",           request.Age1),
+                            new SqlParameter("@Age2",           request.Age2),
+                            new SqlParameter("@Age3",           request.Age3),
+                            new SqlParameter("@Age4",           request.Age4),
+                            new SqlParameter("@Age5",           request.Age5),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillOutstandingRptList", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
+                        filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+                        var rptName = "OUTSTANDING SUMMERY PARTY SUBMIT LOCATION WISE";
+                        responseModel = await sharedRepository.GetGroupExcelReport(dataSet.Tables[0], rptName, filter);
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                responseModel.Status = false;
+                responseModel.Message = ex.Message;
+            }
+            return responseModel;
+        }
         public async Task<BillOutstandingRptListModel> GetOutstandingDetailPartyRptList(ReportAgeModel request)
         {
             BillOutstandingRptListModel billRegisterRpt = new();
@@ -1562,6 +1642,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@IncUnBilled",    request.FilterStr1),
                             new SqlParameter("@SubmitYN",       request.FilterStr2),
                             new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@CustType",       request.SortColumn),
                             new SqlParameter("@RptType",        "ODP"),
                             new SqlParameter("@Age1",           request.Age1),
                             new SqlParameter("@Age2",           request.Age2),
@@ -1767,6 +1848,312 @@ namespace FreightMasters.Repository
                                         ws.Range(r, 1, r, colcnt).Style.Font.FontSize = 12;
                                         ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
                                         ws.Range(r, 1, r, colcnt).Style.Font.Underline = XLFontUnderlineValues.Single;
+                                        r++;
+                                    }
+
+                                    Party = dt.Rows[j][1].ToString();
+                                    ws.Range(r, 1, r, colcnt).Merge();
+                                    ws.Range(r, 1, r, colcnt).Value = Party;
+                                    ws.Range(r, 1, r, colcnt).Style.Font.FontSize = 11;
+                                    ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                                    r++;
+                                }
+                                if (BillNo != dt.Rows[j][3].ToString())
+                                {
+
+                                    for (int i = 1; i <= colcnt; i++)
+                                    {
+                                        ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                                    }
+                                    BillNo = dt.Rows[j][3].ToString();
+
+                                    tot = tot + Convert.ToDecimal(dt.Rows[j][7].ToString());
+                                    recv = recv + Convert.ToDecimal(dt.Rows[j][8].ToString());
+                                    ded = ded + Convert.ToDecimal(dt.Rows[j][9].ToString());
+                                    tds = tds + Convert.ToDecimal(dt.Rows[j][10].ToString());
+                                    due = due + Convert.ToDecimal(dt.Rows[j][11].ToString());
+                                    onac = onac + Convert.ToDecimal(dt.Rows[j][12].ToString());
+                                    netdue = netdue + Convert.ToDecimal(dt.Rows[j][13].ToString());
+
+                                    brtot = brtot + Convert.ToDecimal(dt.Rows[j][7].ToString());
+                                    brrecv = brrecv + Convert.ToDecimal(dt.Rows[j][8].ToString());
+                                    brded = brded + Convert.ToDecimal(dt.Rows[j][9].ToString());
+                                    brtds = brtds + Convert.ToDecimal(dt.Rows[j][10].ToString());
+                                    brdue = brdue + Convert.ToDecimal(dt.Rows[j][11].ToString());
+                                    bronac = bronac + Convert.ToDecimal(dt.Rows[j][12].ToString());
+                                    brnetdue = brnetdue + Convert.ToDecimal(dt.Rows[j][13].ToString());
+
+                                    tottot = tottot + Convert.ToDecimal(dt.Rows[j][7].ToString());
+                                    totrecv = totrecv + Convert.ToDecimal(dt.Rows[j][8].ToString());
+                                    totded = totded + Convert.ToDecimal(dt.Rows[j][9].ToString());
+                                    tottds = tottds + Convert.ToDecimal(dt.Rows[j][10].ToString());
+                                    totdue = totdue + Convert.ToDecimal(dt.Rows[j][11].ToString());
+                                    totonac = totonac + Convert.ToDecimal(dt.Rows[j][12].ToString());
+                                    totnetdue = totnetdue + Convert.ToDecimal(dt.Rows[j][13].ToString());
+                                }
+                                else
+                                {
+
+                                    for (int i = 13; i < colcnt; i++)
+                                    {
+                                        ws.Cell(r, i).Value = Convert.ToString(dt.Rows[j][i + 1]);
+                                    }
+                                }
+
+                                r++;
+                            }
+                            ws.Range(r, 1, r, 4).Merge();
+                            ws.Range(r, 1, r, 4).Value = "Party Total";
+                            ws.Cell(r, 6).Value = tot;
+                            ws.Cell(r, 7).Value = recv;
+                            ws.Cell(r, 8).Value = ded;
+                            ws.Cell(r, 9).Value = tds;
+                            ws.Cell(r, 10).Value = due;
+                            ws.Cell(r, 11).Value = onac;
+                            ws.Cell(r, 12).Value = netdue;
+
+                            ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                            ws.Range(r, 1, r, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                            r++;
+
+                            ws.Range(r, 1, r, 4).Merge();
+                            ws.Range(r, 1, r, 4).Value = "Branch Total";
+                            ws.Cell(r, 6).Value = brtot;
+                            ws.Cell(r, 7).Value = brrecv;
+                            ws.Cell(r, 8).Value = brded;
+                            ws.Cell(r, 9).Value = brtds;
+                            ws.Cell(r, 10).Value = brdue;
+                            ws.Cell(r, 11).Value = bronac;
+                            ws.Cell(r, 12).Value = brnetdue;
+
+                            ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                            ws.Range(r, 1, r, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                            r++;
+
+                            ws.Range(r, 1, r, 4).Merge();
+                            ws.Range(r, 1, r, 4).Value = "Grand Total";
+                            ws.Cell(r, 6).Value = tottot;
+                            ws.Cell(r, 7).Value = totrecv;
+                            ws.Cell(r, 8).Value = totded;
+                            ws.Cell(r, 9).Value = tottds;
+                            ws.Cell(r, 10).Value = totdue;
+                            ws.Cell(r, 11).Value = totonac;
+                            ws.Cell(r, 12).Value = totnetdue;
+
+                            ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                            ws.Range(r, 1, r, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                            for (int m = 1; m <= colcnt; m++)
+                            {
+                                ws.Column(m).AdjustToContents();
+                            }
+                            ws.Column(1).Width = 12;
+                            ws.Column(2).Width = 12;
+                            ws.Column(3).Width = 12;
+                            ws.Column(4).Width = 12;
+                            ws.Column(5).Width = 12;
+
+                            ws.Range(6, 6, r, 12).Style.NumberFormat.Format = "0.00";
+
+                            ws.Range(5, 1, r, colcnt).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                            ws.Range(5, 1, r, colcnt).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                            var foldername = System.IO.Path.Combine("reports", "Download");
+                            var pathToSave = System.IO.Path.Combine(dbconnection.Value.UploadFolderPath, foldername);
+                            var filename = "ExcelReport_" + System.DateTime.Now.ToString("ddMMyyyyHHmmssfff") + ".xlsx";
+
+                            var fullPath = System.IO.Path.Combine(pathToSave, filename);
+                            bool exists = System.IO.Directory.Exists(pathToSave);
+
+                            if (!exists)
+                            {
+                                Directory.CreateDirectory(pathToSave);
+                            }
+
+                            if (File.Exists(fullPath))
+                                File.Delete(fullPath);
+
+                            wb.SaveAs(fullPath);
+
+                            responseModel.Status = true;
+                            responseModel.Message = filename;
+                        }
+                    }
+                    else
+                    {
+                        responseModel.Status = false;
+                        responseModel.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                responseModel.Status = false;
+                responseModel.Message = ex.Message;
+            }
+            return responseModel;
+        }
+        public async Task<ResponseModel> GetOutstandingDetailLocLRRptExcel(ReportAgeModel request)
+        {
+            ResponseModel responseModel = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@AsOnDate",       request.Search),
+                            new SqlParameter("@Branch",         request.FilterStr),
+                            new SqlParameter("@IncUnBilled",    request.FilterStr1),
+                            new SqlParameter("@SubmitYN",       request.FilterStr2),
+                            new SqlParameter("@Party",          request.FilterStr3),
+                            new SqlParameter("@RptType",        "ODLS"),
+                            new SqlParameter("@Age1",           request.Age1),
+                            new SqlParameter("@Age2",           request.Age2),
+                            new SqlParameter("@Age3",           request.Age3),
+                            new SqlParameter("@Age4",           request.Age4),
+                            new SqlParameter("@Age5",           request.Age5),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillOutstandingLocLrRptList", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
+                        filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                        using (XLWorkbook wb = new XLWorkbook())
+                        {
+                            responseModel = await sharedRepository.GetCompanyDetail();
+                            int colcnt = dataSet.Tables[0].Columns.Count - 2;
+
+                            var ws = wb.Worksheets.Add("worksheet");
+                            ws.Range(1, 1, 1, colcnt).Merge();
+                            ws.Range(1, 1, 1, colcnt).Value = responseModel.Message;
+                            ws.Range(1, 1, 1, colcnt).Style.Font.Bold = true;
+                            ws.Range(1, 1, 1, colcnt).Style.Font.FontSize = 18;
+                            ws.Range(1, 1, 1, colcnt).Style.Font.FontColor = XLColor.Maroon;
+                            ws.Range(1, 1, 1, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                            ws.Range(2, 1, 2, colcnt).Merge();
+                            ws.Range(2, 1, 2, colcnt).Value = "Print Date : " + DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt");
+                            ws.Range(2, 1, 2, colcnt).Style.Font.Bold = true;
+                            ws.Range(2, 1, 2, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                            ws.Range(2, 1, 2, colcnt).Style.Font.FontSize = 11;
+
+                            ws.Range(3, 1, 3, colcnt).Merge();
+                            ws.Range(3, 1, 3, colcnt).Value = "OUTSTANDING DETAIL PARTY SUBMIT LOCATION WITH LR";
+                            ws.Range(3, 1, 3, colcnt).Style.Font.Bold = true;
+                            ws.Range(3, 1, 3, colcnt).Style.Font.FontSize = 14;
+                            ws.Range(3, 1, 3, colcnt).Style.Font.FontColor = XLColor.Blue;
+                            ws.Range(3, 1, 3, colcnt).Style.Font.Underline = XLFontUnderlineValues.Single;
+                            ws.Range(3, 1, 3, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                            ws.Range(4, 1, 4, colcnt).Merge();
+                            ws.Range(4, 1, 4, colcnt).Value = filter;
+                            ws.Range(4, 1, 4, colcnt).Style.Font.Bold = true;
+                            ws.Range(4, 1, 4, colcnt).Style.Font.FontSize = 12;
+                            ws.Range(4, 1, 4, colcnt).Style.Font.FontColor = XLColor.Green;
+                            ws.Range(4, 1, 4, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                            DataTable dt = dataSet.Tables[0];
+
+                            ws.Cell(5, 1).Value = "Ref";
+                            ws.Cell(5, 2).Value = "Ref No";
+                            ws.Cell(5, 3).Value = "Ref Date";
+                            ws.Cell(5, 4).Value = "Sub Date";
+                            for (int i = 5; i <= colcnt; i++)
+                            {
+                                ws.Cell(5, i).Value = dt.Columns[i + 1].ColumnName;
+                            }
+
+                            ws.Range(5, 1, 5, colcnt).Style.Font.Bold = true;
+                            ws.Range(5, 1, 5, colcnt).Style.Font.FontSize = 12;
+                            ws.Range(5, 1, 5, colcnt).Style.Font.FontColor = XLColor.DarkBlue;
+
+                            int r = 6;
+                            var BillStnName = "";
+                            var Party = "";
+                            var BillNo = "";
+                            decimal tot = 0, brtot = 0, tottot = 0;
+                            decimal onac = 0, bronac = 0, totonac = 0;
+                            decimal due = 0, brdue = 0, totdue = 0;
+                            decimal recv = 0, brrecv = 0, totrecv = 0;
+                            decimal ded = 0, brded = 0, totded = 0;
+                            decimal tds = 0, brtds = 0, tottds = 0;
+                            decimal netdue = 0, brnetdue = 0, totnetdue = 0;
+
+                            for (int j = 0; j < dt.Rows.Count; j++)
+                            {
+
+                                if (Party != dt.Rows[j][1].ToString())
+                                {
+                                    if (j > 0)
+                                    {
+                                        ws.Range(r, 1, r, 4).Merge();
+                                        ws.Range(r, 1, r, 4).Value = "Party Total";
+                                        ws.Cell(r, 6).Value = tot;
+                                        ws.Cell(r, 7).Value = recv;
+                                        ws.Cell(r, 8).Value = ded;
+                                        ws.Cell(r, 9).Value = tds;
+                                        ws.Cell(r, 10).Value = due;
+                                        ws.Cell(r, 11).Value = onac;
+                                        ws.Cell(r, 12).Value = netdue;
+
+                                        ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                                        ws.Range(r, 1, r, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                                        r++;
+
+                                        tot = 0;
+                                        onac = 0;
+                                        due = 0;
+                                        recv = 0;
+                                        ded = 0;
+                                        tds = 0;
+                                        netdue = 0;
+
+                                    }
+
+                                    if (BillStnName != dt.Rows[j][0].ToString())
+                                    {
+                                        if (j > 0)
+                                        {
+                                            ws.Range(r, 1, r, 4).Merge();
+                                            ws.Range(r, 1, r, 4).Value = "Branch Total";
+                                            ws.Cell(r, 6).Value = brtot;
+                                            ws.Cell(r, 7).Value = brrecv;
+                                            ws.Cell(r, 8).Value = brded;
+                                            ws.Cell(r, 9).Value = brtds;
+                                            ws.Cell(r, 10).Value = brdue;
+                                            ws.Cell(r, 11).Value = bronac;
+                                            ws.Cell(r, 12).Value = brnetdue;
+
+                                            ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                                            ws.Range(r, 1, r, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                                            r++;
+
+
+                                            brtot = 0;
+                                            bronac = 0;
+                                            brdue = 0;
+                                            brrecv = 0;
+                                            brded = 0;
+                                            brtds = 0;
+                                            brnetdue = 0;
+                                        }
+
+                                        BillStnName = dt.Rows[j][0].ToString();
+                                        ws.Range(r, 1, r, colcnt).Merge();
+                                        ws.Range(r, 1, r, colcnt).Value = BillStnName;
+                                        ws.Range(r, 1, r, colcnt).Style.Font.FontSize = 12;
+                                        ws.Range(r, 1, r, colcnt).Style.Font.Bold = true;
+                                        ws.Range(r, 1, r, colcnt).Style.Font.Underline = XLFontUnderlineValues.Single;
+                                        ws.Range(r, 1, r, colcnt).Style.Font.FontColor = XLColor.Blue;
                                         r++;
                                     }
 
@@ -3413,6 +3800,7 @@ namespace FreightMasters.Repository
                         {
                             new SqlParameter("@FromDate",       request.FromDate),
                             new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@Branch",         request.Search),
                             new SqlParameter("@Origin",         request.FilterStr),
                             new SqlParameter("@Destination",    request.FilterStr1),
                             new SqlParameter("@BrokerId",       request.FilterStr2),
@@ -4874,6 +5262,133 @@ namespace FreightMasters.Repository
             }
             return response;
         }
+        public async Task<UnBilledRptListModel> GetUnBilledLoadMemoRptList(RepReqModel request)
+        {
+            UnBilledRptListModel unBilledRpt = new();
+
+            List<UnBilledRptModel> unBilledRptList = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@PageNumber",     request.PageNumber),
+                            new SqlParameter("@PageSize",       request.PageSize),
+                            new SqlParameter("@SortColumn",     request.SortColumn),
+                            new SqlParameter("@SortOrder",      request.SortOrder),
+                            new SqlParameter("@Search",         request.Search),
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@Branch",         request.FilterStr),
+                            new SqlParameter("@Party",          request.FilterStr1),
+                            new SqlParameter("@Origin",         request.FilterStr2),
+                            new SqlParameter("@Destination",    request.FilterStr3),
+                            new SqlParameter("@AsOnDate",       request.FilterStr4),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getUnBilledLoadMemoRptList", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        int totalRecords = Convert.ToInt32(dataSet.Tables[0].Rows[0]["TotalRows"]);
+                        for (int i = 0; i < dataSet.Tables[0].Rows.Count; i++)
+                        {
+                            unBilledRptList.Add(new UnBilledRptModel
+                            {
+                                BookingStnName = Convert.ToString(dataSet.Tables[0].Rows[i]["BillingStation"]),
+                                GcNoteNo = Convert.ToString(dataSet.Tables[0].Rows[i]["LoadMemoNo"]),
+                                BookingDate = Convert.ToString(dataSet.Tables[0].Rows[i]["LoadingDate"]),
+                                FromStnName = Convert.ToString(dataSet.Tables[0].Rows[i]["FromLocation"]),
+                                ToStnName = Convert.ToString(dataSet.Tables[0].Rows[i]["ToLocation"]),
+                                BillStnName = Convert.ToString(dataSet.Tables[0].Rows[i]["BillingStation"]),
+                                //Consignor = Convert.ToString(dataSet.Tables[0].Rows[i]["Consignor"]),
+                                //Consignee = Convert.ToString(dataSet.Tables[0].Rows[i]["Consignee"]),
+                                PartyName = Convert.ToString(dataSet.Tables[0].Rows[i]["BillingParty"]),
+                                TruckNo = Convert.ToString(dataSet.Tables[0].Rows[i]["VehicleNo"]),
+                                FreightRs = Convert.ToString(dataSet.Tables[0].Rows[i]["NoofPackages"]),
+                                GtotalRs = Convert.ToString(dataSet.Tables[0].Rows[i]["QtyWt"]),
+                                BilledAmt = Convert.ToString(dataSet.Tables[0].Rows[i]["UnbilledAmt"]),
+                               // ContainerNo = Convert.ToString(dataSet.Tables[0].Rows[i]["ContainerNo"]),
+
+                            });
+                        }
+
+                        unBilledRpt.UnBilledRptList = unBilledRptList;
+
+                        unBilledRpt.PageMetaData = new PaginationMetaData
+                        {
+                            TotalCount = totalRecords,
+                            CurrentPage = request.PageNumber
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return unBilledRpt;
+        }
+        public async Task<ResponseModel> GetUnBilledLoadMemoRptExcel(RepReqModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+                            new SqlParameter("@PageNumber",     request.PageNumber),
+                            new SqlParameter("@PageSize",       request.PageSize),
+                            new SqlParameter("@SortColumn",     request.SortColumn),
+                            new SqlParameter("@SortOrder",      request.SortOrder),
+                            new SqlParameter("@Search",         request.Search),
+                            new SqlParameter("@FromDate",       request.FromDate),
+                            new SqlParameter("@ToDate",         request.ToDate),
+                            new SqlParameter("@Branch",         request.FilterStr),
+                            new SqlParameter("@Party",          request.FilterStr1),
+                            new SqlParameter("@Origin",         request.FilterStr2),
+                            new SqlParameter("@Destination",    request.FilterStr3),
+                            new SqlParameter("@AsOnDate",       request.FilterStr4),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getUnBilledLoadMemoRptExcel", param);
+
+                    //if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    //{
+                    //    var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
+                    //    filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                    //    if (dataSet.Tables[0].Rows.Count > 0)
+                    //    {
+                    //        response = await GetUnBilledExcelReport(dataSet.Tables[0], "UnBilled Load Memo", filter, request.SortOrder);
+                    //    }
+                    //    else
+                    //    {
+                    //        response.Status = false;
+                    //        response.Message = "No Data Found";
+                    //    }
+                    //}
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
+                        filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "UnBilled Load Memo", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
         public async Task<ResponseModel> GetUnBilledExcelReport(DataTable dt, string rptheader, string filter, string rptType)
         {
             ResponseModel responseModel = new();
@@ -5016,33 +5531,32 @@ namespace FreightMasters.Repository
                         }
                         else
                         {
+                            if (branch != dt.Rows[j]["Billing Station"].ToString())
+                            {
+                                ws.Cell(row, 1).Value = "Station Total";
+                                ws.Cell(row, 12).Value = brunbill.ToString();
+                                ws.Range(row, 1, row, colcnt).Style.Font.Bold = true;
+
+                                row++;
+
+                                brunbill = 0;
+                                branch = dt.Rows[j]["Billing Station"].ToString();
+
+                                ws.Range(row, 1, row, colcnt).Merge();
+                                ws.Range(row, 1, row, colcnt).Value = branch;
+                                ws.Range(row, 1, row, colcnt).Style.Font.Bold = true;
+                                ws.Range(row, 1, row, colcnt).Style.Font.FontSize = 14;
+                                ws.Range(row, 1, row, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+
+                                row++;
+                            }
                             if (party != dt.Rows[j]["Billing Party"].ToString())
                             {
                                 ws.Cell(row, 1).Value = "Party Total";
                                 ws.Cell(row, 12).Value = unbillamt.ToString();
                                 ws.Range(row, 1, row, colcnt).Style.Font.Bold = true;
 
-                                row++;
-
-                                if (branch != dt.Rows[j]["Billing Station"].ToString())
-                                {
-                                    ws.Cell(row, 1).Value = "Station Total";
-                                    ws.Cell(row, 12).Value = brunbill.ToString();
-                                    ws.Range(row, 1, row, colcnt).Style.Font.Bold = true;
-
-                                    row++;
-
-                                    brunbill = 0;
-                                    branch = dt.Rows[j]["Billing Station"].ToString();
-
-                                    ws.Range(row, 1, row, colcnt).Merge();
-                                    ws.Range(row, 1, row, colcnt).Value = branch;
-                                    ws.Range(row, 1, row, colcnt).Style.Font.Bold = true;
-                                    ws.Range(row, 1, row, colcnt).Style.Font.FontSize = 14;
-                                    ws.Range(row, 1, row, colcnt).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
-
-                                    row++;
-                                }
+                                row++;                              
 
                                 unbillamt = 0;
                                 party = dt.Rows[j]["Billing Party"].ToString();
@@ -6440,6 +6954,7 @@ namespace FreightMasters.Repository
                             new SqlParameter("@Branch",     request.FilterStr),
                             new SqlParameter("@Party",      request.FilterStr1),
                             new SqlParameter("@BillSeries", request.FilterStr2),
+                            new SqlParameter("@BillType",   request.Search),
                         };
 
                     var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getBillGstRptExcel", param);
@@ -6488,7 +7003,7 @@ namespace FreightMasters.Repository
                         var filter = "From " + Convert.ToDateTime(request.FromDate).ToString("dd/MM/yyyy");
                         filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
 
-                        response = await sharedRepository.GetGroupExcelReport(dataSet.Tables[0], "Bill GST Report", filter);
+                        response = await sharedRepository.GetGroupExcelReport(dataSet.Tables[0], "GST Sale Report", filter);
                     }
                     else
                     {
@@ -6824,6 +7339,108 @@ namespace FreightMasters.Repository
                         filter = filter + " To " + Convert.ToDateTime(request.ToDate).ToString("dd/MM/yyyy");
 
                         response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Count of Doc Entry", filter);
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        public async Task<ResponseModel> GetPeriodicalBusinessRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                    {
+                        new SqlParameter("@FromDate",    request.FromDate),
+                        new SqlParameter("@ToDate",    request.ToDate),
+                        new SqlParameter("@Branch",    request.FilterStr),
+                        new SqlParameter("@BusinessBy",    request.FilterStr1),
+                        new SqlParameter("@FrtType",    request.FilterStr2),
+                        new SqlParameter("@RptGrpBy",    request.FilterStr3),
+                    };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getPeriodicalBusinessRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        DataTable dt = dataSet.Tables[0];
+                        var title = "PERIODICAL BUSINESS SUMMARY ";
+
+                        if (request.FilterStr2 == "F")
+                        {
+                            title = title + "(BASIC FREIGHT)";
+                        }
+                        else
+                        {
+                            title = title + "(GROSS FREIGHT)";
+                        }
+                        if (request.FilterStr3 == "B" || request.FilterStr3 == "P")
+                        {
+                            response = await sharedRepository.GetExcelReport(dt, title, "");
+                        }
+                        else if (request.FilterStr3 == "BY" || request.FilterStr3 == "PY" || request.FilterStr3 == "E")
+                        {
+                            response = await sharedRepository.GetGroupExcelReport(dt, title, "");
+                        }
+                        else
+                        {
+                            response = await sharedRepository.GetDualGroupExcelReport(dt, title, "");
+                        }
+
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "No Data Found";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        public async Task<ResponseModel>GetDeletedDocRptExcel(ReportRequestModel request)
+        {
+            ResponseModel response = new();
+            try
+            {
+                if (dbconnection != null)
+                {
+                    SqlParameter[] param =
+                        {
+
+                            new SqlParameter("@PageNumber", request.PageNumber),
+                            new SqlParameter("@PageSize",   request.PageSize),
+                            new SqlParameter("@SortColumn", request.SortColumn),
+                            new SqlParameter("@SortOrder",  request.SortOrder),
+                            new SqlParameter("@Search",     request.Search),
+                            new SqlParameter("@Branch",     request.FilterStr),
+                            new SqlParameter("@DocType",    request.FilterStr1),
+                            new SqlParameter("@FromDate",  request.FromDate),
+                            new SqlParameter("@ToDate",    request.ToDate),
+                        };
+                    var dataSet = await SqlHelper.SqlHelper.ExecuteDatasetAsync(dbconnection.Value.DBConnection, "usp_getDeletedDocRptExcel", param);
+
+                    if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        var filter = "Document Type : " + request.FilterStr2;
+
+                        response = await sharedRepository.GetExcelReport(dataSet.Tables[0], "Deleted Document Report", filter);
                     }
                     else
                     {
