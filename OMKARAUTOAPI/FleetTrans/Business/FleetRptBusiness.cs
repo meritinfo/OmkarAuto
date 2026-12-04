@@ -18,14 +18,6 @@ namespace FleetTrans.Business
             fleetRptRepository = _fleetRptRepository;
         }
         
-        public async Task<DieselStmtRptListModel> GetDieselStmtRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetDieselStmtRptList(request);
-        }
-        public async Task<ResponseModel> GetDieselStmtRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetDieselStmtRptExcel(request);
-        }
         public async Task<DocRenewalRptListModel> GetDocRenewalRptList(ReportRequestModel request)
         {
             return await fleetRptRepository.GetDocRenewalRptList(request);
@@ -33,22 +25,6 @@ namespace FleetTrans.Business
         public async Task<ResponseModel> ExcelDocRenewalRptList(ReportRequestModel request)
         {
             return await fleetRptRepository.ExcelDocRenewalRptList(request);
-        }
-        public async Task<DailyLoadingRptListModel> GetDailyLoadingRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetDailyLoadingRptList(request);
-        }
-        public async Task<ResponseModel> GetDailyLoadingRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetDailyLoadingRptExcel(request);
-        }
-        public async Task<TripStatusRptListModel> GetTripStatusRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripStatusRptList(request);
-        }
-        public async Task<ResponseModel> GetTripStatusRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripStatusRptExcel(request);
         }
         public async Task<SparesPurchaseRptListModel> GetSparesPurchaseRptList(ReportRequestModel request)
         {
@@ -63,38 +39,6 @@ namespace FleetTrans.Business
             return await fleetRptRepository.GetExpTruckArrRPTList(request);
         }
       
-        public async Task<TripPaymentsRptListModel> GetTripPaymentsRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripPaymentsRptList(request);
-        }
-        public async Task<ResponseModel> ExcelTripPaymentsRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.ExcelTripPaymentsRptList(request);
-        }
-        public async Task<TripSummaryRptListModel> GetTripSummaryRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripSummaryRptList(request);
-        }
-        public async Task<ResponseModel> ExcelTripSummaryRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.ExcelTripSummaryRptList(request);
-        }
-        public async Task<TripOutstandingRptListModel> GetTripOutstandingRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripOutstandingRptList(request);
-        }
-        public async Task<ResponseModel> ExcelTripOutstandingRptListBrpl(ReportRequestModel request)
-        {
-            return await fleetRptRepository.ExcelTripOutstandingRptListBrpl(request);
-        }
-        public async Task<TripOutstandingRptListModel> GetTripOutstandingRptListBrpl(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetTripOutstandingRptListBrpl(request);
-        }
-        public async Task<ResponseModel> ExcelTripOutstandingRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.ExcelTripOutstandingRptList(request);
-        }
         public async Task<VehicleRepairsRptListModel> GetVehicleRepairsRptList(ReportRequestModel request)
         {
             return await fleetRptRepository.GetVehicleRepairsRptList(request);
@@ -208,14 +152,6 @@ namespace FleetTrans.Business
         {
             return await fleetRptRepository.GetVehicleMonthlyLPRptExcel(request);
         }
-        public async Task<VehicleAdvBalReceiptMstList> GetVehicleAdvBalRptList(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetVehicleAdvBalRptList(request);
-        }
-        public async Task<ResponseModel> GetVehicleAdvBalRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetVehicleAdvBalRptExcel(request);
-        }
         public async Task<VehicleEngagementRptListModel> GetVehicleEngagementRptList(ReportRequestModel request)
         {
             return await fleetRptRepository.GetVehicleEngagementRptList(request);
@@ -237,14 +173,6 @@ namespace FleetTrans.Business
         {
             return await fleetRptRepository.GetVehicleMonthlyTripsRptExcel(request);
         }
-        public async Task<ResponseModel> GetVehiclePLStatementRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetVehiclePLStatementRptExcel(request);
-        }
-        public async Task<ResponseModel> GetVehicleLastTransDateRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetVehicleLastTransDateRptExcel(request);
-        }
         public async Task<ResponseModel> GetCostPerVehicleRptExcel(ReportRequestModel request)
         {
             return await fleetRptRepository.GetCostPerVehicleRptExcel(request);
@@ -253,23 +181,6 @@ namespace FleetTrans.Business
         {
             return await fleetRptRepository.GetExpensesRptExcel(request);
         }
-        public async Task<ResponseModel> GetMpayRequestsRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetMpayRequestsRptExcel(request);
-        }
-        public async Task<ResponseModel> DailyVehicleStatusRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.DailyVehicleStatusRptExcel(request);
-        }
-        public async Task<ResponseModel> LoadMemoRegisterRptExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.LoadMemoRegisterRptExcel(request);
-        }
-        public async Task<ResponseModel> GetVehicleStatusUpdateReportExcel(ReportRequestModel request)
-        {
-            return await fleetRptRepository.GetVehicleStatusUpdateReportExcel(request);
-        }
-
 
     }
 }

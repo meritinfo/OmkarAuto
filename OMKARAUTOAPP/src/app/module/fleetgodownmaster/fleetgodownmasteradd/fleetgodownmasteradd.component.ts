@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { Responsemodel } from 'src/app/models/responsemodel';
 import { Fleetgodownmastermodel  } from 'src/app/models/fleetgodownmastermodel';
 import { FleetgodownmasterService } from 'src/app/services/fleetgodownmaster.service';
-import { FleetgroupmasterService } from 'src/app/services/fleetgroupmaster.service';
 import { CommonService } from 'src/app/services/common.service';
 import { ToastrService } from 'ngx-toastr';
 import { Requestmodel } from 'src/app/models/requestmodel';
@@ -39,7 +38,6 @@ export class FleetgodownmasteraddComponent {
       private formBuilder: FormBuilder, 
       private fleetgodownmastermodel: Fleetgodownmastermodel,
       private sharedService: SharedService,
-      private fleetgroupmasterService: FleetgroupmasterService,
       private fleetgodownmasterService: FleetgodownmasterService,
       private commonService: CommonService, 
       private requestmodel:Requestmodel,

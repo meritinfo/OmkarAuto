@@ -7,7 +7,6 @@ import { Requestmodel } from '../models/requestmodel';
 import { Reportmodel } from '../models/reportmodel';
 import { Constants } from '../common/constants';
 import { Observable } from 'rxjs';
-import { Drivermasterlistrequestmodel } from '../models/drivermasterlistrequestmodel.model';
 import { Filtermodel } from '../models/filtermodel';
 
 @Injectable({

@@ -10,22 +10,8 @@ namespace FleetTrans.Business
 {
     public interface IFleetRptBusiness
     {
-        Task<DieselStmtRptListModel> GetDieselStmtRptList(ReportRequestModel request);
-        Task<ResponseModel> GetDieselStmtRptExcel(ReportRequestModel request);
         Task<DocRenewalRptListModel> GetDocRenewalRptList(ReportRequestModel request);
         Task<ResponseModel> ExcelDocRenewalRptList(ReportRequestModel request);
-        Task<DailyLoadingRptListModel> GetDailyLoadingRptList(ReportRequestModel request);
-        Task<ResponseModel> GetDailyLoadingRptExcel(ReportRequestModel request);
-        Task<TripStatusRptListModel> GetTripStatusRptList(ReportRequestModel request);
-        Task<ResponseModel> GetTripStatusRptExcel(ReportRequestModel request);
-        Task<ResponseModel> ExcelTripPaymentsRptList(ReportRequestModel request);
-        Task<TripPaymentsRptListModel> GetTripPaymentsRptList(ReportRequestModel request);
-        Task<TripSummaryRptListModel> GetTripSummaryRptList(ReportRequestModel request);
-        Task<ResponseModel> ExcelTripSummaryRptList(ReportRequestModel request);
-        Task<TripOutstandingRptListModel> GetTripOutstandingRptList(ReportRequestModel request);
-        Task<ResponseModel> ExcelTripOutstandingRptList(ReportRequestModel request);
-        Task<TripOutstandingRptListModel> GetTripOutstandingRptListBrpl(ReportRequestModel request);
-        Task<ResponseModel> ExcelTripOutstandingRptListBrpl(ReportRequestModel request);
         Task<VehicleRepairsRptListModel> GetVehicleRepairsRptList(ReportRequestModel request);
         Task<ResponseModel> GetVehicleRepairsRptExcel(ReportRequestModel request);
         Task<SparesPurchaseRptListModel> GetSparesPurchaseRptList(ReportRequestModel request);
@@ -33,7 +19,6 @@ namespace FleetTrans.Business
         Task<ResponseModel> GetVehicleFrtOutstandingRptExcel(ReportRequestModel request);
         Task<VehicleFrtOutstandingRptListModel> GetVehicleFrtOutstandingRptList(ReportRequestModel request);
         Task<List<DropDownListModel>> GetTripPaymentsCreditList();
-        Task<ResponseModel> ExcelExpTruckArrRPTList(ReportRequestModel request);
         Task<TyreMgntReportList> GetTyrePurchaseRptList(ReportRequestModel request);
         Task<TyreMgntReportList> GetActiveTyreRptList(ReportRequestModel request);
         Task<TyreMgntReportList> GetTyreStockRptList(ReportRequestModel request);
@@ -56,20 +41,12 @@ namespace FleetTrans.Business
         Task<ResponseModel> GetSparesUsageHistoryRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetVehicleMonthlySummRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetVehicleMonthlyLPRptExcel(ReportRequestModel request);
-        Task<VehicleAdvBalReceiptMstList> GetVehicleAdvBalRptList(ReportRequestModel request);
-        Task<ResponseModel> GetVehicleAdvBalRptExcel(ReportRequestModel request);
         Task<VehicleEngagementRptListModel> GetVehicleEngagementRptList(ReportRequestModel request);
         Task<ResponseModel> GetVehicleEngagementRptExcel(ReportRequestModel request);
         Task<VendorPmtListModel> GetVendorPmtRptList(ReportRequestModel request);
         Task<ResponseModel> GetVendorPmtRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetVehicleMonthlyTripsRptExcel(ReportRequestModel request);
-        Task<ResponseModel> GetVehiclePLStatementRptExcel(ReportRequestModel request);
-        Task<ResponseModel> GetVehicleLastTransDateRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetCostPerVehicleRptExcel(ReportRequestModel request);
         Task<ResponseModel> GetExpensesRptExcel(ReportRequestModel request);
-        Task<ResponseModel> GetMpayRequestsRptExcel(ReportRequestModel request);
-        Task<ResponseModel> DailyVehicleStatusRptExcel(ReportRequestModel request);
-        Task<ResponseModel> LoadMemoRegisterRptExcel(ReportRequestModel request);
-        Task<ResponseModel> GetVehicleStatusUpdateReportExcel(ReportRequestModel request);
     }
 }

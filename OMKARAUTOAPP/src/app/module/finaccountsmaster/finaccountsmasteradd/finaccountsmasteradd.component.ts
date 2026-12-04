@@ -11,7 +11,6 @@ import { CommonService } from 'src/app/services/common.service';
 import { ToastrService } from 'ngx-toastr';
 import { Requestmodel } from 'src/app/models/requestmodel';
 import { SharedService } from 'src/app/services/shared.service';
-import { ChallanmasterService } from 'src/app/services/challanmaster.service';
 
 @Component({
   selector: 'app-finaccountsmasteradd',
@@ -45,7 +44,6 @@ export class FinaccountsmasteraddComponent {
   constructor(private route: Router, private formBuilder: FormBuilder, 
     private finaccountmodel: Finaccountmodel, private sharedService: SharedService,
     private finsaccountmasterService: FinsaccountmasterService,
-        private challanmasterService :ChallanmasterService,
     private commonService: CommonService, private requestmodel:Requestmodel,
     private fingroupService :FingroupService, private toasterService: ToastrService) {
     this.finaccountmodel = new Finaccountmodel();
@@ -218,50 +216,6 @@ export class FinaccountsmasteraddComponent {
       });
     }    
   }
-  
-  onOwnerPanChange() {
-    var selectedData = this.formAccountMaster.getRawValue();
-    var pan = selectedData.accountPAN.toString().toUpperCase() ;
-    var regexp = new RegExp('^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$')
-    var test = regexp.test(pan);
-
-    if(pan.length!=10){
-      this.toasterService.warning("PAN No should be 10 characters...!");
-      return;
-    }
-    else if(!test){
-      this.toasterService.warning("Invalid PAN No...!");
-      return;         
-    }
-    else
-    {
-      this.requestmodel.strRequest = this.branch;      
-      this.challanmasterService.getBranchPanApiUse(this.requestmodel).subscribe((res: Responsemodel) => {
-        if(res.status){
-          this.requestmodel.strRequest = pan;
-          this.requestmodel.strRequest1 = this.loggedInUserID;
-          this.requestmodel.strRequest2 = this.year;
-            
-          this.challanmasterService.getPanValidDetails(this.requestmodel).subscribe((res:any) => {
-            var ispanvalid = "N";
-            if (res.result!= null) { 
-              if(res.result.isValid){
-                ispanvalid= "Y";
-                this.panName = res.result.name;
-              }  
-            }        
-            if(ispanvalid=="N"){          
-              this.toasterService.warning("Invalid PAN No...!");
-              this.formAccountMaster.patchValue({
-                accountPAN: "",          
-              });  
-              return;
-            }       
-          }); 
-        }    
-      }); 
-    }
-  } 
   
   getstatelist(): void {
       this.commonService.getStateList().subscribe((res) => {
