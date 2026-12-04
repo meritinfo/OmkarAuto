@@ -209,8 +209,6 @@ namespace OmkarAutoAPI
             services.AddScoped<IOnAcPaymentsBusiness, OnAcPaymentsBusiness>();
             services.AddScoped<IPanDeclarationRepository, PanDeclarationRepository>();
             services.AddScoped<IPanDeclarationBusiness, PanDeclarationBusiness>();
-            services.AddScoped<IICICIApiBusiness, ICICIApiBusiness>();
-            services.AddScoped<IICICIApiRepository, ICICIApiRepository>();
             services.AddScoped<ITdsPayableEntryBusiness, TdsPayableEntryBusiness>();
             services.AddScoped<ITdsPayableEntryRepository, TdsPayableEntryRepository>();
 

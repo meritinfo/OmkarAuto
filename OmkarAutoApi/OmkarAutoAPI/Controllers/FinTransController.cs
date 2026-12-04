@@ -29,7 +29,6 @@ namespace OmkarAutoAPI.Controllers
         readonly IFinRptBusiness ledgerRptBusiness;
         readonly IBalanceBusiness balanceBusiness;
         readonly IPlTransferBusiness plTransferBusiness;
-        readonly IICICIApiBusiness iICICIApiBusiness;
         readonly ITdsPayableEntryBusiness tdsPayableEntryBusiness;
 
 
@@ -42,7 +41,6 @@ namespace OmkarAutoAPI.Controllers
             IFinRptBusiness _ledgerRptBusiness,
             IBalanceBusiness _balanceBusiness,
             IPlTransferBusiness _plTransferBusiness,
-            IICICIApiBusiness _iICICIApiBusiness,
             ITdsPayableEntryBusiness _tdsPayableEntryBusiness
             )
         {
@@ -55,7 +53,6 @@ namespace OmkarAutoAPI.Controllers
             ledgerRptBusiness = _ledgerRptBusiness;
             balanceBusiness = _balanceBusiness;
             plTransferBusiness=_plTransferBusiness;
-            iICICIApiBusiness = _iICICIApiBusiness;
             tdsPayableEntryBusiness = _tdsPayableEntryBusiness;
         }
         /// <summary>
@@ -1373,20 +1370,6 @@ namespace OmkarAutoAPI.Controllers
             try
             {
                 var result = await cashReceiptPaymentsBusiness.GetReconTrialBalRptExcel(req);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-        [HttpPost("GetDataList")]
-        public async Task<IActionResult> GetDataList()
-        {
-            try
-            {
-                var result = await iICICIApiBusiness.GetDataList();
 
                 return Ok(result);
             }
