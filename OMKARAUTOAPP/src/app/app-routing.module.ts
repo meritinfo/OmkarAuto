@@ -23,12 +23,8 @@ import { AddhrmasterComponent } from './module/hrmaster/addhrmaster/addhrmaster.
 import { HrmasterlistComponent } from './module/hrmaster/hrmasterlist/hrmasterlist.component';
 import { OpbrsentrylistComponent } from './module/opbrsentry/opbrsentrylist/opbrsentrylist.component';
 import { AddbrsentryComponent } from './module/opbrsentry/addbrsentry/addbrsentry.component';
-import { AddlrbillseriesComponent } from './module/lrbillseries/addlrbillseries/addlrbillseries.component';
-import { LrbillserieslistComponent } from './module/lrbillseries/lrbillserieslist/lrbillserieslist.component';
 import { BranchmasterlistComponent } from './module/branchmaster/branchmasterlist/branchmasterlist.component';
 import { AddbranchmasterComponent } from './module/branchmaster/addbranchmaster/addbranchmaster.component';
-import { GstpurchaselistComponent } from './module/gstpurchase/gstpurchaselist/gstpurchaselist.component';
-import { GstpurchaseaddComponent } from './module/gstpurchase/gstpurchaseadd/gstpurchaseadd.component';
 import { DocrenewalentrylistComponent } from './module/docrenewalentry/docrenewalentrylist/docrenewalentrylist.component';
 import { AdddocrenewalentryComponent } from './module/docrenewalentry/adddocrenewalentry/adddocrenewalentry.component';
 import { CashreceiptentrylistComponent } from './module/cashreceiptentry/cashreceiptentrylist/cashreceiptentrylist.component';
@@ -75,8 +71,6 @@ import { EmpsalcalculationlistComponent } from './module/empsalcalculation/empsa
 import { EmpsalcalculationaddComponent } from './module/empsalcalculation/empsalcalculationadd/empsalcalculationadd.component';
 import { EmppaysheetrptComponent } from './module/emppaysheetrpt/emppaysheetrpt.component';
 import { CustwizardaddComponent } from './module/custwizard/custwizardadd/custwizardadd.component';
-import { DailyloadingrptComponent } from './module/dailyloadingrpt/dailyloadingrpt.component';
-import { LedgerrptComponent } from './module/ledgerrpt/ledgerrpt.component';
 import { BankbookrptComponent } from './module/bankbookrpt/bankbookrpt.component';
 import { ConsolidatedopenbalComponent } from './module/consolidatedopenbal/consolidatedopenbal.component';
 import { ClassificationmasterlistComponent } from './module/classificationmaster/classificationmasterlist/classificationmasterlist.component';
@@ -120,7 +114,6 @@ import { VehiclerepmaintaddComponent } from './module/vehiclerepmaint/vehiclerep
 import { VehiclerepmaintlistComponent } from './module/vehiclerepmaint/vehiclerepmaintlist/vehiclerepmaintlist.component';
 import { SparespurchaserptComponent } from './module/sparespurchaserpt/sparespurchaserpt.component';
 import { VehiclerepairsrptComponent } from './module/vehiclerepairsrpt/vehiclerepairsrpt.component';
-import { GstregisterrptComponent } from './module/gstregisterrpt/gstregisterrpt.component';
 import { BenificiarymasteraddComponent } from './module/benificiarymaster/benificiarymasteradd/benificiarymasteradd.component';
 import { BenificiarymasterlistComponent } from './module/benificiarymaster/benificiarymasterlist/benificiarymasterlist.component';
 import { CnorcneemasterlistComponent } from './module/cnorcneemaster/cnorcneemasterlist/cnorcneemasterlist.component';
@@ -130,40 +123,29 @@ import { CnorcneegstaddComponent } from './module/cnorcneegst/cnorcneegstadd/cno
 import { MonthlystatementrptComponent } from './module/monthlystatementrpt/monthlystatementrpt.component';
 import { PartygroupmasterlistComponent } from './module/partygroup/partygroupmasterlist/partygroupmasterlist.component';
 import { PartygroupmasteraddComponent } from './module/partygroup/partygroupmasteradd/partygroupmasteradd.component';
-import { LhextrapmtreconrptComponent } from './module/lhextrapmtreconrpt/lhextrapmtreconrpt.component';
 import { SubledgermasteraddComponent } from './module/subledgermaster/subledgermasteradd/subledgermasteradd.component';
 import { SubledgermasterlistComponent } from './module/subledgermaster/subledgermasterlist/subledgermasterlist.component';
-import { BilloutstandingrptComponent } from './module/billoutstandingrpt/billoutstandingrpt.component';
 import { SparesstockrptComponent } from './module/sparesstockrpt/sparesstockrpt.component';
 import { SpareshistoryrptComponent } from './module/spareshistoryrpt/spareshistoryrpt.component';
-import { PanwisetdsrateaddComponent } from './module/panwisetdsrate/panwisetdsrateadd/panwisetdsrateadd.component';
-import { PanwisetdsratelistComponent } from './module/panwisetdsrate/panwisetdsratelist/panwisetdsratelist.component';
 import { VehiclesummmonthlyrptComponent } from './module/vehiclesummmonthlyrpt/vehiclesummmonthlyrpt.component';
 import { BenbanklistComponent } from './module/benbanklist/benbanklist/benbanklist.component';
 import { BenbanklistaddComponent } from './module/benbanklist/benbanklistadd/benbanklistadd.component';
 import { DashboardnccComponent } from './module/dashboardncc/dashboardncc.component';
-import { GstpctvalueslistComponent } from './module/gstpctvalues/gstpctvalueslist/gstpctvalueslist.component';
-import { GstpctvaluesaddComponent } from './module/gstpctvalues/gstpctvaluesadd/gstpctvaluesadd.component';
 import { RatesmasternewaddComponent } from './module/ratesmasternew/ratesmasternewadd/ratesmasternewadd.component';
 import { RatesmasternewlistComponent } from './module/ratesmasternew/ratesmasternewlist/ratesmasternewlist.component';
 import { ChcosttypesaddComponent } from './module/chcosttypes/chcosttypesadd/chcosttypesadd.component';
 import { ChcosttypeslistComponent } from './module/chcosttypes/chcosttypeslist/chcosttypeslist.component';
 import { DocallotmentllplistComponent } from './module/docallotmentllp/docallotmentllplist/docallotmentllplist.component';
 import { DocallotmentllpaddComponent } from './module/docallotmentllp/docallotmentllpadd/docallotmentllpadd.component';
-import { FreightgstmasteraddComponent } from './module/freightgstmaster/freightgstmasteradd/freightgstmasteradd.component';
-import { FreightgstmasterlistComponent } from './module/freightgstmaster/freightgstmasterlist/freightgstmasterlist.component';
-import { VehicleengagementrptComponent } from './module/vehicleengagementrpt/vehicleengagementrpt.component';
 import { BranchcustomermstaddComponent } from './module/branchcustomertarget/branchcustomermstadd/branchcustomermstadd.component';
 import { BranchcustomertarmstlistComponent } from './module/branchcustomertarget/branchcustomertarmstlist/branchcustomertarmstlist.component';
 import { AdminmastergroupaddComponent } from './module/admingroupmaster/adminmastergroupadd/adminmastergroupadd.component';
 import { AdminmastergrouplistComponent } from './module/admingroupmaster/adminmastergrouplist/adminmastergrouplist.component';
-import { BillgstrptComponent } from './module/billgstrpt/billgstrpt.component';
 import { CashbookrptComponent } from './module/cashbookrpt/cashbookrpt.component';
 import { LedgerreportComponent } from './module/ledgerreport/ledgerreport.component';
 import { OpeningbalupdateComponent } from './module/openingbalupdate/openingbalupdate/openingbalupdate.component';
 import { MultipleledgerreportComponent } from './module/multipleledgerreport/multipleledgerreport.component';
 import { AnnexurereportComponent } from './module/annexurereport/annexurereport.component';
-import { ChallantdsstmtrptComponent } from './module/challantdsstmtrpt/challantdsstmtrpt.component';
 import { VendorpmtlistComponent } from './module/vendorpmt/vendorpmtlist/vendorpmtlist.component';
 import { VendorpmtaddComponent } from './module/vendorpmt/vendorpmtadd/vendorpmtadd.component';
 import { CountofdocenteredrptComponent } from './module/countofdocenteredrpt/countofdocenteredrpt.component';
@@ -186,8 +168,6 @@ import { DebitnoteaddComponent } from './module/debitnoteentry/debitnoteadd/debi
 import { DebitnotelistComponent } from './module/debitnoteentry/debitnotelist/debitnotelist.component';
 import { DocumentmasteraddComponent } from './module/documentmaster/documentmasteradd/documentmasteradd.component';
 import { DocumentmasterlistComponent } from './module/documentmaster/documentmasterlist/documentmasterlist.component';
-import { LrwisecostinglprptComponent } from './module/lrwisecostinglprpt/lrwisecostinglprpt.component';
-import { GstsalesregisterComponent } from './module/gstsalesregister/gstsalesregister.component';
 import { JournalrptComponent } from './module/journalrpt/journalrpt.component';
 import { ConfigfiscalyearaddComponent } from './module/configfiscalyear/configfiscalyearadd/configfiscalyearadd.component';
 import { ConfigfiscalyearlistComponent } from './module/configfiscalyear/configfiscalyearlist/configfiscalyearlist.component';
@@ -195,12 +175,8 @@ import { DocumentreindexComponent } from './module/documentreindex/documentreind
 import { ReconciletrialbalancerptComponent } from './module/reconciletrialbalancerpt/reconciletrialbalancerpt.component';
 import { PandeclarationaddComponent } from './module/pandeclaration/pandeclarationadd/pandeclarationadd.component';
 import { PandeclarationlistComponent } from './module/pandeclaration/pandeclarationlist/pandeclarationlist.component';
-import { LrexpensesreportComponent } from './module/lrexpensesreport/lrexpensesreport.component';
 import { PeriodicalbusirptComponent } from './module/periodicalbusirpt/periodicalbusirpt.component';
 import { VendorduereportComponent } from './module/vendorduereport/vendorduereport.component';
-import { MpayrequestrptComponent } from './module/mpayrequestrpt/mpayrequestrpt.component';
-import { DeldocrptComponent } from './module/deldocrpt/deldocrpt.component';
-import { DailybookdetailrptComponent } from './module/dailybookdetailrpt/dailybookdetailrpt.component';
 import { TdsentrylistComponent } from './module/tdsentry/tdsentrylist/tdsentrylist.component';
 import { TdsentryaddComponent } from './module/tdsentry/tdsentryadd/tdsentryadd.component';
 
@@ -244,9 +220,6 @@ const routes: Routes = [
   { path: 'addptslabmaster', component: AddptslabmasterComponent },
   { path: 'ptslabmasteredit', component: AddptslabmasterComponent },
   { path: 'hrmasterlist', component: HrmasterlistComponent },
-  { path: 'addlrbillseries', component: AddlrbillseriesComponent },
-  { path: 'lrbillseriesedit', component: AddlrbillseriesComponent },
-  { path: 'lrbillseriesmaster', component: LrbillserieslistComponent },
   { path: 'branchmasterlist', component: BranchmasterlistComponent },
   { path: 'addbranchmaster', component: AddbranchmasterComponent },
   { path: 'branchmasteredit', component: AddbranchmasterComponent },
@@ -256,9 +229,6 @@ const routes: Routes = [
   { path: 'distancemastertriplist', component: DistancemastertriplistComponent },
   { path: 'distancemastertripadd', component: DistancemastertripaddComponent },
   { path: 'distancemastertripedit', component: DistancemastertripaddComponent },
-  { path: 'gstpurchaselist', component: GstpurchaselistComponent },
-  { path: 'gstpurchaseadd', component: GstpurchaseaddComponent },
-  { path: 'gstpurchaseedit', component: GstpurchaseaddComponent },
   { path: 'cashreceiptentrylist', component: CashreceiptentrylistComponent },
   { path: 'addcashreceiptentry', component: AddcashreceiptentryComponent },
   { path: 'cashreceiptentryedit', component: AddcashreceiptentryComponent },
@@ -314,7 +284,6 @@ const routes: Routes = [
   { path: 'salcalcedd', component:  EmpsalcalculationaddComponent },
   { path: 'customwizard', component: CustwizardaddComponent },  
   { path: 'custwizardedit', component: CustwizardaddComponent }, 
-  { path: 'dailyloadrpt', component:  DailyloadingrptComponent },
   { path: 'acledgerrpt', component:  LedgerreportComponent },    
   { path: 'bankbookrpt', component:  BankbookrptComponent },  
   { path: 'consopbalances', component:  ConsolidatedopenbalComponent },  
@@ -374,7 +343,6 @@ const routes: Routes = [
   { path: 'vehiclerepairslist', component: VehiclerepmaintlistComponent },  
   { path: 'sparepurchrpt', component: SparespurchaserptComponent },  
   { path: 'vehiclereprpt', component: VehiclerepairsrptComponent },
-  { path: 'gstpurchaseRpt', component: GstregisterrptComponent },
   { path: 'benmasterlist', component: BenificiarymasterlistComponent },
   { path: 'benificiarymasteradd', component: BenificiarymasteraddComponent },
   { path: 'benificiarymasteredit', component: BenificiarymasteraddComponent },
@@ -389,24 +357,16 @@ const routes: Routes = [
   { path: 'partygroupedit', component:  PartygroupmasteraddComponent },
   { path: 'partygrouplist', component:  PartygroupmasterlistComponent },
   { path: 'searchcnorcnee', component: CnorcneemasterlistComponent },
-  { path: 'lhextrapmtreconrpt', component: LhextrapmtreconrptComponent },
   { path: 'partygrpmst', component:  PartygroupmasterlistComponent },
   { path: 'subledgermasteradd', component:  SubledgermasteraddComponent },
   { path: 'subledgermasteredit', component:  SubledgermasteraddComponent },
   { path: 'subledgerlist', component:  SubledgermasterlistComponent },
-  { path: 'billoutstndrpt', component: BilloutstandingrptComponent },  
   { path: 'sparesstockrpt', component: SparesstockrptComponent }, 
-  { path: 'spareshostoryrpt', component: SpareshistoryrptComponent },   
-  { path: 'panwisetdsrate', component: PanwisetdsratelistComponent },
-  { path: 'panwisetdsrateadd', component: PanwisetdsrateaddComponent },
-  { path: 'panwisetdsrateedit', component: PanwisetdsrateaddComponent },
+  { path: 'spareshostoryrpt', component: SpareshistoryrptComponent },  
   { path: 'banklistmst', component: BenbanklistComponent },
   { path: 'benbanklistadd', component: BenbanklistaddComponent },
   { path: 'benbanklistedit', component: BenbanklistaddComponent }, 
   { path: 'vehsumrpt', component: VehiclesummmonthlyrptComponent },
-  { path: 'definegstpct', component: GstpctvalueslistComponent },
-  { path: 'gstpctvaluesadd', component: GstpctvaluesaddComponent },
-  { path: 'gstpctvaluesedit', component: GstpctvaluesaddComponent },
   { path: 'dashboardncc', component: DashboardnccComponent },
   { path: 'ratesmasternewadd', component: RatesmasternewaddComponent },
   { path: 'ratesmasternewedit', component: RatesmasternewaddComponent },
@@ -414,25 +374,18 @@ const routes: Routes = [
   { path: 'chcosttypesadd', component: ChcosttypesaddComponent },
   { path: 'chcosttypesedit', component: ChcosttypesaddComponent },
   { path: 'chcosttypes', component: ChcosttypeslistComponent },
-  { path: 'freightgstmaster', component: FreightgstmasterlistComponent },
-  { path: 'freightgstmasteradd', component: FreightgstmasteraddComponent },
-  { path: 'freightgstmasteredit', component: FreightgstmasteraddComponent },  
   { path: 'docallotllp', component: DocallotmentllplistComponent },
   { path: 'docallotllpadd', component: DocallotmentllpaddComponent },
   { path: 'docallotllpedit', component: DocallotmentllpaddComponent },
-  { path: 'vehicleengagementrpt', component: VehicleengagementrptComponent },
   { path: 'branchcusttarget', component: BranchcustomertarmstlistComponent },
   { path: 'branchcustomertargeteadd', component: BranchcustomermstaddComponent },
   { path: 'branchcustomertargetedit', component: BranchcustomermstaddComponent },
   { path: 'adminexpgrplist', component: AdminmastergrouplistComponent },
   { path: 'admingroupmasteradd', component: AdminmastergroupaddComponent },
   { path: 'admingroupmasteredit', component: AdminmastergroupaddComponent },
-  { path: 'gstregbill',component: BillgstrptComponent},
-  { path: 'gtsreg',component: GstsalesregisterComponent},
   { path: 'carryopbal',component: OpeningbalupdateComponent},
   { path: 'multiledgerrpt',component: MultipleledgerreportComponent},
   { path: 'annexurerpt',component: AnnexurereportComponent},
-  { path: 'challantdsrpt', component:  ChallantdsstmtrptComponent },
   { path: 'vendorpmtlist', component: VendorpmtlistComponent},  
   { path: 'vendorpmtadd', component: VendorpmtaddComponent },   
   { path: 'vendorpmtedit', component: VendorpmtaddComponent },  
@@ -460,7 +413,6 @@ const routes: Routes = [
   { path: 'debititnoteedit', component: DebitnoteaddComponent }, 
   { path: 'docsetting', component: DocumentmasterlistComponent }, 
   { path: 'docmasteredit', component: DocumentmasteraddComponent }, 
-  { path: 'llpcosting', component: LrwisecostinglprptComponent }, 
   { path: 'journalrpt', component: JournalrptComponent }, 
   { path: 'configyears', component: ConfigfiscalyearlistComponent }, 
   { path: 'configyearsedit', component: ConfigfiscalyearaddComponent },  
@@ -469,11 +421,7 @@ const routes: Routes = [
   { path: 'pandeclare', component: PandeclarationlistComponent },
   { path: 'pandeclareAdd', component: PandeclarationaddComponent },
   { path: 'pandeclareEdit', component: PandeclarationaddComponent },
-  { path: 'TripPmtLrExpRpt', component: LrexpensesreportComponent },  
   { path: 'businessrpt', component: PeriodicalbusirptComponent},
-  { path: 'mpayreqrpt', component: MpayrequestrptComponent},  
-  { path: 'deleteddata', component: DeldocrptComponent}, 
-  { path: 'daybookdet', component: DailybookdetailrptComponent},
   { path: 'tdsentry', component: TdsentrylistComponent},
   { path: 'tdsentryadd', component: TdsentryaddComponent },
   { path: 'tdsentryedit', component: TdsentryaddComponent },

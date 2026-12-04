@@ -47,8 +47,6 @@ import { Docrenewalmastermodel } from './models/docrenewalmastermodel';
 import { Docrenewalentrymodel } from './models/docrenewalentrymodel';
 import { RatetypeslistComponent } from './module/ratetypes/ratetypeslist/ratetypeslist.component';
 import { AddratetypesComponent } from './module/ratetypes/addratetypes/addratetypes.component';
-import { LrbillserieslistComponent } from './module/lrbillseries/lrbillserieslist/lrbillserieslist.component';
-import { AddlrbillseriesComponent } from './module/lrbillseries/addlrbillseries/addlrbillseries.component';
 import { Vehicletypemastermodel } from './models/vehicletypemastermodel';
 import { ConfirmationdialogComponent } from './module/shared/confirmationdialog/confirmationdialog.component';
 import { AddbranchmasterComponent } from './module/branchmaster/addbranchmaster/addbranchmaster.component';
@@ -57,8 +55,6 @@ import { Branchmodel } from './models/branchmodel';
 import { Subledgermodel } from 'src/app/models/subledgermodel';
 import { Gstpctvaluesmodel  } from 'src/app/models/gstpctvaluesmodel';
 import { Cnorcneemastermodel } from './models/cnorcneemastermodel';
-import { GstpurchaseaddComponent } from './module/gstpurchase/gstpurchaseadd/gstpurchaseadd.component';
-import { GstpurchaselistComponent } from './module/gstpurchase/gstpurchaselist/gstpurchaselist.component';
 import { AdddocrenewalentryComponent } from './module/docrenewalentry/adddocrenewalentry/adddocrenewalentry.component';
 import { DocrenewalentrylistComponent } from './module/docrenewalentry/docrenewalentrylist/docrenewalentrylist.component';
 import { CashreceiptentrylistComponent } from './module/cashreceiptentry/cashreceiptentrylist/cashreceiptentrylist.component';
@@ -164,7 +160,6 @@ import { EmpsalcalculationlistComponent } from './module/empsalcalculation/empsa
 import { EmpsalcalculationaddComponent } from './module/empsalcalculation/empsalcalculationadd/empsalcalculationadd.component';
 import { Emppaycallistmodel } from './models/emppaycallistmodel';
 import { CustwizardaddComponent } from './module/custwizard/custwizardadd/custwizardadd.component';
-import { DailyloadingrptComponent } from './module/dailyloadingrpt/dailyloadingrpt.component';
 import { LedgerrptComponent } from './module/ledgerrpt/ledgerrpt.component';
 import { BankbookrptComponent } from './module/bankbookrpt/bankbookrpt.component';
 import { ConsolidatedopenbalComponent } from './module/consolidatedopenbal/consolidatedopenbal.component';
@@ -231,7 +226,6 @@ import { BenificiarymasteraddComponent } from './module/benificiarymaster/benifi
 import { BenificiarymasterlistComponent } from './module/benificiarymaster/benificiarymasterlist/benificiarymasterlist.component';
 import { CnorcneemasterlistComponent } from './module/cnorcneemaster/cnorcneemasterlist/cnorcneemasterlist.component';
 import { CnorcneemasteraddComponent } from './module/cnorcneemaster/cnorcneemasteradd/cnorcneemasteradd.component';
-import { GstregisterrptComponent } from './module/gstregisterrpt/gstregisterrpt.component';
 import { CnorcneegstaddComponent } from './module/cnorcneegst/cnorcneegstadd/cnorcneegstadd.component';
 import { CnorcneegstlistComponent } from './module/cnorcneegst/cnorcneegstlist/cnorcneegstlist.component';
 import { ExpensebudgetsaddComponent } from './module/expensebudgetsadd/expensebudgetsadd.component';
@@ -240,22 +234,16 @@ import { PartygroupmasterlistComponent } from './module/partygroup/partygroupmas
 import { PartygroupmasteraddComponent } from './module/partygroup/partygroupmasteradd/partygroupmasteradd.component';
 import { Partygroupmastermodel } from './models/partygroupmastermodel';
 import { MonthlystatementrptComponent } from './module/monthlystatementrpt/monthlystatementrpt.component';
-import { LhextrapmtreconrptComponent } from './module/lhextrapmtreconrpt/lhextrapmtreconrpt.component';
 import { SubledgermasteraddComponent } from './module/subledgermaster/subledgermasteradd/subledgermasteradd.component';
 import { SubledgermasterlistComponent } from './module/subledgermaster/subledgermasterlist/subledgermasterlist.component';
-import { BilloutstandingrptComponent } from './module/billoutstandingrpt/billoutstandingrpt.component';
 import { Ledgerdetaillistmodel } from './models/ledgerdetaillist';
 import { SparesstockrptComponent } from './module/sparesstockrpt/sparesstockrpt.component';
 import { SpareshistoryrptComponent } from './module/spareshistoryrpt/spareshistoryrpt.component';
-import { PanwisetdsrateaddComponent } from './module/panwisetdsrate/panwisetdsrateadd/panwisetdsrateadd.component';
-import { PanwisetdsratelistComponent } from './module/panwisetdsrate/panwisetdsratelist/panwisetdsratelist.component';
 import { BenbanklistComponent } from './module/benbanklist/benbanklist/benbanklist.component';
 import { BenbanklistaddComponent } from './module/benbanklist/benbanklistadd/benbanklistadd.component';
 import { Benbankmodel } from './models/benbankmodel';
 import { VehiclesummmonthlyrptComponent } from './module/vehiclesummmonthlyrpt/vehiclesummmonthlyrpt.component';
 import { DashboardnccComponent } from './module/dashboardncc/dashboardncc.component';
-import { GstpctvalueslistComponent } from './module/gstpctvalues/gstpctvalueslist/gstpctvalueslist.component';
-import { GstpctvaluesaddComponent } from './module/gstpctvalues/gstpctvaluesadd/gstpctvaluesadd.component';
 import { RatesmasternewaddComponent } from './module/ratesmasternew/ratesmasternewadd/ratesmasternewadd.component';
 import { RatesmasternewlistComponent } from './module/ratesmasternew/ratesmasternewlist/ratesmasternewlist.component';
 import { Ratesmasternewmodel } from './models/ratesmasternewmodel';
@@ -265,22 +253,17 @@ import { ChcosttypesModel } from './models/chcosttypesmodel';
 import { ThreedecimalonlyDirective } from './directives/threedecimalonly.directive';
 import { DocallotmentllplistComponent } from './module/docallotmentllp/docallotmentllplist/docallotmentllplist.component';
 import { DocallotmentllpaddComponent } from './module/docallotmentllp/docallotmentllpadd/docallotmentllpadd.component';
-import { FreightgstmasteraddComponent } from './module/freightgstmaster/freightgstmasteradd/freightgstmasteradd.component';
-import { FreightgstmasterlistComponent } from './module/freightgstmaster/freightgstmasterlist/freightgstmasterlist.component';
 import { Freightgstmastermodel } from './models/freightgstmastermodel';
 import { Freightgstmasterlistmodel } from './models/freightgstmasterlistmodel';
-import { VehicleengagementrptComponent } from './module/vehicleengagementrpt/vehicleengagementrpt.component';
 import { AdminmastergroupaddComponent } from './module/admingroupmaster/adminmastergroupadd/adminmastergroupadd.component';
 import { AdminmastergrouplistComponent } from './module/admingroupmaster/adminmastergrouplist/adminmastergrouplist.component';
 import { BranchcustomermstaddComponent } from './module/branchcustomertarget/branchcustomermstadd/branchcustomermstadd.component';
 import { BranchcustomertarmstlistComponent } from './module/branchcustomertarget/branchcustomertarmstlist/branchcustomertarmstlist.component';
-import { BillgstrptComponent } from './module/billgstrpt/billgstrpt.component';
 import { CashbookrptComponent } from './module/cashbookrpt/cashbookrpt.component';
 import { LedgerreportComponent } from './module/ledgerreport/ledgerreport.component';
 import { OpeningbalupdateComponent } from './module/openingbalupdate/openingbalupdate/openingbalupdate.component';
 import { MultipleledgerreportComponent } from './module/multipleledgerreport/multipleledgerreport.component';
 import { AnnexurereportComponent } from './module/annexurereport/annexurereport.component';
-import { ChallantdsstmtrptComponent } from './module/challantdsstmtrpt/challantdsstmtrpt.component';
 import { VendorpmtlistComponent } from './module/vendorpmt/vendorpmtlist/vendorpmtlist.component';
 import { VendorpmtaddComponent } from './module/vendorpmt/vendorpmtadd/vendorpmtadd.component';
 import { Vendorpmtmodel } from './models/vendorpmtmodel';
@@ -310,8 +293,6 @@ import { DebitnotelistComponent } from './module/debitnoteentry/debitnotelist/de
 import { DocumentmasteraddComponent } from './module/documentmaster/documentmasteradd/documentmasteradd.component';
 import { DocumentmasterlistComponent } from './module/documentmaster/documentmasterlist/documentmasterlist.component';
 import { Documentmastermodel } from 'src/app/models/documentmastermodel';
-import { LrwisecostinglprptComponent } from './module/lrwisecostinglprpt/lrwisecostinglprpt.component';
-import { GstsalesregisterComponent } from './module/gstsalesregister/gstsalesregister.component';
 import { JournalrptComponent } from './module/journalrpt/journalrpt.component';
 import { ConfigfiscalyearaddComponent } from './module/configfiscalyear/configfiscalyearadd/configfiscalyearadd.component';
 import { ConfigfiscalyearlistComponent } from './module/configfiscalyear/configfiscalyearlist/configfiscalyearlist.component';
@@ -321,12 +302,8 @@ import { ReconciletrialbalancerptComponent } from './module/reconciletrialbalanc
 import { PandeclarationaddComponent } from './module/pandeclaration/pandeclarationadd/pandeclarationadd.component';
 import { PandeclarationlistComponent } from './module/pandeclaration/pandeclarationlist/pandeclarationlist.component';
 import { Pandeclarationmodel } from 'src/app/models/pandeclarationmodel';
-import { LrexpensesreportComponent } from './module/lrexpensesreport/lrexpensesreport.component';
 import { PeriodicalbusirptComponent } from './module/periodicalbusirpt/periodicalbusirpt.component';
 import { VendorduereportComponent } from './module/vendorduereport/vendorduereport.component';
-import { MpayrequestrptComponent } from './module/mpayrequestrpt/mpayrequestrpt.component';
-import { DeldocrptComponent } from './module/deldocrpt/deldocrpt.component';
-import { DailybookdetailrptComponent } from './module/dailybookdetailrpt/dailybookdetailrpt.component';
 import { TdsentrylistComponent } from './module/tdsentry/tdsentrylist/tdsentrylist.component';
 import { TdsentryaddComponent } from './module/tdsentry/tdsentryadd/tdsentryadd.component';
 import { Tdspayableentrymodel } from 'src/app/models/tdspayableentrymodel';
@@ -346,17 +323,14 @@ import { Tdspayableentrymodel } from 'src/app/models/tdspayableentrymodel';
     TyrepositionmasterlistComponent,AddtyrepositionmasterComponent,
     DocrenewalmasterlistComponent,AdddocrenewalmasterComponent,
     RatetypeslistComponent,AddratetypesComponent,
-    LrbillserieslistComponent,AddlrbillseriesComponent,
     AddbranchmasterComponent,BranchmasterlistComponent,
-    GstpurchaseaddComponent,GstpurchaselistComponent,
     AdddocrenewalentryComponent,DocrenewalentrylistComponent,
     CashreceiptentrylistComponent,AddcashreceiptentryComponent,
     BankreceiptentrylistComponent,AddbankreceiptentryComponent,
     DistancemasterfreightaddComponent,DistancemasterfreightlistComponent,DistancefreighteditComponent,
     DistancemastertriplistComponent,DistancemastertripaddComponent, DistancetripeditComponent,
     AddbankcashcontraComponent,BankcashcontralistComponent,
-    JournalentrylistComponent,AddjournalentryComponent,
-    FingroupaddComponent,FingrouplistComponent,
+    JournalentrylistComponent,AddjournalentryComponent,FingroupaddComponent,FingrouplistComponent,
     FinaccountsmasterlistComponent,FinaccountsmasteraddComponent,
     FinopenbalancelistComponent,FinopenbalanceaddComponent,
     BankreconcilationComponent,
@@ -376,7 +350,6 @@ import { Tdspayableentrymodel } from 'src/app/models/tdspayableentrymodel';
     EmppaygenerationlistComponent, 
     EmpsalcalculationlistComponent,EmpsalcalculationaddComponent,
     CustwizardaddComponent, 
-    DailyloadingrptComponent,
     LedgerrptComponent, BankbookrptComponent,ConsolidatedopenbalComponent,
     ClassificationmasteraddComponent, ClassificationmasterlistComponent,
     EmppaysheetrptComponent, 
@@ -402,30 +375,23 @@ import { Tdspayableentrymodel } from 'src/app/models/tdspayableentrymodel';
     VehiclerepairsrptComponent,   BenificiarymasteraddComponent,
     BenificiarymasterlistComponent,
     CnorcneemasterlistComponent, CnorcneemasteraddComponent, 
-     GstregisterrptComponent ,
     CnorcneegstaddComponent, CnorcneegstlistComponent, 
     ExpensebudgetsaddComponent, MonthlystatementrptComponent ,  
     PartygroupmasterlistComponent,PartygroupmasteraddComponent,
-     LhextrapmtreconrptComponent,
     SubledgermasteraddComponent, SubledgermasterlistComponent,
-    BilloutstandingrptComponent,
     SparesstockrptComponent, SpareshistoryrptComponent, 
-    PanwisetdsrateaddComponent, PanwisetdsratelistComponent,
     BenbanklistComponent, BenbanklistaddComponent,
     VehiclesummmonthlyrptComponent, 
      DashboardnccComponent,    
-    GstpctvaluesaddComponent,  GstpctvalueslistComponent, 
     RatesmasternewaddComponent ,RatesmasternewlistComponent,
     ChcosttypesaddComponent, ChcosttypeslistComponent,
     DocallotmentllplistComponent, DocallotmentllpaddComponent,  
     AdminmastergroupaddComponent, AdminmastergrouplistComponent, 
     BranchcustomermstaddComponent, BranchcustomertarmstlistComponent,  ThreedecimalonlyDirective, 
-    FreightgstmasteraddComponent, FreightgstmasterlistComponent, 
-    VehicleengagementrptComponent,  BillgstrptComponent, 
     CashbookrptComponent, LedgerreportComponent,
     OpeningbalupdateComponent, 
     MultipleledgerreportComponent, AnnexurereportComponent, 
-    ChallantdsstmtrptComponent,VendorpmtlistComponent, VendorpmtaddComponent,  
+    VendorpmtlistComponent, VendorpmtaddComponent,  
     CountofdocenteredrptComponent,
     PltransferComponent,
     FleetgodownmasteraddComponent,FleetgodownmasterlistComponent,
@@ -437,20 +403,14 @@ import { Tdspayableentrymodel } from 'src/app/models/tdspayableentrymodel';
     CreditnoteentrylistComponent, CreditnoteentryaddComponent,
     DebitnoteaddComponent, DebitnotelistComponent,
     DocumentmasteraddComponent, DocumentmasterlistComponent,
-    LrwisecostinglprptComponent,
-    GstsalesregisterComponent,
     JournalrptComponent,
     ConfigfiscalyearaddComponent,
     ConfigfiscalyearlistComponent,
     DocumentreindexComponent,
     ReconciletrialbalancerptComponent,
     PandeclarationaddComponent, PandeclarationlistComponent,
-    LrexpensesreportComponent,
     PeriodicalbusirptComponent,
     VendorduereportComponent,
-    MpayrequestrptComponent,
-    DeldocrptComponent,
-    DailybookdetailrptComponent,
     TdsentrylistComponent,
     TdsentryaddComponent,
   ],

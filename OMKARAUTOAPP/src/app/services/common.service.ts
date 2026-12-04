@@ -10,9 +10,6 @@ import { Responsemodel } from '../models/responsemodel';
 import { Dashboardmodel } from '../models/dashboardmodel';
 import { Usermodel } from '../models/usermodel';
 import { Reportmodel } from '../models/reportmodel';
-import { Consignmentmodel } from '../models/consignmentmodel';
-import { Truckmastermodel } from '../models/truckmastermodel';
-import { Dprvehiplacedmodel } from '../models/dprvehiplacedmodel';
 
 @Injectable({
   providedIn: 'root'
@@ -65,14 +62,6 @@ export class CommonService {
   checkTruckNo(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/CheckTruckNo', req, this.httpOptions);
   }
-
-  getTruckMstDetails(filter: Requestmodel): Observable<Truckmastermodel> {
-    return this.httpClient.post<Truckmastermodel>(Constants.API_ENDPOINT + 'FleetMasters/GetTruckMasterDetails', filter, this.httpOptions);
-  } 
-  getVehicleDetails(req: Requestmodel): Observable<Dprvehiplacedmodel> {
-    return this.httpClient.post<Dprvehiplacedmodel>(Constants.API_ENDPOINT + 'Consignment/GetVehicleDetails', req, this.httpOptions);
-  }
-
   getTruckMasterMandatoryYN(): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'Consignment/GetTruckMasterMandatoryYN', null, this.httpOptions);
   } 

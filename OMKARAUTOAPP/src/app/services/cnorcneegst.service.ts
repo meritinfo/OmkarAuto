@@ -7,8 +7,6 @@ import { Responsemodel } from '../models/responsemodel';
 import { Requestmodel } from '../models/requestmodel';
 import { Constants } from '../common/constants';
 import { Observable } from 'rxjs';
-//import { Cnorcneegstmodel } from '../models/cnorcneegstmodel';
-import { Drivermasterlistrequestmodel } from '../models/drivermasterlistrequestmodel.model';
 
 @Injectable({
   providedIn: 'root'
@@ -32,8 +30,7 @@ export class CnorCneeGstService {
   }
   clearCnorcneeMasterModelDetails() {
     this.selectedCnorCneeGst = new Cnorcneegstmodel();
-  }
-  
+  }  
   cnorcneeGstModelSubmitted(user: Cnorcneegstmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinanceMasters/CnorCneeGstSave', user, this.httpOptions);
   }
@@ -43,7 +40,6 @@ export class CnorCneeGstService {
   getCnorCneeGstList(filter: Filtermodel): Observable<Cnorcneegstlistmodel> {
     return this.httpClient.post<Cnorcneegstlistmodel>(Constants.API_ENDPOINT + 'FinanceMasters/GetCnorCneeGstList', filter, this.httpOptions);
   }
-
   cnorCneeGstDelete(req: Requestmodel): Observable<Responsemodel> {
     return this.httpClient.post<Responsemodel>(Constants.API_ENDPOINT + 'FinanceMasters/CnorCneeGstDelete', req, this.httpOptions);
   }

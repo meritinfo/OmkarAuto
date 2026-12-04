@@ -1,6 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Drivermodel } from '../models/drivermodel';
 import { Filtermodel } from 'src/app/models/filtermodel';
 import { Cnorcneemasterlistmodel } from '../models/cnorcneemasterlistmodel';
 import { Responsemodel } from '../models/responsemodel';
@@ -8,7 +7,6 @@ import { Requestmodel } from '../models/requestmodel';
 import { Constants } from '../common/constants';
 import { Observable } from 'rxjs';
 import { Cnorcneemastermodel } from '../models/cnorcneemastermodel';
-import { Drivermasterlistrequestmodel } from '../models/drivermasterlistrequestmodel.model';
 
 @Injectable({
   providedIn: 'root'
